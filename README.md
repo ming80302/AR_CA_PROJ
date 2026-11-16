@@ -607,6 +607,48 @@ Section 8's own numbers.
   QRA-consistent evidence anywhere in the mechanism thread, short of a confirmed
   explanation.** A genuine global-wavenumber test remains the clearest way to settle
   the regional-proxy question definitively.
+- **`CA_ridging_persistence_trough_latitude.ipynb`** -- *motivation:* an externally-proposed
+  hypothesis, distinct from the AR/IVT-magnitude angle already rejected above: maybe March's
+  ridge was intense and warm not because of moisture transport, but because its upstream
+  trough reached unusually far into the subtropics/tropics, importing warm, low-PV air whose
+  poleward advection directly built a more amplified, warmer ridge (and would explain why
+  `CA_2026_dynamic_tropopause_diagnosis.ipynb` finds March's potential temperature on the
+  dynamic tropopause so extreme). Visual inspection of
+  `CA_2026_upstream_mechanism_composite.ipynb`'s own Z300/IVT composites motivated a
+  quantitative test: March's trough axis does visibly dip further equatorward than the Jan
+  and Late Feb episodes', and the fetched domain reaches 15N, so the claim is resolvable, not
+  a domain-edge artifact. Builds a new metric -- at each event's onset-window trough longitude
+  (found via the already-validated, cos(lat)-weighted 45-55N band-mean method from
+  `CA_2026_upstream_mechanism_composite.ipynb` Section 7), the latitude where the meridional
+  Z300 anomaly profile first turns from trough (negative) to ridge/background (positive) --
+  against the full 48-event (Z500) / 47-event (T700) record, using a new frozen 1990-2025
+  gridded Z300 climatology (no gridded Z300 climatology existed before this notebook). No new
+  fetch. **Status: finished, null -- but a confirmed-independent, not redundant, new
+  diagnostic axis, and March is not a standout on it.** The metric is essentially uncorrelated
+  with the strongest member of the already-established "troughy NW Pacific" predictor cluster
+  (`CA_ridging_persistence_drivers_upstream.ipynb`'s precursor NW-Pac Z300: Z500 rho=-0.03
+  p=0.83, T700 rho=0.08 p=0.59) -- genuinely new information, not a sixth view of the same
+  signal. But none of 4 pre-registered tests (duration/peak-intensity x Z500/T700) clears a
+  Bonferroni bar, and the one nominally-significant result (Z500 peak intensity, rho=+0.31,
+  p=0.032) points the **wrong** direction -- a trough staying *more* confined to midlatitudes
+  associates with slightly *higher*, not lower, intensity. A 5-band sensitivity sweep finds the
+  duration correlations flip sign with band choice (the same box/band-placement knife-edge
+  found repeatedly elsewhere in this thread), while the intensity correlations stay positive
+  (wrong-direction) in every band tested, at least making that one result a stable description,
+  not a significant or supportive one. 22 of 95 events (23%) have a trough anomaly that never
+  turns positive before the domain's 15N edge -- checked directly whether this censoring hides
+  a masked relationship (floor-hit events could be the very deepest-reaching, most intense
+  cases the metric can't actually measure): it does not -- floor-hit events are if anything
+  slightly *less* intense (Z500 Mann-Whitney p=0.027), not more. **March 2026 itself is not
+  even the standout among its own four WY2026 episodes**: its equatorward extent (21.8N) is
+  moderately elevated (60th percentile of the 48-event historical distribution) but the short,
+  unremarkable 7-day Late Feb episode reaches at least as far south, hitting the domain floor
+  entirely. Explicitly does not test the hypothesis's most specific causal claim (equatorward
+  reach -> DT-theta extremity directly) at full-record power -- gridded PV/theta data
+  (`upstream_pv_theta_<year>.nc`) still only exists for 2026, unlike the Z300 field used here,
+  which already covers 1990-2026 -- flagged as the clear next step (a fetch extension of
+  similar scope to the one already done for `upstream_pacific`) if that specific link is worth
+  pursuing further.
 - **`CA_ridging_persistence_gap_trough_depth.ipynb`** -- *motivation:* a specific
   refinement of a proposed hypothesis ("repeated ridge development plus insufficient
   intervening trough passage matters more than individual-ridge intensity") whose
@@ -797,6 +839,56 @@ pattern-level curiosity and one data point) rather than oversold. If this mechan
 revisited, `CA_ridging_persistence_gap_trough_depth.ipynb`'s shallow-pre-March-trough finding and
 the QRA wave-amplitude result (see above) remain the stronger open leads for explaining March's
 record persistence specifically -- not AR-ridging strength.
+
+**Bottom line on the mechanism thread overall, as of 2026-11-16.** No single explanation for
+March 2026's 19-day record has been confirmed. What can be stated with confidence: the episode
+is **not** associated with a particularly strong atmospheric river (IVT magnitude null on every
+test in `CA_ridging_persistence_ivt_seasonality.ipynb`/`CA_ridging_persistence_ivt_pathway_timing.ipynb`,
+box-robust; March's own onset IVT sits at the 74th-77th percentile, unremarkable and less extreme
+than WY2026's own weaker January episode), and **not** associated with an anomalously *fast*
+upstream jet (domain-mean 300 hPa jet speed at the 31st percentile in
+`CA_ridging_persistence_drivers_upstream.ipynb`, the weakest of WY2026's own four episodes --
+if anything on the slow side, and opposite the population-level relationship where a *stronger*
+jet predicts *longer* persistence).
+
+**This should not be read as "no anomalous upstream jet" without qualification, however: jet
+*structure* is the single most extreme diagnostic found anywhere in this thread.**
+`CA_ridging_persistence_quasi_resonance.ipynb`'s double-core (waveguide) ratio puts March at the
+**100th percentile** of the 36-year record -- the most double-jet-like configuration ever
+observed in this project's data -- and this holds up under a 5-window robustness sweep (94th-
+100th percentile in 4 of 5 variants), unlike most other box/window-dependent diagnostics in this
+thread. The population-level relationship between that ratio and duration is itself not settled
+(originally read as significant and backwards -- more double-jet structure predicting *shorter*
+persistence -- but that relationship turned out to be a window-placement knife-edge and no
+longer clears significance at any of the 5 tested windows), so March's own extreme structure is
+a robust fact in search of a confirmed mechanism, not yet a validated explanation on its own.
+
+**A second externally-proposed hypothesis -- that the upstream trough's unusually deep
+equatorward reach, not moisture transport, is what made March's ridge so intense and warm --
+was also tested at full-record power and also did not find support.**
+`CA_ridging_persistence_trough_latitude.ipynb` is a genuinely independent diagnostic (its
+equatorward-extent metric is essentially uncorrelated with the already-established "troughy
+NW Pacific" predictor cluster, rho=-0.03/0.08), but none of 4 pre-registered tests against the
+48-event record clears a Bonferroni bar, the one nominally-significant result points the wrong
+direction (a trough staying *more* confined to midlatitudes associates with slightly *higher*,
+not lower, intensity), and March 2026 is not even the standout among its own four WY2026
+episodes on this measure (the short, unremarkable Late Feb episode reaches at least as far
+south). This closes out one more candidate explanation for the *intensity/duration* half of the
+question, though it does not directly test the hypothesis's more specific claim -- that the
+same equatorward reach explains the extreme potential temperature found on the dynamic
+tropopause -- which remains untestable at full-record power until the PV/theta fetch is
+extended beyond its current 2026-only coverage.
+
+**Practical implication for how this project's findings should be stated externally:** "no
+anomalously strong AR, no anomalously fast upstream jet" is accurate and well-supported; "no
+highly anomalous upstream jet," unqualified, is not -- jet *structure* is the most anomalous
+single diagnostic in the entire mechanism thread. The two strongest open leads for explaining
+March specifically remain `CA_ridging_persistence_gap_trough_depth.ipynb`'s record-shallow
+preceding trough (the one mechanism where March's own case confirms, not contradicts, a
+population relationship, though n=19 and doesn't survive Bonferroni) and the jet-waveguide
+structure finding -- both flagged as unconfirmed leads, not settled causes. The upstream trough's
+equatorward reach, tested above, can now be set aside as a driver of CA-box intensity/duration,
+though its possible link to DT-theta extremity specifically remains open and untested.
 
 ## Method A vs. Method C: cross-cutting comparison
 
