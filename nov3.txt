@@ -1,0 +1,727 @@
+╭─── Claude Code v2.1.205 ─────────────────────────────────────────────────────╮
+│                                                    │ Tips for getting        │
+│                 Welcome back Ming!                 │ started                 │
+│                                                    │ Run /init to create a … │
+│                       ▐▛███▜▌                      │ ─────────────────────── │
+│                      ▝▜█████▛▘                     │ What's new              │
+│                        ▘▘ ▝▝                       │ Added an auto mode rul… │
+│   Sonnet 5 · Claude Enterprise · UCAR Anthropic    │ Fixed `--json-schema` … │
+│   Enterprise                                       │ Fixed a message sent w… │
+│                 ~/ERA5/AR_CA_PROJ                  │ /release-notes for more │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+❯ in CA_2026_upstream_mechanism_composite.ipynb, check in section 7  if the red 
+  box is in the right place                                                     
+
+  Searched for 3 patterns, read 3 files, ran 7 shell commands (ctrl+o to expand)
+
+● This matches — in both the March and Late Jan/Feb panels, the closed Z300
+  contour (the cutoff/block the text refers to) sits clearly inside the red box,
+  and the box's coordinates (140–180°E, 40–60°N) match exactly what's defined
+  in code (cell 17's NWPAC_LAT/NWPAC_LON) and what's described in the Section 7
+  intro (cell 15, citing Davis's 140–180E, 40–60N omega block).
+
+  So: the red box is in the right place. It's correctly plotted at lon 140–180°E
+  / lat 40–60°N, consistent between the markdown description, the
+  box-diagnostic code in cell 17, and the plotting code in cell 18 — and
+  visually it does enclose the closed contour/cutoff feature in the panels where
+  the text says it appears (March and Late Jan/Feb), while in Jan and Late Feb
+  no such closed contour sits in the box, which also matches what's written in
+  the Section 7 takeaway.
+
+  One thing worth flagging (the notebook itself already says this in cell 19):
+  the box is a first-pass, not sensitivity-tested choice, and in the March panel
+  the cutoff's center sits closer to the box's right edge rather than
+  dead-center — so it's correctly placed for what's being claimed, but not
+  necessarily the tightest possible box around the feature.
+
+✻ Worked for 1m 16s
+
+❯ It was placed it over the northwestern Pacific, but you can see from the      
+  plots that an Omega-like blocking pattern spills across the dateline in Feb.  
+  and March into the northeastern Pacific.                                      
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+● You're right — looking at the wider crop, the pattern is clearer than my first
+  pass caught:
+
+  - March panel: the closed cutoff/trough sits inside the box near ~165–175°E,
+  but the ridge crest flanking it bulges northward and extends out to roughly
+  200–215°E — well east of the box's 180° edge.
+  - Late Feb panel: it's even more pronounced — the ridge axis is centered
+  around 185–210°E, almost entirely outside the box, with only the western
+  trough partially clipped by the box edge.
+
+  So the box (140–180°E, 40–60°N) is capturing the western trough/cutoff half of
+  the pattern but cutting off exactly at the dateline, right where the ridge
+  crest — arguably the more diagnostically important part of an omega block —
+  sits in Feb and March. That's a real placement problem, not just the "not
+  sensitivity-tested" caveat already in the text: the box isn't too loose, it's
+  clipped on the wrong side for two of the four episodes.
+
+  Want me to widen/shift the box (e.g., to ~150–220°E) and rerun cells 17–19 so
+  the box diagnostic and the takeaway text reflect the full structure, rather
+  than just the western half of it?
+
+✻ Cooked for 33s
+
+❯ Yes, widen the box to 150-220E and rerun                                      
+
+  Ran 6 shell commands (ctrl+o to expand)
+
+● Good, found the right environment. Now let me edit cells 17 and 18 to widen
+  the box, then execute the notebook.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+  ⎿  Updated cell c60da4ab:
+       # 2. NW Pacific box (150-220E, 40-60N) mean Z300, same four episodes
+       -- analogous to
+       # the existing CA-box Z300 diagnostic, to check for Davis's
+       "upstream NW Pacific block".
+       # Widened from the original 140-180E after visually confirming
+       (Section 7 onset-window
+       # figure) that the omega-like pattern in Feb/March spills east of
+       the dateline.
+       NWPAC_LAT, NWPAC_LON = slice(60, 40), slice(150, 220)
+
+       rows = []
+       for row in z500_episodes.itertuples():
+           window = upstream.sel(time=slice(str(row.start_date),
+       str(row.end_date)))
+           z300_nwpac = window.z300.sel(latitude=NWPAC_LAT,
+       longitude=NWPAC_LON).mean()
+           rows.append({'label': row.label, 'NWPac_box_mean_z300_m':
+       float(z300_nwpac)})
+       nwpac_df = pd.DataFrame(rows).set_index('label')
+       print('NW Pacific box (150-220E, 40-60N) mean Z300 (m), same four
+       episodes -- '
+             'for reference, the CA-box values were 9479/9437/9490/9544
+       (Section 6 summary table):')
+       nwpac_df
+  ⎿  Updated cell ab5052c0:
+       # 3. Onset-window (first 5 days of each episode) Z300 + IVT --
+       matches the 5-day-mean
+       # framing of Davis's own key figure, instead of diluting a transient
+       onset feature
+       # across the full (up to 19-day) episode mean.
+       fig, axes = plt.subplots(1, 4, figsize=(20, 5), sharey=True)
+       ivt_levels = np.linspace(0, 400, 21)
+       for ax, row in zip(axes, z500_episodes.itertuples()):
+           onset_start = pd.Timestamp(row.start_date)
+           onset_end = onset_start + pd.Timedelta(days=4)  # 5-day onset
+       window
+           window = upstream.sel(time=slice(onset_start, onset_end))
+           ivt_onset = window.ivt.mean(dim='time')
+           z300_onset = window.z300.mean(dim='time')
+           cf = ax.contourf(ivt_onset.longitude, ivt_onset.latitude,
+       ivt_onset, levels=ivt_levels,
+                             cmap='viridis', extend='max')
+           ax.contour(z300_onset.longitude, z300_onset.latitude,
+       z300_onset, levels=10, colors='white', linewidths=0.6)
+           ax.plot([235, 246, 246, 235, 235], [32, 32, 42.5, 42.5, 32],
+       color='lime', lw=1.5, label='CA box')
+           ax.plot([150, 220, 220, 150, 150], [40, 40, 60, 60, 40],
+       color='red', lw=1.5, label='NW Pacific box')
+           ax.set_title(f'{row.label}\nonset: {onset_start.date()} to
+       {onset_end.date()}', fontsize=9)
+           ax.set_xlabel('longitude')
+       axes[0].set_ylabel('latitude')
+       axes[0].legend(fontsize=7, loc='lower left')
+       fig.colorbar(cf, ax=axes, shrink=0.8, label='IVT magnitude
+       (kg/m/s)', pad=0.02)
+       plt.suptitle('5-day onset-window IVT (fill) and Z300 (white
+       contours) -- green = CA box, red = NW Pacific box', y=1.03)
+       plt.show()
+
+
+● Now let's execute the notebook with the right kernel environment to regenerate
+  outputs.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Execution succeeded. Let's check the new outputs for cell 17's numbers and
+  re-examine the figure.
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+● Much better — now the red box (150–220°E, 40–60°N) fully encloses the
+  ridge-crest-and-cutoff structure in both the Late Feb and March panels. Now I
+  need to update the Section 7 takeaway text (cell 1c2bb82d) to reflect the new
+  numbers and the corrected visual reading.
+
+  Read 4 files, ran 2 shell commands (ctrl+o to expand)
+  ⎿  Error editing notebook
+
+  Read 1 file (ctrl+o to expand)
+
+● Now retrying the edit with the freshly-read file.
+  ⎿  Updated cell 1c2bb82d:
+       ### Section 7 takeaway
+
+       **None of the three checks delivers the clean confirmation hoped for
+       -- the honest
+       result is that a sharper diagnostic replaces an overconfident wrong
+       claim with a
+       genuinely more complicated picture, not a tidy resolution.**
+
+       - **The subtropical/midlatitude jet split does not reproduce Davis's
+       point.**
+         Late Jan/Feb -- an 8-day, non-record episode -- has by far the
+       strongest
+         subtropical-band jet (43.0 m/s) of all four; March is actually the
+       *weakest*
+         (27.2 m/s). Davis's "strengthened subtropical jet" claim is about
+       a specific
+         feature near 150W during a specific few days of onset, not a
+       domain-wide,
+         whole-episode latitude-band mean -- this check shows that coarser
+       diagnostic is
+         still too blunt to see it, not that the claim is wrong.
+       - **[Revised -- the original 140-180E box was clipped at the
+       dateline, cutting off
+         the ridge crest; widened to 150-220E after the onset-window figure
+       below showed the
+         omega-like pattern spilling east of 180 in Feb/March.] NW Pacific
+       box Z300, with the
+         corrected box, is actually** ***highest for Late Feb, not March***
+       **(9014 m vs.
+         8974 m for March, vs. 8768 m and 8678 m for Jan and Late
+       Jan/Feb).** There is a real,
+         sustained NW Pacific ridging signal in the Feb-March period --
+       consistent with
+         Davis's "upstream influence" -- but widening the box to the
+       correct extent makes the
+         non-discrimination problem *worse*, not better: the record 19-day
+       episode isn't even
+         the maximum on this diagnostic, the ordinary 7-day episode
+       immediately before it is.
+         (Caveat: 150-220E/40-60N is still a first-pass,
+       not-sensitivity-tested choice --
+         just a visually corrected one, not a validated optimum.)
+       - **[Revised with the corrected box] The onset-window IVT map now
+       shows a closed Z300
+         contour (cutoff/ridge) inside the NW Pacific box for three of the
+       four episodes, not
+         two.** Late Feb's onset panel shows the cleanest signal of all
+       four -- a textbook
+         trough-ridge-trough (omega) shape sitting entirely inside the box
+       -- despite being
+         the shortest (7-day) of the four episodes. March shows a closed
+       cutoff low near 170E
+         with a ridge building toward the box's eastern edge. Late Jan/Feb
+       shows a closed
+         trough near 150-170E but a less organized ridge. Only the Jan
+       episode shows no closed
+         feature in the box at all. So with the box drawn correctly, the
+       ingredients Davis
+         describes (a NW Pacific omega block) are *least* uniquely
+       associated with the record
+         March episode -- if anything they're most cleanly present in the
+       shortest-lived of
+         the four, which argues even more strongly than the original
+       (clipped-box) read that
+         this feature alone isn't the discriminator for persistence
+       duration.
+
+       **This is consistent with, not a resolution of, Davis's own candid
+       summary point:**
+       "link between simultaneous blocking events is unclear." A richer
+       diagnostic
+       replicated some of the paper's reported ingredients in this
+       project's own data, but
+       it did not turn up a single clean discriminator for persistence
+       duration -- if
+       anything, correcting the box's placement weakened the circumstantial
+       case for March
+       being distinctive on this axis rather than strengthening it.
+       Whatever made March
+       uniquely persistent probably isn't visible in any of these fields at
+       this level of
+       compositing (full-episode or 5-day-onset means), and likely needs
+       the paper's own
+       finer tools (daily Hovmoller diagrams, backward trajectories, PV
+       non-conservation
+       cross-sections) that this notebook explicitly doesn't attempt.
+
+● Done. Let me quickly verify the notebook is valid JSON and nothing broke.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Widened the NW Pacific box from 140–180°E to 150–220°E in Section 7 (cells
+  c60da4ab/ab5052c0), re-executed the full notebook, and rewrote the Section 7
+  takeaway to match the new results. The correction actually made the finding
+  weaker, not stronger:
+
+  - With the box drawn correctly, Late Feb — not March — now has the highest NW 
+  Pacific box-mean Z300 (9014 m vs. 8974 m for March), and shows the cleanest
+  full trough-ridge-trough omega shape of all four episodes, despite being the
+  shortest (7-day) one.
+  - March still shows a closed cutoff/ridge feature, but it's no longer uniquely
+  distinguishing — three of the four episodes now show a closed contour in the
+  box, not two.
+
+  So the honest read flipped: correcting the box placement undercuts rather than
+  supports the idea that this NW Pacific omega-block feature explains why March
+  ran three times longer than the other episodes. That's now reflected in the
+  notebook text, and the figure/outputs are regenerated and saved in place.
+
+✻ Brewed for 4m 5s
+
+❯ check if this also affects section 6's conclusion                             
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Yes — it does, in one spot. Section 6's last bullet (the IVT one) still says:
+
+  ▎ "Section 7's onset-window composite does show an intense AR-like plume 
+  ▎ feeding a NW Pacific cutoff at the onset of March -- but an equally intense 
+  ▎ one at the onset of the non-record Late Jan/Feb episode too..."
+
+  That's now inaccurate: with the corrected box, Late Feb — not Late Jan/Feb —
+  shows the cleanest closed omega feature, and three of four episodes now show
+  one. Everything else in Section 6 (CA-box Z300, domain-mean jet/SST/IVT, the
+  Section 4 visual-smoothness bullet) doesn't touch the NW Pacific box at all,
+  so it's unaffected. Let me fix that one bullet.
+  ⎿  Updated cell 66f49219:
+       **A candidate signature shows up, but it's not the textbook
+       omega-block shape, and
+       two of the four fields tested show nothing at all (expected, given
+       what's missing from
+       this first pass).**
+
+       | | Jan | Late Jan/Feb | Late Feb | **March (record)** |
+       |---|---|---|---|---|
+       | duration (days) | 9 | 8 | 7 | **19** |
+       | peak sigma | 1.86 | 1.89 | 1.94 | **2.72** |
+       | CA-box mean Z300 (m) | 9479 | 9437 | 9490 | **9544** (highest) |
+       | domain-mean 300 hPa jet speed (m/s) | 29.7 | 29.0 | 28.5 |
+       **26.8** (lowest) |
+       | domain-mean SST (degC) | 14.7 | 14.3 | 13.9 | 13.9 |
+       | domain-mean IVT (kg/m/s) | 146 | 156 | 130 | 137 |
+
+       - **The ridge over CA itself is genuinely the most amplified of the
+       four during
+         March** (highest CA-box Z300), consistent with it being the record
+       episode by
+         construction -- not surprising, but a useful cross-check that the
+       two independent
+         measures (box-averaged Z500 sigma from the companion notebook, and
+       this gridded Z300
+         composite) agree.
+       - **[Corrected after reading Davis (2026) -- see Section 7] The
+       domain-mean jet-speed
+         number above is not reliable evidence of "a weaker jet."** Davis
+       finds a
+         *strengthened* subtropical jet from a second, upstream NW Pacific
+       block, not a
+         domain-wide weakening -- a single mean blending a strengthened
+       subtropical branch
+         with a possibly weakened midlatitude branch into one number was
+       always going to be
+         ambiguous at best. Section 7's actual latitude-band split doesn't
+       even cleanly
+         recover a "March is different" signal either way (Late Jan/Feb's
+       subtropical jet is
+         the strongest of all four, not March's) -- the honest conclusion
+       is that this
+         domain-mean diagnostic cannot resolve the jet-structure question
+       Davis's paper
+         actually answers, in either direction. Treat the 26.8 m/s figure
+       as a data point, not
+         a finding.
+       - **Visually, March's 300 hPa height field is broader and smoother
+       than the other
+         three** (Section 4 figure) -- notably smoother than the Late Feb
+       episode's visibly
+         perturbed, multi-lobed pattern just two weeks earlier. That's a
+       qualitative visual impression, not corroborated by a validated jet
+         finding (see the corrected bullet above) -- it may still reflect
+       something real, but
+         impression from a single time-mean composite, not a measured
+       diagnostic. It is
+         **not** a clean two-trough omega-block shape in the classic
+       textbook sense -- there's
+         no sharp, isolated flanking trough pair visible in this
+       domain/time-mean view. Either
+         the real structure is more subtle than a static multi-week mean
+       can show (blocking
+         patterns evolve day to day; averaging over all 19 days could smear
+       out a sharper
+         instantaneous structure), or the omega-block framing simply isn't
+       the right
+         description for this particular episode.
+       - **SST shows no difference worth reading into** -- the four panels
+       are visually
+         near-identical. This is expected and uninformative on its own:
+       without a historical
+         climatology, there's no way to tell a real precursor anomaly from
+       the ordinary
+         January-to-March seasonal warming cycle. This field needs the
+       historical baseline
+         before it can say anything.
+       - **[Corrected after reading Davis (2026), then further revised
+       after fixing the
+         NW Pacific box placement -- see Section 7] "IVT argues against a
+       moisture-transport
+         explanation" was the wrong conclusion from the wrong diagnostic.**
+       Davis finds
+         extreme IVT (>1500 kg/m/s) immediately upstream of the developing
+       ridge, with
+         trajectory and PV evidence that diabatic heating in that moisture
+       stream helped build
+         the ridge -- a real, documented moisture contribution, just not
+       one that wets
+         California (the paper's "Anti-AR" title is exactly this paradox:
+       an AR helps build
+         the dry ridge). A domain-mean, full-19-day-episode IVT average was
+       never going to see
+         a concentrated, onset-phase feature like that. Section 7's
+       onset-window composite
+         does show an intense AR-like plume feeding a closed Z300
+       cutoff/ridge in the NW
+         Pacific -- but once the box is drawn at the right longitude
+       (150-220E, not clipped at
+         the dateline), that feature shows up for *three* of the four
+       episodes, and is
+         cleanest for Late Feb (the shortest, 7-day episode), not for
+       March. So moisture
+         transport clearly is part of the mechanism (reversing this
+       bullet's original claim),
+         but it's even less of a discriminator for March's unusual
+       persistence than the first
+         pass suggested -- see Section 7's takeaway for the corrected
+       comparison.
+
+       **Update: see Section 7 for a follow-up after reading the source
+       paper this project is partly built on -- two of the bullets above
+       were corrected (and the second correction above was itself later
+       revised once a box-placement error was caught), and a few
+       more-targeted checks were added, without reaching a clean
+       resolution.**
+
+       **Honest bottom line.** This is an n=1 case-study observation from
+       raw (non-anomaly)
+       fields, exactly as flagged in the intro -- it motivates a real test,
+       it isn't one. The
+       most defensible, reproducible next step is building the same
+       Z300/jet/SST/IVT
+       extraction across the 1990-2025 historical record (same script, 36x
+       the years) so this
+       comparison can be done in anomaly terms against every Method A
+       ridging event, not just
+       WY2026's four. If the "amplified ridge + weakened jet" pattern seen
+       here for March
+       holds up as a real discriminator between long- and short-duration
+       historical events --
+       not just a post-hoc description of the one event already known to be
+       exceptional --
+       that would be a genuine, citable finding about *why* some CA ridges
+       persist and others
+       don't.
+
+● Updated. Summary of what changed in Section 6: everything else there (CA-box
+  Z300, domain-mean jet/SST/IVT, the visual-smoothness bullet) is a different
+  diagnostic and unaffected by the box fix. Only the last bullet — which cited
+  Section 7's onset-window IVT/cutoff comparison — was stale, since it said the
+  feature was equally present in March and Late Jan/Feb; with the corrected box
+  it's actually present in three of four episodes and cleanest in Late Feb. That
+  bullet now points to Section 7's corrected comparison instead of restating
+  the superseded one.
+
+✻ Brewed for 43s
+
+❯ git diff the notebook                                                         
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Not available. I'll write a quick script to diff just the source text of each
+  cell (skip binary image output blobs) so it's actually readable.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● That's the full source diff (4 cells changed, all in Section 6/7 — nothing
+  elsewhere touched). Outputs also changed from re-execution:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Summary of the diff:
+
+  - c60da4ab (code): box widened from 140–180°E to 150–220°E; output table
+  updated — March is no longer the max (8974 m vs. Late Feb's new high of 9014
+  m).
+  - ab5052c0 (code): red box plot coordinates updated to match; output figure
+  (the onset-window IVT/Z300 panels) regenerated with the wider box.
+  - 1c2bb82d (markdown, Section 7 takeaway): rewritten to report the reversed
+  finding — Late Feb, not March, now has the strongest signal.
+  - 66f49219 (markdown, Section 6 conclusion): the stale IVT bullet updated to
+  point to the corrected Section 7 comparison instead of the superseded one.
+
+  No other cells changed — the raw git diff is noisy only because the
+  regenerated PNG output in ab5052c0 is base64-encoded (that's most of the
+  +60/-169 lines reported by --stat).
+
+✻ Cogitated for 24s
+
+❯ check staled cells                                                            
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Execution counts run 1→10 in top-to-bottom order with no gaps or repeats — the
+  full nbconvert re-run means every cell executed fresh and in sequence, so
+  there's no out-of-order-execution staleness.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No stale cells found:
+
+  - Execution order: counts run cleanly 1→10 top-to-bottom, no gaps/repeats —
+  the full re-run via nbconvert --execute means every output reflects the
+  current code, nothing left over from a prior out-of-order run.
+  - Stale references: searched the whole notebook for the old box bounds/numbers
+  (140-180, 8943, 8967, 8660, 8587, 9544 (highest)). The only remaining 140-180
+  hits are intentional: Section 7's intro citing Davis's own reported block
+  location, and the two edited cells explicitly narrating "widened from the
+  original 140-180E" — both correct as history, not leftover stale claims.
+  - Outputs: every code cell has an output consistent with its current source
+  (checked above).
+
+  Everything's consistent — the widened-box change and its text updates are
+  fully propagated.
+
+✻ Churned for 20s
+
+❯ check README.md update                                                        
+
+  Searched for 3 patterns, read 1 file (ctrl+o to expand)
+
+● Found it — the README's description of
+  CA_2026_upstream_mechanism_composite.ipynb is now stale. Let me fix it.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 17 lines, removed 13 lines
+      168    baseline yet) case-study -- motivates a test, isn't one.    
+           The first pass found a                                        
+      169    CA-box Z300 highest and domain-mean jet speed lowest during 
+            the record March episode,                                    
+      170    read at the time as a weakened-jet / no-omega-block         
+           signature. **Status: finished,                                
+      171 -  self-corrected                                              
+          -.** After reading `March_2026_Western-US-Heat Wave.pdf` (Davis
+          - 2026,                                                        
+      172 -                                                              
+          -see `## Related literature`) and a fresh-eyes review, two of  
+          -those readings turned                                         
+      173 -                                                              
+          -out to be domain-mean artifacts rather than real findings -- a
+          - Section 7 follow-up                                          
+      174 -  (now correctly positioned after the original conclusion it  
+          -follows up on, fixing an                                      
+      175 -  ordering bug a fresh-eyes review caught) splits the jet by  
+          -latitude band, checks a                                       
+      176 -  NW Pacific box for Davis's reported upstream omega          
+      177 -  block, and recomposites                                     
+          -IVT over just the 5-day onset window instead of the full      
+      178 -  episode mean. Result: no clean single discriminator for     
+          -March's exceptional                                           
+      179 -  persistence -- Davis's reported ingredients (an AR-like     
+          -moisture plume feeding a NW                                   
+      180 -  Pacific block) show up at the onset of *both* March and a   
+          -non-record 8-day episode                                      
+      181 -  six weeks earlier, so they look necessary-ish but not       
+          -sufficient. Consistent with,                                  
+      182 -  not a resolution of, Davis's own admission that "the link   
+          -between simultaneous                                          
+      183 -  blocking events is unclear."                                
+      171 +  self-corrected twice                                        
+          +.** After reading `March_2026_Western-US-Heat Wave.pdf` (Davis
+      172 +  2026,                                                       
+          +see `## Related literature`) and a fresh-eyes review, two of  
+          +those readings                                                
+      173 +  turned                                                      
+          +out to be domain-mean artifacts rather than real findings -- a
+          + Section 7                                                    
+      174 +  follow-up                                                   
+          +(now correctly positioned after the original conclusion it    
+          +follows up on,                                                
+      175 +  fixing an                                                   
+          +ordering bug a fresh-eyes review caught) splits the jet by    
+          +latitude band,                                                
+      176 +  checks a NW Pacific box for Davis's reported upstream omega 
+          + block, and recomposites                                      
+      177 +  IVT over just the 5-day onset window instead of the full    
+          + episode mean. A second                                       
+      178 +  fresh-eyes review then caught that the NW Pacific box       
+          +(140-180E) was clipped at the                                 
+      179 +  dateline, cutting off the ridge crest half of the omega     
+          +pattern visible in the Feb                                    
+      180 +  and March onset panels -- widened to 150-220E and rerun.    
+          +Result: no clean single                                       
+      181 +  discriminator for March's exceptional persistence, and the  
+          +corrected box makes the                                       
+      182 +  non-discrimination *worse*, not better -- Davis's reported  
+          +ingredients (an AR-like                                       
+      183 +  moisture plume feeding a closed NW Pacific cutoff/ridge)    
+          +now show up at the onset of                                   
+      184 +  three of the four episodes, cleanest for the non-record,    
+          +7-day Late Feb episode                                        
+      185 +  immediately before March, not for March itself. Consistent  
+          +with, not a resolution                                        
+      186 +  of, Davis's own admission that "the link between            
+          +simultaneous blocking events is                               
+      187 +  unclear."                                                   
+      188  - **`CA_2026_dynamic_tropopause_diagnosis.ipynb`** --         
+           follow-up using the dynamic                                   
+      189    tropopause (2-PVU surface) instead of a fixed pressure      
+           level, after reading the                                      
+      190    source analysis this project is partly built on             
+           (`March_2026_Western-US-Heat                                  
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● Good, that's the only other reference and it's just a pointer to "Section 7's
+  open question is still open" — still accurate. The README is now updated.
+
+  Stale cell found and fixed: the README's entry for
+  CA_2026_upstream_mechanism_composite.ipynb (lines 163–183) still described the
+  pre-fix Section 7 result — that the NW Pacific moisture/cutoff feature showed
+  up for "March and a non-record 8-day episode [Late Jan/Feb] six weeks
+  earlier." That's the version from the clipped 140–180°E box. I rewrote it to
+  reflect the corrected 150–220°E box result: the feature now shows up in three
+  of four episodes and is cleanest for the 7-day Late Feb episode (not Late
+  Jan/Feb), making the non-discrimination problem worse, not better. Also
+  updated the status tag to "self-corrected twice" to flag the second revision.
+
+✻ Cooked for 32s
+
+❯ git diff the README                                                           
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● That's the full diff — one paragraph in the notebook catalog entry for
+  CA_2026_upstream_mechanism_composite.ipynb, rewritten to reflect the
+  box-widening correction (140–180°E → 150–220°E) and its reversed finding (Late
+  Feb, not March, now shows the cleanest signal). Nothing else in the README
+  changed.
+
+✻ Crunched for 4s
+
+❯ commit this                                                                   
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● That modification was already present before this session (unrelated to our
+  work) — I'll only commit the two files we actually changed.
+
+  Committed 6c169ff, ran 1 shell command (ctrl+o to expand)
+
+● Committed as 6c169ff — CA_2026_upstream_mechanism_composite.ipynb and
+  README.md only. Left CA_ridging_persistence_drivers_upstream.ipynb and the
+  untracked .txt files alone since they're unrelated to this work.
+
+✻ Churned for 14s
+
+❯ push both                                                                     
+
+  Pushed to master, ran 1 shell command (ctrl+o to expand)
+
+● Pushed — master now at 6c169ff on origin.
+
+✻ Churned for 8s
+
+❯ from the work of this repo and README.md, review "My hypothesis based on the  
+  analysis so far is that we are seeing the "triggering" of melt in different   
+  months, but that trigger changes as the season progresses. In January, it is  
+  practically impossible to trigger widespread snow melt or sublimation - too   
+  little solar radiation and it would require a very long continuously          
+  anomalous pattern. April requires only short bursts of warm weather because   
+  the snow has already been brought to the brink of melting by the seasonal     
+  trend. March is in the middle. It needs the synoptic scale to prolong the     
+  conditions that trigger melt, and it can successfully do that based on the    
+  2026 result.                                                                  
+                                                                                
+  An interesting question could be whether the upstream atmospheric river(s) in 
+  March contributed to the heat in a substantial way. This could be the unique  
+  time of year when that is possible. Earlier in the season, ARs are strong     
+  and ridging can be strong, but melt is weak; late in the season the ARs are   
+  weaker and less effective contributors to ridging downstream and high         
+  temperatures. Just a hypothesis.                                              
+  "                                                                             
+
+  Read 1 file (ctrl+o to expand)
+● Reviewing this against what's already in the repo, the hypothesis splits
+  cleanly into two parts with very different evidentiary status.
+
+  Part 1 — seasonal melt-triggering threshold (Jan hard → March synoptic → April
+  easy)
+
+  Well-supported, essentially already the project's own finding.
+  CA_snowmelt_april_vs_janmar_match_test.ipynb found the heat-wave/melt match
+  rate peaks in Jan-Mar and drops sharply in April (p=0.0014), and
+  CA_t2m_local_heatwave_vs_snowmelt.ipynb refined this into exactly your
+  framing: the April gap nearly disappears at a loose 2-day persistence
+  threshold and reopens at longer thresholds — i.e., April needs only a brief
+  warm pulse, Jan-Mar need a sustained one. That's the Guo-and-He (2026)
+  cold-content mechanism, already cited in this project. Your "January is nearly
+  impossible, April is a short burst, March is in the middle" is a direct
+  restatement of that result, just phrased as a continuous gradient rather than
+  the binary April-vs-rest split the project actually tested.
+
+  What's untested: the three-way monotonic claim itself. The existing test is
+  binary (April vs. Jan-Mar pooled) — it can't currently distinguish "January
+  individually needs longer persistence than March" from "Jan-Mar are
+  homogeneous and only April differs." Cheap, no-new-fetch follow-up: rerun
+  CA_t2m_local_heatwave_vs_snowmelt.ipynb's persistence-threshold sweep split by
+  month (or by day-of-year) instead of April-vs-rest, to see if the required
+  persistence actually declines monotonically Jan→Feb→Mar→Apr rather than
+  stepping down once in April.
+
+  Part 2 — March as a unique AR-ridging "sweet spot"
+
+  This is a genuinely new, untested question — but the project has several
+  findings that bear on it, and they're not all friendly to it:
+
+  - Mild support, generalized to Feb-March rather than March alone. The
+  just-revised Section 7 of CA_2026_upstream_mechanism_composite.ipynb found the
+  AR-feeding-NW-Pacific-cutoff signature in 3 of WY2026's 4 episodes — cleanest
+  in the non-record Late Feb episode, not March. If "mid-season" in your
+  hypothesis includes Feb, this is consistent; if you mean March specifically,
+  the data don't single it out.
+  - In tension: CA_ridging_persistence_drivers.ipynb found onset month does not
+  predict episode duration across the full 47-48-event record (Z500 p=0.36, T700
+  p=0.075). If there were a real seasonal window where AR-fed ridging were
+  uniquely effective at building persistent episodes, you'd expect some month
+  signal there — there isn't one. (Caveat: duration isn't the same variable as
+  "heat intensity" or "AR contribution," so this isn't a direct refutation, just
+  adjacent evidence.)
+  - More directly in tension: CA_ridging_persistence_drivers_upstream.ipynb —
+  the best-powered test in this thread (48 events, not n=4) — found a troughier,
+  not ridgier, NW-Pacific precursor predicts longer persistence (rho=-0.50,
+  p=0.0005 for T700), the reverse of Davis's precursor-ridging framing. If your
+  hypothesis assumes "strong upstream ridging, AR-fed" is the
+  persistence-building ingredient, this population-level result cuts against
+  that premise, at least for the ridging-precursor channel specifically.
+  - Genuinely never tested: whether AR/IVT intensity itself (not just its
+  correlation with duration) follows a systematic seasonal cycle, or whether its
+  effectiveness at building downstream ridges/heat interacts with month. The
+  infrastructure to test this exists without a new fetch — the full-record
+  upstream Pacific data (upstream_pacific_<year>.nc, 1990-2025) already has
+  per-event onset-window IVT and onset month from
+  CA_ridging_persistence_drivers_upstream.ipynb. A direct test: regress
+  onset-window IVT intensity (or its effect on event duration/intensity) against
+  onset month across the full record — that's the cheapest real test of your
+  "AR strong-early/weak-late but only mid-season is effective" claim.
+
+  Bottom line: Part 1 is already a validated project finding, just needs
+  resolution sharpened from binary to monthly/continuous. Part 2 is a novel,
+  well-motivated hypothesis (and echoes Davis's own "Anti-AR" framing, which
+  this project has repeatedly engaged with), but two of the project's existing
+  full-record tests (onset-month-vs-duration null, and the reversed-sign
+  precursor-ridging result) are in some tension with its implicit mechanism —
+  worth being aware of before investing in a new notebook, and worth testing the
+  IVT-by-month question directly since the data's already in hand.
+
+✻ Cogitated for 2m 0s
+
+※ recap: We're reviewing upstream-mechanism hypotheses for why March 2026's CA ridge persisted so long, having just fixed a clipped NW Pacific box in the composite notebook and README. Next: test whether AR moisture intensity varies by month using the existing full-record data, to check the new seasonal-AR hypothesis. (disable recaps in /config)

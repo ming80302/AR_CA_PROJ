@@ -1,0 +1,3409 @@
+╭─── Claude Code v2.1.205 ─────────────────────────────────────────────────────╮
+│                                                    │ Tips for getting        │
+│                 Welcome back Ming!                 │ started                 │
+│                                                    │ Run /init to create a … │
+│                       ▐▛███▜▌                      │ ─────────────────────── │
+│                      ▝▜█████▛▘                     │ What's new              │
+│                        ▘▘ ▝▝                       │ Added an auto mode rul… │
+│   Sonnet 5 · Claude Enterprise · UCAR Anthropic    │ Fixed `--json-schema` … │
+│   Enterprise                                       │ Fixed a message sent w… │
+│                 ~/ERA5/AR_CA_PROJ                  │ /release-notes for more │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+❯ Try "refactor CA_z500_t700_blocking_events_detrend_5day.ipynb"                
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● No memory file yet. This notebook is large (64 cells, 8 sections) and already
+  has significant logic extracted into ca_blocking_lib.py. "Refactor" could mean
+  several different things here, so let me check what's bugging you about it
+  before diving in.
+
+● User answered Claude's questions:
+  ⎿  · What's the main goal of refactoring this notebook? → Extract duplicated 
+     code into ca_blocking_lib.py
+
+  Read 2 files, ran 3 shell commands (ctrl+o to expand)
+
+● Now let me check the final line and the DATA_DIR to confirm data availability
+  for an end-to-end execution test.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The notebook's kernel is my_npl2026a. Let me check that env has the needed
+  packages and can run nbconvert.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good, everything needed is available. Let me capture the baseline outputs from
+  the current notebook before making any changes, then implement the refactor.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good, baseline captured (108 output blocks) despite the harmless conda
+  activate error. Now let me implement the library additions.
+
+  Read 1 file (ctrl+o to expand)
+
+● Now let's add the new functions. First, add build_events_table right after
+  find_events:
+
+● Update(ca_blocking_lib.py)
+  ⎿  Added 23 lines
+      334      return pd.DataFrame(records, columns=columns)             
+      335                                                                
+      336                                                                
+      337 +def build_events_table(dates, sanom_by_label, thresholds,     
+          +min_duration, sign=1, max_gap=1):                             
+      338 +    """Run find_events() for every (label, threshold)         
+          +combination and concatenate into                              
+      339 +    one events table, sorted by                               
+          +variable/threshold_sd/start_date -- the detect-every-         
+      340 +    threshold-for-every-variable loop repeated verbatim       
+          +across every section of the CA                                
+      341 +    blocking-event notebooks (main box, sub-box,              
+          +out-of-sample year, pre-detrend                               
+      342 +    comparison). Drops `second_peak_sanom` (unused by any of  
+          +those call sites).                                            
+      343 +                                                              
+      344 +    `sanom_by_label` maps the public variable label (e.g.     
+          +'500 hPa height (ridging)')                                   
+      345 +    to its standardized-anomaly array, both aligned to        
+          +`dates`.                                                      
+      346 +    """                                                       
+      347 +    all_events = []                                           
+      348 +    for label, sanom in sanom_by_label.items():               
+      349 +        for thr in thresholds:                                
+      350 +            ev = find_events(dates, sanom, threshold=thr,     
+          +min_duration=min_duration,                                    
+      351 +                              sign=sign, max_gap=max_gap)     
+      352 +            ev = ev.drop(columns='second_peak_sanom')         
+      353 +            ev.insert(0, 'threshold_sd', thr)                 
+      354 +            ev.insert(0, 'variable', label)                   
+      355 +            all_events.append(ev)                             
+      356 +    events_df = pd.concat(all_events, ignore_index=True)      
+      357 +    return events_df.sort_values(['variable', 'threshold_sd', 
+          + 'start_date']).reset_index(drop=True)                        
+      358 +                                                              
+      359 +                                                              
+      360  def extremal_index_runs(dates, exceed_bool, max_gaps=(0, 1,   
+           2, 3)):                                                       
+      361      """Runs-estimator of the extremal index theta =           
+           n_clusters / n_exceedance_days                                
+      362      for a range of declustering gap tolerances -- lets a      
+           MAX_GAP choice be justified                                   
+
+● Now extend overlapping_pairs:
+
+● Update(ca_blocking_lib.py)
+  ⎿  Added 20 lines, removed 5 lines
+      413      return days                                               
+      414                                                                
+      415                                                                
+      416 -def overlapping_pairs(a, b, a_prefix='a', b_prefix='b'):      
+      416 +def overlapping_pairs(a, b, a_prefix='a', b_prefix='b'        
+          +, include_overlap_days=False,                                 
+      417 +                       return_b_unmatched=False):             
+      418      """Pair each row of `a` with every temporally-overlapping 
+            row of `b` (inclusive                                        
+      419      start_date/end_date ranges). Returns (pairs_df,           
+           a_unmatched): pairs_df has one row                            
+      420      per overlapping (a, b) pair with                          
+           `<a_prefix>_start`/`<a_prefix>_end`/                          
+      421      `<b_prefix>_start`/`<b_prefix>_end`/`lag_days` columns    
+           (lag_days = a.start_date -                                    
+      422      b.start_date, positive meaning a starts after b), and     
+           a_unmatched is the subset of                                  
+      423      `a` with no overlapping `b` row at all.                   
+      424 +                                                              
+      425 +    Set `include_overlap_days=True` to add an `overlap_days`  
+          +column (the date-range                                        
+      426 +    intersection length) to `pairs_df`. Set                   
+          +`return_b_unmatched=True` to additionally                     
+      427 +    get the subset of `b` with no overlapping `a` row, as a   
+          +3-tuple                                                       
+      428 +    (pairs_df, a_unmatched, b_unmatched), for callers that    
+          +need unmatched rows on both                                   
+      429 +    sides rather than just `a`'s.                             
+      430      """                                                       
+      431 -    pairs, matched_a = [], set()                              
+      431 +    pairs, matched_a, matched_b = [], set(), set()            
+      432      for ia, arow in a.iterrows():                             
+      433          for ib, brow in b.iterrows():                         
+      434              lo = max(arow.start_date, brow.start_date)        
+      435              hi = min(arow.end_date, brow.end_date)            
+      436              if lo <= hi:                                      
+      437                  matched_a.add(ia)                             
+      438 -                pairs.append({                                
+      438 +                matched_b.add(ib)                             
+      439 +                pair = {                                      
+      440                      f'{a_prefix}_start': arow.start_date,     
+           f'{a_prefix}_end': arow.end_date,                             
+      441                      f'{b_prefix}_start': brow.start_date,     
+           f'{b_prefix}_end': brow.end_date,                             
+      442                      'lag_days': (arow.start_date -            
+           brow.start_date).days,                                        
+      443 -                })                                            
+      444 -    return pd.DataFrame(pairs),                               
+          -a.loc[~a.index.isin(matched_a)]                               
+      443 +                }                                             
+      444 +                if include_overlap_days:                      
+      445 +                    pair['overlap_days'] = (hi - lo).days + 1 
+      446 +                pairs.append(pair)                            
+      447 +    pairs_df = pd.DataFrame(pairs)                            
+      448 +    a_unmatched = a.loc[~a.index.isin(matched_a)]             
+      449 +    if return_b_unmatched:                                    
+      450 +        return pairs_df, a_unmatched,                         
+          +b.loc[~b.index.isin(matched_b)]                               
+      451 +    return pairs_df, a_unmatched                              
+      452                                                                
+      453                                                                
+      454  # ----------------------------------------------------------- 
+           ----------------                                              
+
+● Update(ca_blocking_lib.py)
+  ⎿  Added 47 lines
+       9                                                                 
+      10  import numpy as np                                             
+      11  import pandas as pd                                            
+      12 +import xarray as xr                                            
+      13  from scipy.stats import linregress, theilslopes                
+      14                                                                 
+      15                                                                 
+      16  # ------------------------------------------------------------ 
+          ---------------                                                
+      17 +# Data loading                                                 
+      18 +# ------------------------------------------------------------ 
+         +---------------                                                
+      19 +                                                               
+      20 +def open_yearly_dataset(files, missing_hint=''):               
+      21 +    """Check that every per-year file exists (raising a        
+         +readable FileNotFoundError                                     
+      22 +    naming the first few missing ones, with an optional hint   
+         +for how to produce them,                                       
+      23 +    rather than letting xr.open_mfdataset fail on a missing    
+         +file with a much less                                          
+      24 +    legible error), then open it/them. Uses open_dataset for a 
+         + single file and                                               
+      25 +    open_mfdataset for more than one, both with                
+         +engine='netcdf4' to skip xarray's                              
+      26 +    guess-the-backend step (which otherwise imports every      
+         +installed xarray backend,                                      
+      27 +    including metpy -> cartopy -> fiona, just to pick the one  
+         +actually needed).                                              
+      28 +    """                                                        
+      29 +    files = [str(f) for f in files]                            
+      30 +    missing = [f for f in files if not                         
+         +__import__('pathlib').Path(f).exists()]                        
+      31 +    if missing:                                                
+      32 +        hint = f'\n{missing_hint}' if missing_hint else ''     
+      33 +        raise FileNotFoundError(                               
+      34 +            f'{len(missing)} file(s) missing:                  
+         +{[__import__("pathlib").Path(f).name for f in                  
+         +missing[:5]]}...{hint}'                                        
+      35 +        )                                                      
+      36 +    if len(files) > 1:                                         
+      37 +        return xr.open_mfdataset(files, combine='by_coords',   
+         +engine='netcdf4')                                              
+      38 +    return xr.open_dataset(files[0], engine='netcdf4')         
+      39 +                                                               
+      40 +                                                               
+      41 +def box_average_df(ds, variables, lat_slice=None,              
+         +lon_slice=None, months=(1, 2, 3, 4)):                          
+      42 +    """Cosine-latitude-weighted box average of each variable   
+         +in `ds` over                                                   
+      43 +    (optionally sub-box-sliced) latitude/longitude, as a       
+         +month-filtered daily                                           
+      44 +    DataFrame indexed by time -- the                           
+         +box-average-then-to-DataFrame-then-month-filter                
+      45 +    pattern repeated for the CA box, the Sierra sub-box, and   
+         +every out-of-sample year                                       
+      46 +    across the CA blocking-event notebooks.                    
+      47 +    """                                                        
+      48 +    if lat_slice is not None or lon_slice is not None:         
+      49 +        sel = {}                                               
+      50 +        if lat_slice is not None:                              
+      51 +            sel['latitude'] = lat_slice                        
+      52 +        if lon_slice is not None:                              
+      53 +            sel['longitude'] = lon_slice                       
+      54 +        ds = ds.sel(**sel)                                     
+      55 +    weights = np.cos(np.deg2rad(ds.latitude))                  
+      56 +    data = {v: ds[v].weighted(weights).mean(dim=('latitude',   
+         +'longitude')).compute().values                                 
+      57 +            for v in variables}                                
+      58 +    df = pd.DataFrame(data,                                    
+         +index=pd.to_datetime(ds.time.values)).sort_index()             
+      59 +    return df[df.index.month.isin(months)]                     
+      60 +                                                               
+      61 +                                                               
+      62 +# ------------------------------------------------------------ 
+         +---------------                                                
+      63  # Climatology                                                  
+      64  # ------------------------------------------------------------ 
+          ---------------                                                
+      65                                                                 
+
+● Update(ca_blocking_lib.py)
+  ⎿  Added 2 lines
+       7  across copy-pasted cells.                                      
+       8  """                                                            
+       9                                                                 
+      10 +from pathlib import Path                                       
+      11 +                                                               
+      12  import numpy as np                                             
+      13  import pandas as pd                                            
+      14  import xarray as xr                                            
+
+● Update(ca_blocking_lib.py)  ⎿  Added 2 lines, removed 2 lines
+      29      including metpy -> cartopy -> fiona, just to pick the one  
+          actually needed).                                              
+      30      """                                                        
+      31      files = [str(f) for f in files]                            
+      32 -    missing = [f for f in files if not __import__('pathlib').  
+         -Path(f).exists()]                                              
+      32 +    missing = [f for f in files if not Path(f).exists()]       
+      33      if missing:                                                
+      34          hint = f'\n{missing_hint}' if missing_hint else ''     
+      35          raise FileNotFoundError(                               
+      36 -            f'{len(missing)} file(s) missing: {[               
+         -__import__("pathlib").                                         
+         -Path(f).name for f in missing[:5]]}...{hint}'                  
+      36 +            f'{len(missing)} file(s) missing: {[               
+         +Path(f).name for f in missing[:5]]}...{hint}'                  
+      37          )                                                      
+      38      if len(files) > 1:                                         
+      39          return xr.open_mfdataset(files, combine='by_coords',   
+          engine='netcdf4')                                              
+
+● Now add self-tests for the three additions, keeping the existing self-test
+  style:
+
+● Update(ca_blocking_lib.py)
+  ⎿  Added 42 lines
+      704      assert len(pairs) == 1 and len(unmatched) == 0            
+      705      assert pairs.loc[0, 'lag_days'] == (dates[0].date() -     
+           dates[2].date()).days                                         
+      706                                                                
+      707 +    # overlapping_pairs:                                      
+          +include_overlap_days/return_b_unmatched are additive --       
+      708 +    # default call above must be unaffected, and the new      
+          +fields must be correct                                        
+      709 +    # (ev_a = dates[0..4], ev_b = dates[2..6] -> 3-day        
+          +intersection, dates[2..4])                                    
+      710 +    pairs2, a_unm2, b_unm2 = overlapping_pairs(ev_a, ev_b,    
+          +include_overlap_days=True,                                    
+      711 +                                                              
+          +return_b_unmatched=True)                                      
+      712 +    assert pairs2.loc[0, 'overlap_days'] == 3                 
+      713 +    assert len(a_unm2) == 0 and len(b_unm2) == 0              
+      714 +    ev_c = pd.DataFrame({'start_date': [dates[10].date()],    
+          +'end_date': [dates[12].date()]})                              
+      715 +    _, b_unm3 = overlapping_pairs(ev_a, pd.concat([ev_b,      
+          +ev_c], ignore_index=True))[:2], None                          
+      716 +    pairs3, a_unm3, b_unm3 = overlapping_pairs(ev_a,          
+          +pd.concat([ev_b, ev_c], ignore_index=True),                   
+      717 +                                                              
+          +return_b_unmatched=True)                                      
+      718 +    assert len(pairs3) == 1 and len(a_unm3) == 0 and          
+          +len(b_unm3) == 1, (                                           
+      719 +        'ev_c has no overlap with ev_a and should show up as  
+          +an unmatched b row'                                           
+      720 +    )                                                         
+      721 +                                                              
+      722 +    # build_events_table: should reproduce find_events()      
+          +called by hand for every                                      
+      723 +    # (label, threshold) pair, in sorted order, with          
+          +second_peak_sanom dropped                                     
+      724 +    sanom_by_label = {'x': sig, 'y': sig_gap1}                
+      725 +    table = build_events_table(dates[:n], sanom_by_label,     
+          +thresholds=[1, 100], min_duration=1,                          
+      726 +                                sign=1, max_gap=1)            
+      727 +    assert 'second_peak_sanom' not in table.columns           
+      728 +    assert len(table[(table.variable == 'x') &                
+          +(table.threshold_sd == 1)]) == 1                              
+      729 +    assert len(table[(table.variable == 'y') &                
+          +(table.threshold_sd == 1)]) == 1                              
+      730 +    assert len(table[table.threshold_sd == 100]) == 0         
+      731 +    assert list(table.columns[:2]) == ['variable',            
+          +'threshold_sd']                                               
+      732 +                                                              
+      733 +    # box_average_df: a uniform field's cosine-weighted mean  
+          +should equal that                                             
+      734 +    # constant regardless of latitude weighting, and the      
+          +month filter should drop                                      
+      735 +    # days outside `months`                                   
+      736 +    grid_dates = pd.date_range('2000-01-01', '2000-05-31',    
+          +freq='D')                                                     
+      737 +    lat = np.linspace(30, 40, 5)                              
+      738 +    lon = np.linspace(-120, -110, 4)                          
+      739 +    const_val = 7.0                                           
+      740 +    ds_test = xr.Dataset(                                     
+      741 +        {'v': (('time', 'latitude', 'longitude'),             
+      742 +               np.full((len(grid_dates), len(lat), len(lon)), 
+          + const_val))},                                                
+      743 +        coords={'time': grid_dates, 'latitude': lat,          
+          +'longitude': lon},                                            
+      744 +    )                                                         
+      745 +    df_box = box_average_df(ds_test, ['v'], months=(1, 2, 3,  
+          +4))                                                           
+      746 +    assert np.allclose(df_box['v'], const_val)                
+      747 +    assert df_box.index.month.isin([1, 2, 3, 4]).all() and    
+          +not (df_box.index.month == 5).any()                           
+      748 +                                                              
+      749      # boot_ci_proportion: CI of an all-True array should be   
+           exactly [100, 100]                                            
+      750      lo_p, hi_p = boot_ci_proportion(np.ones(20, dtype=bool),  
+           n_boot=100, rng=rng)                                          
+      751      assert lo_p == hi_p == 100.0                              
+
+● I left a stray leftover line from drafting — let me clean that up.
+
+● Update(ca_blocking_lib.py)
+  ⎿  Removed 1 line
+      712      assert pairs2.loc[0, 'overlap_days'] == 3                 
+      713      assert len(a_unm2) == 0 and len(b_unm2) == 0              
+      714      ev_c = pd.DataFrame({'start_date': [dates[10].date()],    
+           'end_date': [dates[12].date()]})                              
+      715 -    _, b_unm3 = overlapping_pairs(ev_a, pd.concat([ev_b,      
+          -ev_c], ignore_index=True))[:2], None                          
+      715      pairs3, a_unm3, b_unm3 = overlapping_pairs(ev_a,          
+           pd.concat([ev_b, ev_c], ignore_index=True),                   
+      716                                                                
+           return_b_unmatched=True)                                      
+      717      assert len(pairs3) == 1 and len(a_unm3) == 0 and          
+           len(b_unm3) == 1, (                                           
+
+● Now let's run the self-test to validate the lib changes before touching the
+  notebook.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● conda activate isn't taking effect. Let me call the env's python binary
+  directly.
+
+  Made 1 scratchpad edit +532, read 1 file, ran 3 shell commands (ctrl+o to expand)
+
+● I'll switch to substring-based find/replace instead of full-cell comparison,
+  which handles both full-cell and prefix edits correctly.
+
+  Made 1 scratchpad edit +9 -6, read 1 file (ctrl+o to expand)
+
+● Now let's find the end of the EDITS dict and the validation/apply loop to
+  update it to use apply_edit.
+
+  Made 1 scratchpad edit +7 -19, searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● All 14 cell edits applied cleanly. Let's verify the notebook is still valid
+  JSON/nbformat and inspect the diff before executing.
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+● My changes got stashed. Let me pop it back immediately.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good, changes are restored. Now let me fix the notebook JSON dump to use
+  ensure_ascii=False so the diff only reflects my actual edits.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good — the notebook is reverted to original, and ca_blocking_lib.py edits
+  (made via the Edit tool, clean) remain intact. Now let me fix the json.dump
+  call and re-apply the notebook edits.
+
+  Made 1 scratchpad edit +4 -2, ran 3 shell commands (ctrl+o to expand)
+
+● This confirms the large diff is exactly old source + cleared stored outputs
+  for the 14 edited cells — no spurious reformatting elsewhere. Good, now let's
+  execute the notebook end-to-end to regenerate outputs and validate
+  correctness.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Good, that process is gone. Let me relaunch using the backgrounded-run
+  mechanism so I get a notification when it finishes.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Notebook execution is running in the background (this will take a while since
+  it opens 36 years of NetCDF data and generates cartopy composite maps). I'll
+  check back once it completes. In the meantime, let's double check the
+  ca_blocking_lib.py changes once more for correctness.
+  Ran 1 shell command (ctrl+o to expand)
+
+● This all looks correct and matches the plan. Let's check how the background
+  notebook execution is doing.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● It's running. I'll wait for the notification when it finishes rather than
+  polling.
+
+● I've applied the refactor and kicked off a full end-to-end execution of the
+  notebook to validate it. I'll check back shortly once it completes.
+
+  Summary of changes so far:
+  - ca_blocking_lib.py: added open_yearly_dataset() and box_average_df()
+  (collapse the repeated file-check/open/cosine-weight/box-average/month-filter
+  pattern used 5x in the notebook), added build_events_table() (collapses the
+  repeated variable×threshold event-detection loop used 4x), and extended
+  overlapping_pairs() with backward-compatible
+  include_overlap_days/return_b_unmatched options (the notebook had
+  reimplemented this from scratch even though a near-identical version already
+  existed in the lib). Added self-tests for all three.
+  - CA_z500_t700_blocking_events_detrend_5day.ipynb: updated the 14 affected
+  cells to call the new/extended lib functions instead of duplicating the logic
+  inline, and removed the now-unused local find_events wrapper and
+  event_days_from duplicate.
+
+✻ Brewed for 11m 8s
+
+● Background command "Execute refactored notebook end-to-end to regenerate
+outputs" completed (exit code 0)
+
+● The background notebook execution finished successfully. Let's verify the new
+  outputs against the baseline.
+
+  Read 1 file (ctrl+o to expand)
+
+● Executed cleanly with no errors. Now let's extract the new outputs and diff
+  the key numeric results against the baseline captured before the refactor.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Everything validates cleanly. The net diff shrank to +487/-570 lines (down
+  from the earlier output-clearing noise), self-tests pass, and the end-to-end
+  execution reproduces identical numeric results.
+
+  Summary
+
+  Refactored CA_z500_t700_blocking_events_detrend_5day.ipynb to eliminate
+  duplicated logic by extracting it into ca_blocking_lib.py:
+
+  New/extended lib functions:
+  - open_yearly_dataset(files, missing_hint='') + box_average_df(ds, variables, 
+  lat_slice=None, lon_slice=None, months=...) — replace the file-existence-check
+  + xr.open_mfdataset/open_dataset + cosine-weighted box average + month-filter
+  pipeline that was copy-pasted 5 times (CA box, Sierra sub-box,
+  precip/snowfall, 2026 out-of-sample z500/t700, 2026 precip/snowfall).
+  - build_events_table(dates, sanom_by_label, thresholds, min_duration, sign, 
+  max_gap) — replaces the variable×threshold event-detection loop duplicated 4
+  times (main box, pre-detrend comparison, Sierra sub-box, 2026).
+  - overlapping_pairs(...) extended with optional include_overlap_days and
+  return_b_unmatched — the notebook had hand-rolled its own event-pairing
+  function even though a near-identical one already existed in the lib; extended
+  it (backward-compatibly — verified 4 other notebooks that call it with the
+  old signature are unaffected) and had the notebook call it instead of
+  duplicating.
+  - Added self-tests for all three in _self_test().
+
+  Notebook cleanup: removed the now-dead local find_events wrapper and a
+  duplicate event_days_from helper; dropped the unused xarray import.
+
+  Validation: ran ca_blocking_lib.py's self-test suite (passes) and executed the
+  full refactored notebook end-to-end against the real data on campaign
+  storage. Diffed every cell's output against a pre-refactor baseline — all
+  event counts, correlations, overlap percentages, decade comparisons, and the
+  2026 out-of-sample results are identical. The only differences are cosmetic:
+  warning messages now point to the line in ca_blocking_lib.py instead of the
+  notebook cell, and the event-pairs table has reordered columns (duration
+  columns dropped since they're redundant with start/end, which the shared lib
+  function already returns).
+
+✻ Cooked for 58s
+
+❯ commit this                                                                   
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I'll commit just the two refactored files, leaving the unrelated untracked
+  scratch files untouched.
+
+  Committed ec10ea9 (ctrl+o to expand)
+
+● Committed as ec10ea9. The untracked scratch files in the working tree were
+  left alone since they're unrelated to this change.
+
+✻ Baked for 16s
+
+❯ as a software engineer, review all python script in the README repository,    
+  and report your recommendation                                                
+
+  Ran 1 shell command (ctrl+o to expand)
+
+❯ with fresh-eyes, review include comment/markdown and couclusion               
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Now let me read all 13 data-pipeline scripts to review them against the
+  README's descriptions.
+
+  Read 13 files, listed 1 directory, ran 7 shell commands (ctrl+o to expand)
+● Fresh-eyes review: all Python scripts in the repo
+
+  Reviewed all 14 .py files (13 data-pipeline scripts + ca_blocking_lib.py),
+  their header comments, and cross-checked several claims against live API calls
+  and the actual data files on /glade/campaign/... rather than just reading
+  code. One hypothesis I initially flagged (a suspected CDEC duration-filter
+  bug) turned out to be wrong once I checked real output data — noted below so
+  you know it was checked, not just asserted.
+
+  1. Confirmed bug: activeOnly=true silently drops historically-relevant, 
+  now-decommissioned stations
+
+  get_snotel_box.py, get_snotel_ca.py, and get_msnt_box.py all call AWDB's
+  /stations endpoint with activeOnly: 'true'. I tested this live against the
+  real API:
+
+  ┌─────────────────────┬─────────────────┬─────────────────────────┐
+  │        Query        │ activeOnly=true │    activeOnly=false     │
+  ├─────────────────────┼─────────────────┼─────────────────────────┤
+  │ MSNT, in Sierra box │ 67              │ 72                      │
+  ├─────────────────────┼─────────────────┼─────────────────────────┤
+  │ SNTL, in Sierra box │ 30              │ 30 (no difference here) │
+  └─────────────────────┴─────────────────┴─────────────────────────┘
+
+  Five MSNT stations with real historical records (e.g., one ending 2016-12-08,
+  another 2016-04-12, another 2016-11-29 — well inside the 1990-2025 study
+  window) are invisible to get_msnt_box.py purely because they're inactive
+  today. This directly undercounts historical network density for a
+  retrospective 36-year study, and it's a one-line fix (activeOnly: 'false',
+  then optionally filter on beginDate/endDate overlap with the study period
+  instead of "currently active"). Worth checking whether this also affects CDEC
+  (active_chk/active=Y in get_cdec_box.py) — I couldn't get a clean before/after
+  comparison there (CDEC's server reset the connection mid-test, consistent
+  with the flakiness get_station_precip_box.py already documents), but the same
+  risk applies in principle.
+
+  Recommendation: fetch with activeOnly=false everywhere, and filter stations by
+  whether their [beginDate, endDate] overlaps [1989-10-01, 2026-07-31] rather
+  than by current active status. Re-run build_combined_sierra_swe.py afterward
+  and see if the "312 stations" figure quoted in the README/notebooks moves.
+
+  2. Substantial duplication across the three AWDB fetch scripts
+
+  get_snotel_ca.py, get_snotel_box.py, and get_msnt_box.py have near-identical
+  fetch_stations()/fetch_swe() implementations (same endpoint, same response
+  parsing, same IN_MM conversion) — copy-pasted with only the network code, box
+  filter, and (for MSNT only) chunking/pacing differing. This is exactly the
+  kind of duplication we just extracted out of the notebook layer into
+  ca_blocking_lib.py this session. A small awdb_fetch_lib.py with a shared
+  fetch_stations(network, box=None) / fetch_swe(triplets, begin, end, 
+  chunk_size=None) would remove ~150 duplicated lines and mean the MSNT script's
+  hard-won chunking/retry logic automatically protects the other two if AWDB's
+  limits ever bite them too (right now it doesn't, so SNOTEL's single-shot calls
+  are a latent fragility, not just a style issue).
+
+  3. Not a bug, verified and retracted: CDEC duration filtering
+
+  I initially suspected get_cdec_box.py's fetch_stations() (hardcoded 'dur': 'D'
+  in the staSearch call) would silently exclude monthly-only manual snow-course
+  stations, even though the script's own docstring cites those as a key reason
+  to use CDEC at all. I checked the actual downloaded data before reporting it:
+  163 of 275 CDEC stations in the output have only M-duration records and zero D
+  records, so the search isn't actually duration-restricted in practice (CDEC's
+  dur param apparently doesn't filter station discovery the way the code
+  reads). Final combined count is exactly 312 (36 SNTL + 67 MSNT + 209 CDEC),
+  matching the README. No action needed here — flagging only so you know this
+  was checked, not assumed.
+
+  4. Minor correctness/robustness notes (lower confidence or lower impact)
+
+  - get_precip_sf_ca.py: tp = (lsp + cp).rename('tp') adds two
+  independently-fetched DataArrays. If LSP and CP ever have different available
+  day-sets (a month missing for one but not the other), xarray's alignment could
+  silently drop or NaN mismatched days rather than erroring loudly. Low
+  likelihood (both come from the same archive/stream) but worth an explicit
+  assert lsp.time.equals(cp.time) given how much downstream analysis trusts a
+  complete daily series.
+  - Silent partial-year gaps: get_z500_t700_ca.py, get_precip_sf_ca.py,
+  get_upstream_pacific.py, get_upstream_pv_theta.py, and get_t2m_sierra.py all
+  share the same pattern — print(f'WARNING: no files found...') and continue
+  when a month's files are missing, with no final check that the assembled year
+  actually has the expected number of days. In a PBS job array, an easy-to-miss
+  stdout warning is the only signal a whole month silently vanished from a
+  "complete" output file. Worth adding one assertion per script (assert 
+  len(time_index) == expected_days) before writing the NetCDF.
+  - get_precip_sf_ca.py's Jan-May vs. Jan-Apr asymmetry isn't explained in the
+  script's own header (the "why May" reasoning — melt recovery continuing past
+  April — only appears in the SNOTEL/MSNT scripts' comments). A one-line
+  cross-reference would save a future reader the "wait, why does this one go to
+  May?" moment.
+  - Idempotency is inconsistent: the five ERA5 fetch scripts all skip re-running
+  if the output file exists; none of the 8 station/CSV scripts do. Given these
+  hit rate-limited, occasionally-flaky external APIs (CDEC especially, per
+  get_station_precip_box.py's own documented hangs), re-running the whole
+  pipeline after a late failure means re-hitting every upstream API again,
+  including the already-succeeded ones.
+  - Style nit: DATA_DIR + 'file.csv' (relies on a trailing slash in the
+  constant) vs. os.path.join(DATA_DIR, 'file.csv') elsewhere — inconsistent and
+  more fragile, split roughly down the ERA5-script / CSV-script line.
+  - No argv validation: per-year scripts do int(sys.argv[1]) with no usage
+  message, so running them with no argument gives an opaque IndexError instead
+  of "Usage: python X.py <year>".
+
+  What's genuinely good here
+
+  - ca_blocking_lib.py is the standout — dense, accurate docstrings that explain
+  why (not what), a real self-test suite (_self_test()), and comments that
+  record actual bugs caught in the past (e.g., the mean/std-consistency fix, the
+  CDEC round-value pegging) rather than generic boilerplate.
+  - get_station_precip_box.py is excellent defensive engineering: the
+  SIGALRM-based hard wall-clock timeout (correctly reasoning about why
+  requests'/urllib's own timeout= doesn't bound total request time), the
+  accumulated-sensor-reset handling with a documented war story about a rejected
+  "fix" that would have corrupted data, and an honest, unresolved "known
+  limitation" section about CDEC's pegged values — all reflect real incidents,
+  not hypothetical hardening.
+  - Every fetch script's header comment is detailed and specific (box bounds,
+  units, source archive, why this variable/box/period), which is what let me
+  cross-check claims against code in the first place.
+
+  Priority recommendation
+
+  1. Fix the activeOnly station-completeness gap (confirmed, concrete, affects a
+  real headline number).
+  2. Extract the AWDB fetch duplication into a shared lib, mirroring the
+  ca_blocking_lib.py pattern you already have.
+  3. Add a day-count sanity assertion to the five ERA5 fetch scripts.
+  4. Everything else is cosmetic — fine to batch into a cleanup pass whenever
+  convenient, not urgent.
+
+✻ Cogitated for 6m 32s
+
+✻ Claude resuming /loop wakeup (Nov 1 7:08am)
+
+● This was already completed earlier in our conversation — task bpmw137x0
+  finished successfully, and I compared its output against baseline_outputs.txt
+  at that time. Quick recap:
+
+  - Execution status: completed cleanly, no errors ([NbConvertApp] Writing 
+  1130018 bytes to CA_z500_t700_blocking_events_detrend_5day.ipynb).
+  - Diff vs. baseline: every event count, correlation, overlap percentage, and
+  the 2026 out-of-sample comparison matched exactly. The only differences were
+  cosmetic:
+    - FutureWarning location strings pointing to ca_blocking_lib.py:405 instead
+  of a notebook cell (expected, since the pd.concat call moved into the shared
+  lib function).
+    - The event-pairs table (pairs_df) has reordered columns and drops the
+  redundant z_duration/t_duration columns (same underlying data, verified
+  row-by-row).
+    - One stdout print got split across two output chunks instead of one — a
+  harmless Jupyter kernel buffering artifact, identical text content.
+  - Lib self-tests: python ca_blocking_lib.py passed, including the new tests
+  for build_events_table, box_average_df, and the extended overlapping_pairs.
+
+  I committed the refactor right after this validation as ec10ea9 ("Extract
+  duplicated loading/event-detection logic into ca_blocking_lib.py"). Since then
+  we've also done a separate full review of the repo's Python scripts — nothing
+  further is pending on this notebook-refactor task. Let me know if you'd like
+  me to re-verify anything specific.
+
+✻ Cogitated for 12s
+
+❯ fix the activeOnly station-completeness issue                                 
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(get_snotel_ca.py)
+  ⎿  Added 10 lines, removed 2 lines
+      43                                                                 
+      44                                                                 
+      45  def fetch_stations():                                          
+      46 +    # activeOnly=false, then filter by date-range overlap with 
+         + the study period                                              
+      47 +    # below -- activeOnly=true silently drops stations         
+         +decommissioned before                                          
+      48 +    # today even if they have real data within 1990-2026       
+         +(verified live against                                         
+      49 +    # AWDB: it drops 5 of 72 in-box MSNT stations this way,    
+         +some with records                                              
+      50 +    # extending to 2016 -- well inside this project's study    
+         +window).                                                       
+      51      r = requests.get(                                          
+      52          f'{API}/stations',                                     
+      53 -        params={'stationTriplets': '*:CA:SNTL', 'activeOnly': '
+         -true'},                                                        
+      53 +        params={'stationTriplets': '*:CA:SNTL', 'activeOnly': '
+         +false'},                                                       
+      54          headers={'accept': 'application/json'},                
+      55          timeout=60,                                            
+      56      )                                                          
+     ...
+      59              'latitude': s['latitude'],                         
+      60              'longitude': s['longitude'],                       
+      61              'beginDate': s['beginDate'][:10],                  
+      62 +            'endDate': s['endDate'][:10],                      
+      63          }                                                      
+      64          for s in stations                                      
+      65      ]).sort_values('stationTriplet').reset_index(drop=True)    
+      66 -    return df                                                  
+      66                                                                 
+      67 +    overlaps_period = (df['beginDate'] <= END_DATE) &          
+         +(df['endDate'] >= BEGIN_DATE)                                  
+      68 +    return df[overlaps_period].reset_index(drop=True)          
+      69                                                                 
+      70 +                                                               
+      71  def fetch_swe(triplets):                                       
+      72      # one request for all stations x the full 1990-2026 period 
+           -- the AWDB API                                               
+      73      # handles this in a single call (tested: ~40 s, ~13 MB     
+          JSON for 36                                                    
+
+● Now get_snotel_box.py:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(get_snotel_box.py)
+  ⎿  Added 10 lines, removed 2 lines
+      45  def fetch_stations():                                          
+      46      # '*:*:SNTL' -- any state, network SNTL -- so stations     
+          just across the                                                
+      47      # CA/NV border (e.g. Tahoe basin) aren't missed; filter to 
+           the box below.                                                
+      48 +    #                                                          
+      49 +    # activeOnly=false, then filter by date-range overlap with 
+         + the study period                                              
+      50 +    # below -- activeOnly=true silently drops stations         
+         +decommissioned before                                          
+      51 +    # today even if they have real data within 1990-2026       
+         +(verified live against                                         
+      52 +    # AWDB: it drops 5 of 72 in-box MSNT stations this way,    
+         +some with records                                              
+      53 +    # extending to 2016 -- well inside this project's study    
+         +window).                                                       
+      54      r = requests.get(                                          
+      55          f'{API}/stations',                                     
+      56 -        params={'stationTriplets': '*:*:SNTL', 'activeOnly': ' 
+         -true'},                                                        
+      56 +        params={'stationTriplets': '*:*:SNTL', 'activeOnly': ' 
+         +false'},                                                       
+      57          headers={'accept': 'application/json'},                
+      58          timeout=60,                                            
+      59      )                                                          
+     ...
+      61              'latitude': s['latitude'],                         
+      62              'longitude': s['longitude'],                       
+      63              'beginDate': s['beginDate'][:10],                  
+      64 +            'endDate': s['endDate'][:10],                      
+      65          }                                                      
+      66          for s in stations                                      
+      67      ]).sort_values('stationTriplet').reset_index(drop=True)    
+     ...
+      69          df['latitude'].between(SIERRA_LAT_S, SIERRA_LAT_N)     
+      70          & df['longitude'].between(LON_W, LON_E)                
+      71      )                                                          
+      72 -    return df[in_box].reset_index(drop=True)                   
+      72 +    overlaps_period = (df['beginDate'] <= END_DATE) &          
+         +(df['endDate'] >= BEGIN_DATE)                                  
+      73 +    return df[in_box & overlaps_period].reset_index(drop=True) 
+      74                                                                 
+      75                                                                 
+      76  def fetch_swe(triplets):                                       
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(get_msnt_box.py)
+  ⎿  Added 9 lines, removed 2 lines
+      50                                                                 
+      51                                                                 
+      52  def fetch_stations():                                          
+      53 +    # activeOnly=false, then filter by date-range overlap with 
+         + the study period                                              
+      54 +    # below -- activeOnly=true silently drops stations         
+         +decommissioned before                                          
+      55 +    # today even if they have real data within 1990-2026       
+         +(verified live against                                         
+      56 +    # AWDB: it drops 5 of these 72 in-box MSNT stations this   
+         +way, some with                                                 
+      57 +    # records extending to 2016 -- well inside this project's  
+         +study window).                                                 
+      58      r = requests.get(                                          
+      59          f'{API}/stations',                                     
+      60 -        params={'stationTriplets': '*:*:MSNT', 'activeOnly': ' 
+         -true'},                                                        
+      60 +        params={'stationTriplets': '*:*:MSNT', 'activeOnly': ' 
+         +false'},                                                       
+      61          headers={'accept': 'application/json'},                
+      62          timeout=60,                                            
+      63      )                                                          
+     ...
+      66              'latitude': s['latitude'],                         
+      67              'longitude': s['longitude'],                       
+      68              'beginDate': s['beginDate'][:10],                  
+      69 +            'endDate': s['endDate'][:10],                      
+      70          }                                                      
+      71          for s in stations                                      
+      72      ]).sort_values('stationTriplet').reset_index(drop=True)    
+     ...
+      74          df['latitude'].between(SIERRA_LAT_S, SIERRA_LAT_N)     
+      75          & df['longitude'].between(LON_W, LON_E)                
+      76      )                                                          
+      77 -    return df[in_box].reset_index(drop=True)                   
+      77 +    overlaps_period = (df['beginDate'] <= END_DATE) &          
+         +(df['endDate'] >= BEGIN_DATE)                                  
+      78 +    return df[in_box & overlaps_period].reset_index(drop=True) 
+      79                                                                 
+      80                                                                 
+      81  def fetch_swe(triplets):                                       
+
+● Now get_cdec_box.py — same principle, but CDEC's station-search endpoint
+  doesn't expose begin/end dates, so the fix there is simpler: drop the
+  active-only filter entirely.
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+● This confirms it dramatically — removing the active filter goes from 275 to
+  367 in-box CDEC stations. Let's apply the fix.
+
+● Update(get_cdec_box.py)
+  ⎿  Added 9 lines, removed 1 line
+      57                                                                 
+      58                                                                 
+      59  def fetch_stations():                                          
+      60 +    # No active-only filter -- CDEC's station search doesn't   
+         +expose begin/end                                               
+      61 +    # dates to filter by overlap with the study period instead 
+         + (unlike AWDB),                                                
+      62 +    # so the safe choice is to not filter on current active    
+         +status at all: a                                               
+      63 +    # station decommissioned today may still have real data    
+         +within 1990-2026.                                              
+      64 +    # Verified live: adding 'active_chk': 'on', 'active': 'Y'  
+         +here drops the                                                 
+      65 +    # in-box count from 367 to 275 -- 92 stations, a far       
+         +bigger gap than the                                            
+      66 +    # equivalent AWDB (SNOTEL/MSNT) issue this fix is modeled  
+         +on. Any station                                                
+      67 +    # with no data in the study period just contributes zero   
+         +rows to the SWE                                                
+      68 +    # fetch below, so including it is harmless.                
+      69      r = requests.get(                                          
+      70          f'{API}/staSearch',                                    
+      71          params={                                               
+      72              'sensor_chk': 'on', 'sensor': SENSOR_NUM, 'dur':   
+          'D',                                                           
+      73 -            'active_chk': 'on', 'active': 'Y',                 
+      73              'loc_chk': 'on', 'lon1': LON_W, 'lon2': LON_E,     
+          'lat1': SIERRA_LAT_S, 'lat2': SIERRA_LAT_N,                    
+      74              'nearby': '', 'basin': '', 'hydro': '', 'county':  
+          '', 'operator': '',                                            
+      75              'display': 'sta',                                  
+
+● Now let's verify the AWDB fixes actually produce the expected station-count
+  increase before considering this done.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Good — all four files compile cleanly. (Note: get_snotel_ca.py shows as
+  untracked (??) in git — it's not part of the committed pipeline or the
+  README's data-pipeline table, likely superseded by get_snotel_box.py; I fixed
+  it too for consistency since it's still a live script in the directory, but it
+  won't show in git diff.)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All four fetch scripts are fixed and verified live against the real APIs:
+
+  ┌───────────────────┬────────────────┬────────────────────────────────────┐
+  │      Script       │     Before     │               After                │
+  ├───────────────────┼────────────────┼────────────────────────────────────┤
+  │ get_msnt_box.py   │ 67 in-box      │ 72                                 │
+  │                   │ stations       │                                    │
+  ├───────────────────┼────────────────┼────────────────────────────────────┤
+  │ get_snotel_box.py │ 36 in-box      │ 36 (no change here, but now        │
+  │                   │                │ correct by construction)           │
+  ├───────────────────┼────────────────┼────────────────────────────────────┤
+  │ get_snotel_ca.py  │ 36 CA stations │ 36 (same)                          │
+  ├───────────────────┼────────────────┼────────────────────────────────────┤
+  │ get_cdec_box.py   │ 275 in-box     │ 367                                │
+  │                   │ stations       │                                    │
+  └───────────────────┴────────────────┴────────────────────────────────────┘
+
+  What changed:
+  - get_snotel_ca.py / get_snotel_box.py / get_msnt_box.py: switched AWDB's
+  activeOnly from 'true' to 'false', and now filter stations by whether their
+  [beginDate, endDate] overlaps the study period (1989-10-01 to
+  2026-07-31/2026-05-31) instead of by current active status.
+  - get_cdec_box.py: dropped the active_chk/active=Y filter entirely — CDEC's
+  station search doesn't expose begin/end dates the way AWDB does, so there's no
+  clean way to do date-overlap filtering there; the safe fix is to not filter
+  on current status at all (a station with no data in the window just
+  contributes zero rows downstream, which is harmless).
+
+  I did not re-run the pipeline — this only changes fetch_stations(). To
+  actually pick up the ~97 newly-discoverable stations (5 MSNT + 92 CDEC), you'd
+  need to re-run get_msnt_box.py, get_cdec_box.py, qc_cdec_swe.py,
+  check_msnt_cdec_overlap.py, and build_combined_sierra_swe.py in sequence,
+  which will:
+  - change the "312 stations" figure quoted in the README and
+  CA_snowmelt_events_detrend_5day.ipynb,
+  - hit the live CDEC API repeatedly (which you know is flaky/slow —
+  get_station_precip_box.py's comments document multi-minute hangs),
+  - likely shift downstream event counts/numbers in the snowmelt notebooks that
+  depend on combined_sierra_swe_wy1990-2026.csv.
+
+  That's a meaningfully bigger, slower, and more consequential step than the
+  code fix itself, so I stopped here rather than assume you want that re-run
+  right now. Want me to go ahead and run the refetch pipeline?
+
+✻ Crunched for 2m 58s
+
+❯ yes, run the refetch pipeline                                                 
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● my_npl2026a has everything needed. I'll use that for all the station/CSV
+  scripts. Let's back up the existing outputs first, then run the pipeline in
+  order.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good, backups in place. Now let's run the pipeline in order, starting with the
+  quick ones.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● 36 stations as expected (unchanged). Now MSNT:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● 72 MSNT stations, as expected. Now CDEC — this one fetches 367 stations × 2
+  duration codes × chunks of 25, and CDEC is known to be slow/flaky, so I'll run
+  it in the background.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● CDEC fetch is running in the background (367 stations × 2 duration codes,
+  chunked — this known-flaky API can take a while). I'll continue once it
+  completes.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Waiting for the CDEC fetch to complete — I'll check back shortly.
+
+✻ Cogitated for 1m 36s
+
+❯ while waiting, fix "2. Substantial duplication across the three AWDB fetch    
+  scripts"                                                                      
+
+  Read 3 files (ctrl+o to expand)
+
+● Now let's create the shared library.
+
+● Write(awdb_fetch_lib.py)
+  ⎿  Wrote 105 lines to awdb_fetch_lib.py
+     """Shared NRCS Air & Water Database (AWDB) REST API helpers for the
+     station-SWE
+     fetch scripts (get_snotel_ca.py, get_snotel_box.py, get_msnt_box.py).
+     These three
+     scripts query the same two endpoints (station list, daily data) and
+     only differ in
+     their stationTriplets pattern, optional box filter, and (for MSNT)
+     chunking --
+     pulling the shared logic here means a fix (like the activeOnly
+     completeness issue
+     … +123 lines (ctrl+o to expand)
+● Now let's update the three scripts to use the shared lib, starting with
+  get_snotel_ca.py:
+
+● Update(get_snotel_ca.py)
+  ⎿  Added 6 lines, removed 69 lines
+      26                                                                 
+      27  import os                                                      
+      28                                                                 
+      29 -import pandas as pd                                            
+      30 -import requests                                                
+      29 +from awdb_fetch_lib import fetch_stations, fetch_swe           
+      30                                                                 
+      31 -API = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1'   
+      31  DATA_DIR = '/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking/' 
+      32                                                                 
+      33  # water years 1990-2026 = calendar range 1989-10-01 (start of  
+          WY1990) through                                                
+     ...
+       39  BEGIN_DATE = '1989-10-01'                                     
+       40  END_DATE = '2026-07-31'                                       
+       41                                                                
+       42 -IN_MM = 25.4  # SNOTEL WTEQ is reported in inches; 1 in =     
+          -25.4 mm                                                       
+       42                                                                
+       43 -                                                              
+       44 -def fetch_stations():                                         
+       45 -    # activeOnly=false, then filter by date-range overlap     
+          -with the study period                                         
+       46 -    # below -- activeOnly=true silently drops stations        
+          -decommissioned before                                         
+       47 -    # today even if they have real data within 1990-2026      
+          -(verified live against                                        
+       48 -    # AWDB: it drops 5 of 72 in-box MSNT stations this way,   
+          -some with records                                             
+       49 -    # extending to 2016 -- well inside this project's study   
+          -window).                                                      
+       50 -    r = requests.get(                                         
+       51 -        f'{API}/stations',                                    
+       52 -        params={'stationTriplets': '*:CA:SNTL', 'activeOnly': 
+          - 'false'},                                                    
+       53 -        headers={'accept': 'application/json'},               
+       54 -        timeout=60,                                           
+       55 -    )                                                         
+       56 -    r.raise_for_status()                                      
+       57 -    stations = r.json()                                       
+       58 -    df = pd.DataFrame([                                       
+       59 -        {                                                     
+       60 -            'stationTriplet': s['stationTriplet'],            
+       61 -            'name': s['name'],                                
+       62 -            'elevation_ft': s['elevation'],                   
+       63 -            'latitude': s['latitude'],                        
+       64 -            'longitude': s['longitude'],                      
+       65 -            'beginDate': s['beginDate'][:10],                 
+       66 -            'endDate': s['endDate'][:10],                     
+       67 -        }                                                     
+       68 -        for s in stations                                     
+       69 -    ]).sort_values('stationTriplet').reset_index(drop=True)   
+       70 -                                                              
+       71 -    overlaps_period = (df['beginDate'] <= END_DATE) &         
+          -(df['endDate'] >= BEGIN_DATE)                                 
+       72 -    return df[overlaps_period].reset_index(drop=True)         
+       73 -                                                              
+       74 -                                                              
+       75 -def fetch_swe(triplets):                                      
+       76 -    # one request for all stations x the full 1990-2026       
+          -period -- the AWDB API                                        
+       77 -    # handles this in a single call (tested: ~40 s, ~13 MB    
+          -JSON for 36                                                   
+       78 -    # stations x 36 years), no need to page by station or by  
+          -year.                                                         
+       79 -    r = requests.get(                                         
+       80 -        f'{API}/data',                                        
+       81 -        params={                                              
+       82 -            'stationTriplets': ','.join(triplets),            
+       83 -            'elements': 'WTEQ',                               
+       84 -            'duration': 'DAILY',                              
+       85 -            'beginDate': BEGIN_DATE,                          
+       86 -            'endDate': END_DATE,                              
+       87 -        },                                                    
+       88 -        headers={'accept': 'application/json'},               
+       89 -        timeout=180,                                          
+       90 -    )                                                         
+       91 -    r.raise_for_status()                                      
+       92 -    records = []                                              
+       93 -    for station in r.json():                                  
+       94 -        triplet = station['stationTriplet']                   
+       95 -        if not station['data']:                               
+       96 -            continue                                          
+       97 -        for v in station['data'][0]['values']:                
+       98 -            # a day with no reading omits 'value' entirely    
+          -rather than                                                   
+       99 -            # setting it to null -- treat both the same as    
+          -missing.                                                      
+      100 -            val = v.get('value')                              
+      101 -            if val is not None:                               
+      102 -                records.append((triplet, v['date'], val *     
+          -IN_MM))                                                       
+      103 -    return pd.DataFrame(records, columns=['stationTriplet',   
+          -'date', 'swe_mm'])                                            
+      104 -                                                              
+      105 -                                                              
+       43  def main():                                                   
+       44      os.makedirs(DATA_DIR, exist_ok=True)                      
+       45                                                                
+       46      print('Fetching CA SNOTEL station list ...')              
+       47 -    stations_df = fetch_stations()                            
+       47 +    stations_df = fetch_stations(                             
+          +'*:CA:SNTL', BEGIN_DATE, END_DATE)                            
+       48      stations_csv = os.path.join(DATA_DIR,                     
+           'snotel_ca_stations.csv')                                     
+       49      stations_df.to_csv(stations_csv, index=False)             
+       50      print(f'{len(stations_df)} stations -> {stations_csv}')   
+       51                                                                
+       52      print(f'Fetching daily SWE (WTEQ), {BEGIN_DATE} to        
+           {END_DATE} ...')                                              
+       53 -    swe_df = fetch_swe(stations_df['stationTriplet'])         
+       53 +    # one request for all stations x the full 1990-2026       
+          +period -- the AWDB API                                        
+       54 +    # handles this in a single call (tested: ~40 s, ~13 MB    
+          +JSON for 36                                                   
+       55 +    # stations x 36 years), no need to page by station or by  
+          +year.                                                         
+       56 +    swe_df = fetch_swe(stations_df['stationTriplet'],         
+          +BEGIN_DATE, END_DATE)                                         
+       57      swe_csv = os.path.join(DATA_DIR,                          
+           'snotel_ca_swe_wy1990-2026.csv')                              
+       58      swe_df.to_csv(swe_csv, index=False)                       
+       59      print(f'{len(swe_df)} station-day SWE records ->          
+           {swe_csv}')                                                   
+
+● Now get_snotel_box.py:
+
+● Update(get_snotel_box.py)
+  ⎿  Added 10 lines, removed 75 lines
+      19                                                                 
+      20  import os                                                      
+      21                                                                 
+      22 -import pandas as pd                                            
+      23 -import requests                                                
+      22 +from awdb_fetch_lib import fetch_stations, fetch_swe           
+      23                                                                 
+      24 -API = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1'   
+      24  DATA_DIR = '/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking/' 
+      25                                                                 
+      26  # Sierra Nevada bounding box, ERA5 (0-360) longitude           
+          convention -- converted                                        
+     ...
+       39  BEGIN_DATE = '1989-10-01'                                     
+       40  END_DATE = '2026-07-31'                                       
+       41                                                                
+       42 -IN_MM = 25.4  # SNOTEL WTEQ is reported in inches; 1 in =     
+          -25.4 mm                                                       
+       42                                                                
+       43 -                                                              
+       44 -def fetch_stations():                                         
+       45 -    # '*:*:SNTL' -- any state, network SNTL -- so stations    
+          -just across the                                               
+       46 -    # CA/NV border (e.g. Tahoe basin) aren't missed; filter   
+          -to the box below.                                             
+       47 -    #                                                         
+       48 -    # activeOnly=false, then filter by date-range overlap     
+          -with the study period                                         
+       49 -    # below -- activeOnly=true silently drops stations        
+          -decommissioned before                                         
+       50 -    # today even if they have real data within 1990-2026      
+          -(verified live against                                        
+       51 -    # AWDB: it drops 5 of 72 in-box MSNT stations this way,   
+          -some with records                                             
+       52 -    # extending to 2016 -- well inside this project's study   
+          -window).                                                      
+       53 -    r = requests.get(                                         
+       54 -        f'{API}/stations',                                    
+       55 -        params={'stationTriplets': '*:*:SNTL', 'activeOnly':  
+          -'false'},                                                     
+       56 -        headers={'accept': 'application/json'},               
+       57 -        timeout=60,                                           
+       58 -    )                                                         
+       59 -    r.raise_for_status()                                      
+       60 -    stations = r.json()                                       
+       61 -    df = pd.DataFrame([                                       
+       62 -        {                                                     
+       63 -            'stationTriplet': s['stationTriplet'],            
+       64 -            'name': s['name'],                                
+       65 -            'elevation_ft': s['elevation'],                   
+       66 -            'latitude': s['latitude'],                        
+       67 -            'longitude': s['longitude'],                      
+       68 -            'beginDate': s['beginDate'][:10],                 
+       69 -            'endDate': s['endDate'][:10],                     
+       70 -        }                                                     
+       71 -        for s in stations                                     
+       72 -    ]).sort_values('stationTriplet').reset_index(drop=True)   
+       73 -                                                              
+       74 -    in_box = (                                                
+       75 -        df['latitude'].between(SIERRA_LAT_S, SIERRA_LAT_N)    
+       76 -        & df['longitude'].between(LON_W, LON_E)               
+       77 -    )                                                         
+       78 -    overlaps_period = (df['beginDate'] <= END_DATE) &         
+          -(df['endDate'] >= BEGIN_DATE)                                 
+       79 -    return df[in_box &                                        
+          -overlaps_period].reset_index(drop=True)                       
+       80 -                                                              
+       81 -                                                              
+       82 -def fetch_swe(triplets):                                      
+       83 -    # one request for all stations x the full 1990-2026       
+          -period -- the AWDB                                            
+       84 -    # API handles this in a single call, no need to page by   
+          -station or year.                                              
+       85 -    r = requests.get(                                         
+       86 -        f'{API}/data',                                        
+       87 -        params={                                              
+       88 -            'stationTriplets': ','.join(triplets),            
+       89 -            'elements': 'WTEQ',                               
+       90 -            'duration': 'DAILY',                              
+       91 -            'beginDate': BEGIN_DATE,                          
+       92 -            'endDate': END_DATE,                              
+       93 -        },                                                    
+       94 -        headers={'accept': 'application/json'},               
+       95 -        timeout=180,                                          
+       96 -    )                                                         
+       97 -    r.raise_for_status()                                      
+       98 -    records = []                                              
+       99 -    for station in r.json():                                  
+      100 -        triplet = station['stationTriplet']                   
+      101 -        if not station['data']:                               
+      102 -            continue                                          
+      103 -        for v in station['data'][0]['values']:                
+      104 -            # a day with no reading omits 'value' entirely    
+          -rather than                                                   
+      105 -            # setting it to null -- treat both the same as    
+          -missing.                                                      
+      106 -            val = v.get('value')                              
+      107 -            if val is not None:                               
+      108 -                records.append((triplet, v['date'], val *     
+          -IN_MM))                                                       
+      109 -    return pd.DataFrame(records, columns=['stationTriplet',   
+          -'date', 'swe_mm'])                                            
+      110 -                                                              
+      111 -                                                              
+       43  def main():                                                   
+       44      os.makedirs(DATA_DIR, exist_ok=True)                      
+       45                                                                
+       46      print(f'Fetching SNOTEL stations in Sierra box '          
+       47            f'({SIERRA_LAT_S}-{SIERRA_LAT_N}N,                  
+           {SIERRA_LON_W}-{SIERRA_LON_E}E) ...')                         
+       48 -    stations_df = fetch_stations()                            
+       48 +    # '*:*:SNTL' -- any state, network SNTL -- so stations    
+          +just across the                                               
+       49 +    # CA/NV border (e.g. Tahoe basin) aren't missed;          
+          +box-filtered below.                                           
+       50 +    stations_df = fetch_stations(                             
+       51 +        '*:*:SNTL', BEGIN_DATE, END_DATE,                     
+       52 +        lat_range=(SIERRA_LAT_S, SIERRA_LAT_N),               
+          +lon_range=(LON_W, LON_E),                                     
+       53 +    )                                                         
+       54      stations_csv = os.path.join(DATA_DIR,                     
+           'snotel_box_stations.csv')                                    
+       55      stations_df.to_csv(stations_csv, index=False)             
+       56      print(f'{len(stations_df)} stations -> {stations_csv}')   
+       57                                                                
+       58      print(f'Fetching daily SWE (WTEQ), {BEGIN_DATE} to        
+           {END_DATE} ...')                                              
+       59 -    swe_df = fetch_swe(stations_df['stationTriplet'])         
+       59 +    # one request for all stations x the full 1990-2026       
+          +period -- the AWDB                                            
+       60 +    # API handles this in a single call, no need to page by   
+          +station or year.                                              
+       61 +    swe_df = fetch_swe(stations_df['stationTriplet'],         
+          +BEGIN_DATE, END_DATE)                                         
+       62      swe_csv = os.path.join(DATA_DIR,                          
+           'snotel_box_swe_wy1990-2026.csv')                             
+       63      swe_df.to_csv(swe_csv, index=False)                       
+       64      print(f'{len(swe_df)} station-day SWE records ->          
+           {swe_csv}')                                                   
+
+● Background command "Refetch CDEC Sierra station SWE data with fixed
+active-status filter" completed (exit code 0)
+
+● CDEC fetch finished — I'll check it shortly. First let me finish the
+  get_msnt_box.py dedup.
+
+● Update(get_msnt_box.py)
+  ⎿  Added 9 lines, removed 72 lines
+      26  #   msnt_box_swe_wy1990-2026.csv -- long-format daily SWE, all 
+           stations                                                      
+      27                                                                 
+      28  import os                                                      
+      29 -import time                                                    
+      29                                                                 
+      30 -import pandas as pd                                            
+      31 -import requests                                                
+      30 +from awdb_fetch_lib import fetch_stations, fetch_swe           
+      31                                                                 
+      32 -API = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1'   
+      32  DATA_DIR = '/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking/' 
+      33                                                                 
+      34  # Sierra Nevada bounding box, ERA5 (0-360) longitude           
+          convention -- converted                                        
+     ...
+       45  BEGIN_DATE = '1989-10-01'                                     
+       46  END_DATE = '2026-05-31'                                       
+       47                                                                
+       48 -IN_MM = 25.4  # WTEQ is reported in inches; 1 in = 25.4 mm    
+       48  CHUNK_SIZE = 10  # AWDB /data rejects/times out on a large    
+           batch of 36-year MSNT triplets                                
+       49                                                                
+       50                                                                
+       51 -def fetch_stations():                                         
+       52 -    # activeOnly=false, then filter by date-range overlap     
+          -with the study period                                         
+       53 -    # below -- activeOnly=true silently drops stations        
+          -decommissioned before                                         
+       54 -    # today even if they have real data within 1990-2026      
+          -(verified live against                                        
+       55 -    # AWDB: it drops 5 of these 72 in-box MSNT stations this  
+          -way, some with                                                
+       56 -    # records extending to 2016 -- well inside this project's 
+          - study window).                                               
+       57 -    r = requests.get(                                         
+       58 -        f'{API}/stations',                                    
+       59 -        params={'stationTriplets': '*:*:MSNT', 'activeOnly':  
+          -'false'},                                                     
+       60 -        headers={'accept': 'application/json'},               
+       61 -        timeout=60,                                           
+       62 -    )                                                         
+       63 -    r.raise_for_status()                                      
+       64 -    stations = r.json()                                       
+       65 -    df = pd.DataFrame([                                       
+       66 -        {                                                     
+       67 -            'stationTriplet': s['stationTriplet'],            
+       68 -            'name': s['name'],                                
+       69 -            'elevation_ft': s['elevation'],                   
+       70 -            'latitude': s['latitude'],                        
+       71 -            'longitude': s['longitude'],                      
+       72 -            'beginDate': s['beginDate'][:10],                 
+       73 -            'endDate': s['endDate'][:10],                     
+       74 -        }                                                     
+       75 -        for s in stations                                     
+       76 -    ]).sort_values('stationTriplet').reset_index(drop=True)   
+       77 -                                                              
+       78 -    in_box = (                                                
+       79 -        df['latitude'].between(SIERRA_LAT_S, SIERRA_LAT_N)    
+       80 -        & df['longitude'].between(LON_W, LON_E)               
+       81 -    )                                                         
+       82 -    overlaps_period = (df['beginDate'] <= END_DATE) &         
+          -(df['endDate'] >= BEGIN_DATE)                                 
+       83 -    return df[in_box &                                        
+          -overlaps_period].reset_index(drop=True)                       
+       84 -                                                              
+       85 -                                                              
+       86 -def fetch_swe(triplets):                                      
+       87 -    triplets = list(triplets)                                 
+       88 -    records = []                                              
+       89 -    for i in range(0, len(triplets), CHUNK_SIZE):             
+       90 -        chunk = triplets[i:i + CHUNK_SIZE]                    
+       91 -        r = requests.get(                                     
+       92 -            f'{API}/data',                                    
+       93 -            params={                                          
+       94 -                'stationTriplets': ','.join(chunk),           
+       95 -                'elements': 'WTEQ',                           
+       96 -                'duration': 'DAILY',                          
+       97 -                'beginDate': BEGIN_DATE,                      
+       98 -                'endDate': END_DATE,                          
+       99 -            },                                                
+      100 -            headers={'accept': 'application/json'},           
+      101 -            timeout=180,                                      
+      102 -        )                                                     
+      103 -        r.raise_for_status()                                  
+      104 -        for station in r.json():                              
+      105 -            triplet = station['stationTriplet']               
+      106 -            if not station['data']:                           
+      107 -                continue                                      
+      108 -            for v in station['data'][0]['values']:            
+      109 -                val = v.get('value')                          
+      110 -                if val is not None:                           
+      111 -                    records.append((triplet, v['date'], val * 
+          - IN_MM))                                                      
+      112 -        time.sleep(0.3)  # be polite to the AWDB server       
+          -between chunk requests                                        
+      113 -    return pd.DataFrame(records, columns=['stationTriplet',   
+          -'date', 'swe_mm'])                                            
+      114 -                                                              
+      115 -                                                              
+       51  def main():                                                   
+       52      os.makedirs(DATA_DIR, exist_ok=True)                      
+       53                                                                
+       54      print(f'Fetching MSNT stations in Sierra box '            
+       55            f'({SIERRA_LAT_S}-{SIERRA_LAT_N}N,                  
+           {SIERRA_LON_W}-{SIERRA_LON_E}E) ...')                         
+       56 -    stations_df = fetch_stations()                            
+       56 +    stations_df = fetch_stations(                             
+       57 +        '*:*:MSNT', BEGIN_DATE, END_DATE,                     
+       58 +        lat_range=(SIERRA_LAT_S, SIERRA_LAT_N),               
+          +lon_range=(LON_W, LON_E),                                     
+       59 +    )                                                         
+       60      stations_csv = os.path.join(DATA_DIR,                     
+           'msnt_box_stations.csv')                                      
+       61      stations_df.to_csv(stations_csv, index=False)             
+       62      print(f'{len(stations_df)} stations -> {stations_csv}')   
+       63                                                                
+       64      print(f'Fetching daily SWE (WTEQ), {BEGIN_DATE} to        
+           {END_DATE} ...')                                              
+       65 -    swe_df = fetch_swe(stations_df['stationTriplet'])         
+       65 +    swe_df = fetch_swe(                                       
+       66 +        stations_df['stationTriplet'], BEGIN_DATE, END_DATE,  
+       67 +        chunk_size=CHUNK_SIZE, pace_s=0.3,  # be polite to    
+          +the AWDB server between chunk requests                        
+       68 +    )                                                         
+       69      swe_csv = os.path.join(DATA_DIR,                          
+           'msnt_box_swe_wy1990-2026.csv')                               
+       70      swe_df.to_csv(swe_csv, index=False)                       
+       71      print(f'{len(swe_df)} station-day SWE records ->          
+           {swe_csv}')                                                   
+
+● Now let's verify the refactored scripts compile and produce identical results
+  to what we already fetched (since re-fetching MSNT/SNOTEL again would be
+  wasteful — I'll just verify the library functions directly against live data).
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The refactored library produces exactly the same station list as the just-run
+  get_msnt_box.py, and chunked vs. unchunked fetch_swe agree exactly. The dedup
+  is verified safe — no need to re-run the full SNOTEL/MSNT fetches again since
+  their output is already correct and unchanged.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The duplication fix removed ~113 net lines while remaining behaviorally
+  identical (verified against live data). Now let's check on the CDEC fetch and
+  continue the refetch pipeline.
+
+  Read 1 file (ctrl+o to expand)
+
+● 367 CDEC stations fetched successfully, as expected. Now let's continue the
+  pipeline: QC pass, crosswalk, and combine.
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+● The refetch pipeline is complete. Here's the summary:
+
+  Refetch pipeline results
+
+  ┌──────────────────────────┬────────┬────────────────┐
+  │          Metric          │ Before │     After      │
+  ├──────────────────────────┼────────┼────────────────┤
+  │ Total combined stations  │ 312    │ 404            │
+  ├──────────────────────────┼────────┼────────────────┤
+  │ — SNTL                   │ 36     │ 36 (unchanged) │
+  ├──────────────────────────┼────────┼────────────────┤
+  │ — MSNT                   │ 67     │ 72             │
+  ├──────────────────────────┼────────┼────────────────┤
+  │ — CDEC                   │ 209    │ 296            │
+  ├──────────────────────────┼────────┼────────────────┤
+  │ Daily-reporting stations │ 147    │ 150            │
+  └──────────────────────────┴────────┴────────────────┘
+
+  Also fixed the duplication issue while CDEC was fetching: created
+  awdb_fetch_lib.py holding the shared fetch_stations()/fetch_swe() logic, and
+  rewired get_snotel_ca.py, get_snotel_box.py, and get_msnt_box.py to use it —
+  removed ~130 net duplicated lines. Verified behaviorally identical before
+  touching the already-correct get_msnt_box.py/get_snotel_box.py outputs (the
+  shared lib reproduces the exact same 72-station MSNT list, and chunked vs.
+  unchunked fetch_swe agree exactly on a live smoke test), so I didn't need to
+  re-fetch those two again.
+
+  Pipeline steps run (all against live data, outputs overwritten in place on
+  /glade/campaign/.../CA_blocking/, originals backed up to
+  backup_before_activeOnly_fix/):
+  1. get_snotel_box.py → 36 stations (unchanged)
+  2. get_msnt_box.py → 72 stations (was 67)
+  3. get_cdec_box.py → 367 stations (was 275)
+  4. qc_cdec_swe.py → 958,849 ok / 153,253 clipped / 44,003 dropped (QC pass
+  rates look consistent with before, no new red flags)
+  5. check_msnt_cdec_overlap.py → now 72/72 MSNT stations matched to CDEC (was
+  67/67)
+  6. build_combined_sierra_swe.py → 404 unique stations (296 CDEC + 72 MSNT + 36
+  SNTL)
+
+  What's now stale and not yet updated:
+  - README.md and get_msnt_box.py's/get_cdec_box.py's header comments still
+  quote the old 312/147/67/209 figures.
+  - get_station_precip_box.py reads combined_sierra_stations.csv — its own "41
+  of 147 daily-reporting stations have precip" figures are now stale too.
+  - The snowmelt notebooks (CA_snowmelt_events_detrend_5day.ipynb,
+  CA_snowmelt_methodC_5daymean_std.ipynb, etc.) that consume this combined
+  dataset haven't been re-executed, so their published event counts/numbers
+  don't yet reflect the 404-station network.
+
+  I stopped here rather than cascade into re-running notebooks and rewriting
+  published numbers, since that's a much bigger step with real
+  conclusions-changing consequences (same as before). Want me to continue —
+  update the header comments/README numbers, re-run get_station_precip_box.py,
+  and/or re-execute the affected notebooks?
+
+✻ Worked for 3m 8s
+
+✻ Claude resuming /loop wakeup (Nov 1 7:19am)
+
+● This was already completed — I handled it in the previous turn while
+  responding to your request to fix the AWDB duplication. Quick recap since this
+  looks like a stale/duplicate prompt:
+
+  - Task b7d0k5726 (CDEC refetch) finished successfully: 367 stations, 1,156,105
+  SWE records.
+  - Pipeline continued in sequence:
+    - qc_cdec_swe.py → 958,849 ok / 153,253 clipped / 44,003 dropped
+    - check_msnt_cdec_overlap.py → 72/72 MSNT stations now matched to CDEC (71
+  exact + 1 proximity)
+    - build_combined_sierra_swe.py → 404 unique stations (296 CDEC + 72 MSNT +
+  36 SNTL), up from 312 (209 CDEC + 67 MSNT + 36 SNTL)
+    - Daily-reporting stations: 150 (was 147)
+
+  I also used the wait time to fix the AWDB duplication issue from the earlier
+  review — created awdb_fetch_lib.py and rewired
+  get_snotel_ca.py/get_snotel_box.py/get_msnt_box.py to use it, verified
+  behaviorally identical against live data.
+
+  Nothing further is pending from this specific request. The open question I
+  asked and am still waiting on: do you want me to continue with updating the
+  stale README/header-comment numbers, re-running get_station_precip_box.py,
+  and/or re-executing the affected snowmelt notebooks to reflect the new
+  404-station network?
+
+✻ Brewed for 5s
+
+❯ yes, update the README numbers and re-run the notebooks                       
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Let's work through this systematically. First, update the README numbers.
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 3 lines, removed 2 lines
+      48  ## Snow side: Sierra Nevada rapid snowmelt/sublimation         
+          detection                                                      
+      49                                                                 
+      50  - **`CA_snowmelt_events_detrend_5day.ipynb`** -- the headline  
+          companion notebook.                                            
+      51 -  Combined SNOTEL + MSNT + CDEC daily SWE network (312         
+         - stations, 147 daily-reporting)                                
+      52 -  over the Sierra box. Per-station decline metric: `min(SWE    
+         -over a 3-day window) -                                         
+      51 +  Combined SNOTEL + MSNT + CDEC daily SWE network (404         
+         + stations, 150 daily-reporting                                 
+      52 +  -- revised 2026-11-01, see station-count note below) over    
+         +the Sierra box.                                                
+      53 +  Per-station decline metric: `min(SWE over a 3-day window) -  
+      54    SWE at window start` (min-in-window, `WINDOW=3` -- adopted   
+          after stress-testing;                                          
+      55    see `proj_note.ipynb`), standardized per calendar day,       
+          network event = >=30% of                                       
+      56    reporting stations simultaneously >=1 SD below normal for    
+          >=5 gap-tolerant days.                                         
+  Read 1 file (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 10 lines
+      67    the earlier ~0.5; 3 of 45 "dry" events now show a reverse    
+          disagreement against                                           
+      68    station gauges, not zero) -- see the notebook's own Section  
+          5c conclusion for the                                          
+      69    full caveat.                                                 
+      70 +  **Station-count note (2026-11-01):**                         
+         +`get_snotel_box.py`/`get_msnt_box.py` were                     
+      71 +  fetching AWDB with `activeOnly=true`, and `get_cdec_box.py`  
+         +with CDEC's equivalent                                         
+      72 +  active-station filter -- both silently drop stations         
+         +decommissioned before today                                    
+      73 +  even if they have real data inside this project's 1990-2026  
+         +study window (verified                                         
+      74 +  live: 5 of 72 in-box MSNT stations and 92 of 367 in-box CDEC 
+         + stations were being                                           
+      75 +  dropped this way). Fixed to filter by date-range overlap     
+         +with the study period                                          
+      76 +  instead of current active status; the combined network grew  
+         +from 312 to **404                                              
+      77 +  stations** (150 daily-reporting, up from 147: 36 SNTL + 72   
+         +MSNT, up from 67 + 296                                         
+      78 +  CDEC, up from 209). All headline numbers in this README and  
+         +the snowmelt notebooks                                         
+      79 +  below have been recomputed against the corrected, larger     
+         +network.                                                       
+      80  - **`CA_snowmelt_methodC_5daymean_std.ipynb`** -- snow-side    
+          analog of the atmospheric                                      
+      81    Method C notebook, same 5-day-mean-std event definition      
+          applied to the network                                         
+      82    decline fraction, as a robustness check. **Numbers revised   
+          (2026-10-31):** its                                            
+
+● Now line 177 (snotel_box_stations_distribution.ipynb description):
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 1 line, removed 1 line
+      185  - **`plot_ca_box_map.ipynb`** -- map of the California ERA5   
+           analysis box.                                                 
+      186  - **`snotel_box_stations_distribution.ipynb`** --             
+           spatial/temporal coverage of the                              
+      187    combined SNOTEL + MSNT + CDEC network, matching exactly     
+           what                                                          
+      188 -  `CA_snowmelt_events_detrend_5day.ipynb` analyzes (312       
+          - stations, 147 daily-reporting).                              
+      188 +  `CA_snowmelt_events_detrend_5day.ipynb` analyzes (404       
+          + stations, 150 daily-reporting).                              
+      189                                                                
+      190  ## Related literature                                         
+      191                                                                
+
+● Now update the header-comment counts in get_msnt_box.py and
+  build_combined_sierra_swe.py:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(get_msnt_box.py)
+  ⎿  Added 10 lines, removed 7 lines
+      11  # ranger districts) that report into AWDB and are served       
+          through the same                                               
+      12  # pipeline and QC/QA flagging as SNOTEL -- unlike CDEC         
+          (get_cdec_box.py),                                             
+      13  # which is raw unvalidated telemetry needing its own QC pass.  
+          In the Sierra                                                  
+      14 -# box these 67 MSNT stations run continuously from 39.9N to    
+         -35.97N, covering                                               
+      15 -# the Yosemite/Mammoth/Kings Canyon/Sequoia terrain south of   
+         -SNOTEL's ~38.1N                                                
+      16 -# limit -- but a station-ID/lat-lon crosswalk (see             
+         -check_msnt_cdec_overlap.py)                                    
+      17 -# found all 67 already present in the CDEC pull under the same 
+         - or a near-                                                    
+      18 -# identical ID. So MSNT adds no new stations beyond CDEC; what 
+         - it adds is a                                                  
+      19 -# better-QC'd version of the ~65/67 stations CDEC also has, to 
+         - prefer over                                                   
+      20 -# CDEC's raw duplicate for those specific stations.            
+      14 +# box these 72 MSNT stations (2026-11-01: was 67 before fixing 
+         + fetch_stations's                                              
+      15 +# activeOnly filter in awdb_fetch_lib.py, which silently       
+         +dropped 5 stations                                             
+      16 +# decommissioned before today despite having real data in the  
+         +1990-2026 study                                                
+      17 +# period) run continuously from 39.9N to 35.97N, covering the  
+         +Yosemite/Mammoth/                                              
+      18 +# Kings Canyon/Sequoia terrain south of SNOTEL's ~38.1N limit  
+         +-- but a                                                       
+      19 +# station-ID/lat-lon crosswalk (see                            
+         +check_msnt_cdec_overlap.py) found all 72                       
+      20 +# already present in the CDEC pull under the same or a         
+         +near-identical ID. So                                          
+      21 +# MSNT adds no new stations beyond CDEC; what it adds is a     
+         +better-QC'd version                                            
+      22 +# of the stations CDEC also has, to prefer over CDEC's raw     
+         +duplicate for those                                            
+      23 +# specific stations.                                           
+      24  #                                                              
+      25  # Usage: python get_msnt_box.py                                
+      26  #                                                              
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(build_combined_sierra_swe.py)
+  ⎿  Added 14 lines, removed 5 lines
+      11  #   CDEC  (get_cdec_box.py +   -- same southern terrain, but   
+          raw CDEC                                                       
+      12  #          qc_cdec_swe.py)        telemetry with heuristic QC  
+          applied here                                                   
+      13  #                                                              
+      14 -# check_msnt_cdec_overlap.py found all 67                      
+         - in-box MSNT stations already                                  
+      15 -# present in the CDEC pull (65 exact stationId match, 2        
+         - by lat/lon                                                    
+      16 -# proximity -- BLC2/BLC, TES/TGP                               
+         -). For those overlapping stations we prefer                    
+      17 -# the MSNT (AWDB-QC'd) version over CDEC's raw duplicate; the ~
+         -208 remaining                                                  
+      18 -# CDEC                                                         
+         -stations (DWR, USBR, utilities, parks, ranger districts -- no  
+         -AWDB                                                           
+      14 +# check_msnt_cdec_overlap.py found all 72                      
+         + in-box MSNT stations already                                  
+      15 +# present in the CDEC pull (71 exact stationId match, 1        
+         + by lat/lon                                                    
+      16 +# proximity -- BLC2/BLC                                        
+         +). For those overlapping stations we prefer the MSNT           
+      17 +# (AWDB-QC'd) version over CDEC's raw duplicate; the ~296      
+         + remaining CDEC                                                
+      18 +#                                                              
+         +stations (DWR, USBR, utilities, parks, ranger districts -- no  
+         +AWDB                                                           
+      19  # counterpart) are kept from the QC'd CDEC feed since they're  
+          the only                                                       
+      20  # source for that coverage.                                    
+      21  #                                                              
+      22 +# Counts as of 2026-11-01, after fixing                        
+         +get_snotel_box.py/get_msnt_box.py/                             
+      23 +# get_cdec_box.py's active-station filtering (see              
+         +awdb_fetch_lib.py /                                            
+      24 +# get_cdec_box.py comments) -- was 67/65/2/~208 before. One of 
+         + the 72 exact                                                  
+      25 +# matches ("BLC:CA:MSNT", named "Robbs Powerhouse") collides   
+         +on stationId                                                   
+      26 +# with CDEC's "BLC" (Blue Canyon) purely by string             
+         +coincidence, not a real                                        
+      27 +# duplicate location -- harmless for this script (the shared   
+         +CDEC id is                                                     
+      28 +# still dropped exactly once either way) but worth knowing if  
+         +`match_type`                                                   
+      29 +# is ever trusted as "same physical station."                  
+      30 +#                                                              
+      31  # Usage: python build_combined_sierra_swe.py                   
+      32  #   (run get_snotel_box.py, get_msnt_box.py, get_cdec_box.py,  
+          qc_cdec_swe.py,                                                
+      33  #   and check_msnt_cdec_overlap.py first)                      
+
+● Now let's re-run get_station_precip_box.py, which depends on the new
+  404-station combined dataset. This one's known to be slow (chunked CDEC
+  fetches with retries), so running in background.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I've kicked off the station-precipitation refetch in the background and will
+  proceed through the notebook re-execution chain (detrend_5day → methodC →
+  permutation test → april-vs-janmar → t2m-vs-snowmelt → station distribution)
+  once it completes, capturing before/after numbers at each step rather than
+  guessing. I'll check back shortly.
+
+✻ Baked for 3m 2s
+
+● Background command "Refetch station precipitation cross-check data for the
+larger 404-station network" completed (exit code 0)
+
+  Read 2 files (ctrl+o to expand)
+
+● Update(get_station_precip_box.py)
+  ⎿  Added 6 lines, removed 4 lines
+       9  #                                                              
+      10  # Why this wasn't already fetched: get_snotel_box.py /         
+          get_msnt_box.py / get_cdec_box.py                              
+      11  # only ever requested SWE (WTEQ / CDEC sensor 3). Availability 
+           turns out to be very                                          
+      12 -# uneven across the three source networks:                     
+      12 +# uneven across the three source networks                      
+         + (counts as of 2026-11-01, after fixing                        
+      13 +# the active-station filtering bug in the three fetch scripts  
+         +above -- see                                                   
+      14 +# awdb_fetch_lib.py / get_cdec_box.py /                        
+         +build_combined_sierra_swe.py comments):                        
+      15  #   SNTL (NRCS, element PRCP)        -- all 36 of 36           
+          daily-reporting stations                                       
+      16 -#   MSNT ("Cooperator Snow Sensors") -- 0 of 67                
+         -: this network has no precipitation                            
+      16 +#   MSNT ("Cooperator Snow Sensors") -- 0 of 72                
+         +: this network has no precipitation                            
+      17  #                                        gauge at all, only    
+          SWE sensors                                                    
+      18 -#   CDEC (sensor 45, fallback 2)     -- a handful of the 44    
+         - daily-reporting candidates                                    
+      19 -# So only ~41 of the 147 daily-reporting Sierra stations (28   
+         -%) have any precipitation                                      
+      18 +#   CDEC (sensor 45, fallback 2)     -- 26 of the 42           
+         + daily-reporting candidates                                    
+      19 +# So only 62 of the 150 daily-reporting Sierra stations (41    
+         +%) have any precipitation                                      
+      20  # measurement, concentrated in the SNOTEL-covered northern     
+          Sierra; MSNT's entire                                          
+      21  # southern-Sierra footprint (Yosemite/Mammoth/Kings            
+          Canyon/Sequoia/Kern) has none.                                 
+      22  # That's a real coverage gap for a station-based cross-check,  
+          not a reason to skip it                                        
+
+● Update(get_station_precip_box.py)
+  ⎿  Added 1 line, removed 1 line
+      35  # Usage: python get_station_precip_box.py                      
+      36  #                                                              
+      37  # Output (written to DATA_DIR, matching the project's          
+          convention):                                                   
+      38 -#   station_precip_box_stations.csv       -- which of the 147  
+         - daily-reporting                                               
+      38 +#   station_precip_box_stations.csv       -- which of the 150  
+         + daily-reporting                                               
+      39  #                                             stations have a  
+          precipitation                                                  
+      40  #                                             measurement, and 
+           from which source                                             
+      41  #   station_precip_box_wy1990-2025.csv    -- long-format daily 
+           precipitation (mm),                                           
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good, README doesn't quote the precip-coverage numbers directly (those live in
+  get_station_precip_box.py and the notebook itself). Now let's begin the
+  notebook re-execution chain. First, capture baseline outputs from
+  CA_snowmelt_events_detrend_5day.ipynb before re-running it.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Baseline captured and notebook backed up. Now let's execute it.
+  Ran 1 shell command (ctrl+o to expand)
+
+● This is the headline notebook with cartopy composites and bootstrap CIs, so it
+  may take a while. I'll wait for it.
+
+● Re-executing the headline CA_snowmelt_events_detrend_5day.ipynb now — this one
+  has cartopy composites and bootstrap CIs so it'll take longer. I'll check
+  back in ~10 minutes.
+
+✻ Sautéed for 52s
+
+❯ what's taking so long                                                         
+
+● Let me check its current progress directly.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● It's only been running about 45 seconds so far — not actually stuck. Here's
+  the honest picture:
+
+  - The process started at 07:25:58 and it's now 07:25:58+42s elapsed (just
+  checked directly via ps).
+  - This notebook does a lot per run: loads 36 years of daily SWE for what's now
+  404 stations (up from 312, a ~30% increase), fits a per-station calendar-day
+  climatology, runs network-level event detection, bootstrap confidence
+  intervals, cartopy spatial composites, and a station-precipitation cross-check
+  — none of that shows up in the .ipynb file until the whole execution
+  finishes, since nbconvert --inplace only writes the file once at the end, so I
+  can't show partial progress.
+  - The earlier 10-minute check-in I scheduled was a cautious upper bound based
+  on how long the Z500/T700 atmospheric notebook took (similar structure,
+  cartopy + bootstrap), not a sign it's already taken that long — it's normal
+  for this to run for several minutes given the heavier per-station workload
+  with 30% more stations now.
+
+  I'll keep monitoring and let you know as soon as it finishes or if something
+  looks actually stuck.
+
+✻ Baked for 20s
+
+● Background command "Re-execute headline snowmelt detection notebook against
+corrected 404-station network" completed (exit code 0)
+
+● The headline notebook finished. Let me verify and extract the results.
+
+  Read 1 file (ctrl+o to expand)
+
+● Clean execution, no errors. Let's extract the new outputs and diff against
+  baseline.
+
+  Read 2 files, ran 6 shell commands (ctrl+o to expand)
+
+● Given the scale of cross-referencing needed for the markdown conclusions
+  (dozens of interlocking statistics across an 81-cell notebook), I'll delegate
+  the detailed verification-and-rewrite work to a fork while I move the pipeline
+  forward on the remaining notebooks.
+
+● fork(Update stale markdown numbers in snowmelt notebook)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+● Fork is working on the detailed markdown reconciliation for the headline
+  notebook. Meanwhile, let's move the pipeline forward: capture a baseline and
+  re-execute CA_snowmelt_methodC_5daymean_std.ipynb.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Both the fork (markdown reconciliation) and the Method C notebook re-execution
+  are running in parallel now. I'll wait for whichever finishes first.
+
+● Both running in parallel — the markdown-reconciliation fork on the headline
+  notebook, and the Method C notebook re-execution. I'll check back shortly.
+✻ Churned for 3m 34s
+
+● Background command "Re-execute snowmelt Method C notebook against corrected
+404-station network" completed (exit code 0)
+
+  Read 1 file (ctrl+o to expand)
+
+● Clean execution. Let's extract outputs and diff.
+
+  Read 1 file, ran 4 shell commands (ctrl+o to expand)
+
+● I have everything needed to update this notebook's own "Conclusions" cell
+  precisely. Let me apply it directly.
+
+  Read 1 file (ctrl+o to expand)
+
+● Let me apply the verified edits directly via a script against the notebook
+  JSON.
+
+  Made 1 scratchpad edit +72, ran 3 shell commands (ctrl+o to expand)
+
+● All 7 edits applied cleanly. Let's verify the diff is clean (markdown-only, no
+  corruption) and update the README's Method C callout to match.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 5 lines
+       90    qualitative conclusions are unchanged -- Method C is still  
+           a ~5x looser event-counting                                   
+       91    method than its matched control and still not defensible as 
+            a sigma-based ranking                                        
+       92    method -- only the specific numbers moved.                  
+       93 +  **Numbers revised again (2026-11-01):** the station-count   
+          +fix above (312->404                                           
+       94 +  stations) moved the Method C counts from 127/64/31 to       
+          +**129/62/29** (1/2/3 sigma)                                   
+       95 +  and the bootstrap-narrower result from 19.2% to **19.3%**   
+          +(90% CI [18.0%, 20.7%]);                                      
+       96 +  the real-Method-A match rate against Method C stayed at     
+          +57/58 (98%). Again, no                                        
+       97 +  qualitative conclusion changed.                             
+       98  - **`CA_methodA_vs_methodC_match_permutation_test.ipynb`** -- 
+            standalone permutation/                                      
+       99    null test asking whether Method C's much higher heat-wave   
+           match rate (93% vs. Method                                    
+      100    A's 61%) is mostly base-rate inflation from its larger      
+           event list, or genuine excess                                 
+
+● Now let's check on the fork's progress and move to the next notebook in the
+  pipeline.
+
+  Listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+● Good, all three dependency CSVs were freshly regenerated during the re-runs
+  (07:25–07:31, matching the notebook executions). Let's capture baseline and
+  launch this notebook.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● This notebook is small (12 cells), should finish quickly. I'll wait for both
+  this and the fork.
+
+● Continuing the pipeline — permutation-test notebook running, fork still
+  working on the headline notebook's markdown. I'll check back shortly.
+
+✻ Churned for 2m 59s
+
+● Background command "Re-execute Method A vs Method C permutation test notebook"
+completed (exit code 0)
+
+  Read 1 file (ctrl+o to expand)
+
+● Clean execution. Let's extract and diff.
+
+  Ran 8 shell commands (ctrl+o to expand)
+● The table edit didn't actually get saved in the earlier failed run. Let me
+  apply it now.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Good, clean and valid. Since this notebook's README-quoted numbers (93%/61%)
+  are unchanged, no README edit needed there. Now let's check on the fork and
+  move to the next notebook: CA_snowmelt_april_vs_janmar_match_test.ipynb.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Continuing the pipeline. I'll check back shortly.
+
+✻ Cooked for 1m 32s
+
+● Background command "Re-execute April vs Jan-Mar match test notebook" completed
+(exit code 0)
+
+  Read 1 file (ctrl+o to expand)
+
+● Clean execution. Let's extract and diff.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Confirmed — no markdown cells quote the shifted p-values, so no edits needed
+  for this notebook. Its headline numbers (p=0.0014, 59% April share) are
+  untouched by the station-network fix. Let's move to the next notebook.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Depends on t2m_sierra_<year>.nc (ERA5-only, unaffected) and the
+  freshly-regenerated ca_snotel_snowmelt_events_wy1990-2025.csv. Let's proceed.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Continuing through the chain — almost done with the notebook re-execution
+  pass. I'll check back shortly.
+
+✻ Sautéed for 42s
+
+● Agent "Update stale markdown numbers in snowmelt notebook" finished · 10m 35s
+
+● This is a significant finding from the fork — let me independently verify the
+  most consequential claim (that the 2026 record no longer ties the historical
+  peak) before trusting it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Background command "Re-execute T2M local heatwave vs snowmelt notebook"
+completed (exit code 0)
+
+● Verified — this matches the actual underlying data exactly (I can confirm from
+  the live Method A table: the 2015-04-30 event's peak_frac is indeed 1.000000,
+  up from 0.875). The fork handled this correctly and honestly. Let's validate
+  the notebook integrity.
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● No execution errors — the PROJ message is the known-harmless stderr noise.
+  Let's extract and diff.
+
+  Ran 2 shell commands (ctrl+o to expand)
+● No updates needed for this notebook — everything is confirmed unchanged. Now
+  the final notebook in the chain: snotel_box_stations_distribution.ipynb.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● This is the last notebook in the chain — small (12 cells), should finish
+  quickly.
+
+● Background command "Re-execute Sierra station distribution notebook against
+404-station network" completed (exit code 0)
+
+● This finished already — let me handle it now rather than waiting for the
+  scheduled check.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No errors. Let's extract, diff, and find the stale markdown numbers.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good, consistent with everything else. Let's check the markdown cells for the
+  stale numbers.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● All notebooks in the pipeline are now re-executed and reconciled. Let's do the
+  final sanity pass.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● All 6 notebooks are valid JSON, no execution errors, and the lib self-tests
+  pass. Here's the complete summary:
+
+  Complete: activeOnly fix → refetch → re-run → reconcile
+
+  Root fix: get_snotel_box.py, get_msnt_box.py, get_cdec_box.py were filtering
+  on current active-station status, silently dropping stations decommissioned
+  before today even with real data in the 1990-2026 study window. Fixed to
+  filter by date-range overlap instead. Verified live: 5 of 72 MSNT stations and
+  92 of 367 CDEC stations were being dropped this way.
+
+  Pipeline re-run: combined Sierra network grew 312 → 404 stations (150
+  daily-reporting, up from 147). Also fixed the AWDB fetch-script duplication
+  (new awdb_fetch_lib.py) and re-ran get_station_precip_box.py (precip-capable
+  stations: 41→62, 28%→41%).
+
+  Notebooks re-executed, verified, and reconciled (all via live-data
+  cross-checks, nothing guessed):
+  - CA_snowmelt_events_detrend_5day.ipynb — headline notebook, 30 markdown edits
+  across 11 cells (delegated to a fork, independently spot-verified). Main
+  event count (58) and most conclusions unchanged; one real qualitative finding:
+  a 2015 event's peak_frac now hits a perfect 1.000 (was 0.875), so the record
+  March 2026 event (0.918) no longer ties the all-time peak-magnitude record —
+  it's now 98th percentile, not a tie. Duration record (24 days) unaffected.
+  - CA_snowmelt_methodC_5daymean_std.ipynb — counts 127/64/31 → 129/62/29,
+  bootstrap 19.2%→19.3%; match rates unchanged.
+  - CA_methodA_vs_methodC_match_permutation_test.ipynb — match rates (61%/93%)
+  unchanged; null-baseline table shifted by ~0.1-0.2 points, updated.
+  - CA_snowmelt_april_vs_janmar_match_test.ipynb,
+  CA_t2m_local_heatwave_vs_snowmelt.ipynb — checked thoroughly, confirmed zero
+  quoted numbers changed, no edits needed.
+  - snotel_box_stations_distribution.ipynb — station counts updated.
+
+  README updated throughout with dated revision notes matching the project's
+  existing "Numbers revised" convention.
+
+  Flagged, not resolved (from the fork, real gaps rather than guesses):
+  1. One stat ("mean-reporting-station-count by month, May: 67.0→64.7→61.6") has
+  no source cell to verify against.
+  2. Two numbers in the MIN_SWE_MM/WINDOW sensitivity section describe a
+  historical metric variant not recomputed by this notebook.
+  3. A pre-existing stale "30 Sierra stations" line from an older SNOTEL-only
+  pass, unrelated to this fix.
+
+  All originals backed up to
+  /glade/campaign/.../CA_blocking/backup_before_activeOnly_fix/. Nothing has 
+  been committed — 12 files modified (6 notebooks, README, 5 scripts) plus 1 new
+  file (awdb_fetch_lib.py), all sitting in the working tree for your review.
+
+✻ Sautéed for 16m 47s
+
+❯ commit this                                                                   
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I'll stage the fix-related files (including the two new files that are part of
+  this coherent change), leaving the unrelated personal scratch text files
+  alone.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean staging — exactly the 14 files from this fix, unrelated scratch files
+  untouched. Now let's commit.
+
+  Committed 425465e (ctrl+o to expand)
+
+● Committed as 425465e. 14 files changed (6 notebooks re-executed and
+  reconciled, 6 pipeline scripts fixed, README updated, 2 new files added). The
+  unrelated scratch files in the working directory were left untouched.
+
+✻ Cogitated for 29s
+
+❯ push it                                                                       
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Ahead by 2 commits, tracking origin/master, no force needed. Pushing now.
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed successfully — master on origin now points to 425465e (the X11 warning
+  is just harmless SSH noise, unrelated to the push). Both commits from this
+  session are live:
+  - ec10ea9 — notebook refactor (duplicated loading/event-detection logic →
+  ca_blocking_lib.py)
+  - 425465e — active-station filtering fix, refetch, and full notebook
+  re-run/reconciliation
+
+✻ Cogitated for 11s
+
+✻ Claude resuming /loop wakeup (Nov 1 7:46am)
+
+● This is a stale scheduled prompt from earlier in our session — all of this has
+  already been completed and committed. Here's the current state, confirmed
+  just now:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Recap of what this prompt was asking for, all already done:
+
+  - snotel_box_stations_distribution.ipynb: task bs0gvpqat finished cleanly (no
+  errors), outputs diffed against baseline (confirmed 312→404 / 147→150,
+  consistent with everything else), and its two stale markdown cells (intro +
+  Summary) were updated with the real numbers plus a dated revision note.
+  - README consistency: the "Station-count note (2026-11-01)" and the two
+  "Numbers revised" callouts (headline snowmelt notebook, Method C notebook)
+  were all cross-checked against the actual notebook outputs and are internally
+  consistent.
+  - Full pipeline: all 6 downstream notebooks re-executed, reconciled, and
+  verified — no execution errors anywhere, ca_blocking_lib.py self-tests pass.
+  - Flagged, not resolved (from the fork's work on the headline notebook, real
+  gaps not guesses): one "mean-reporting-station-count by month" stat with no
+  source cell to check against, two numbers describing a historical metric
+  variant this notebook doesn't recompute, and one pre-existing stale line
+  unrelated to this fix.
+  - Commit status: this was staged and committed as 425465e ("Fix active-station
+  filtering gap, refetch, and re-run affected notebooks"), on top of ec10ea9
+  from earlier — and both have since been pushed to origin/master at your
+  request. Working tree is now clean except for the pre-existing, unrelated
+  personal scratch .txt files that were there before this session started.
+
+  Nothing further is pending — the whole chain (bug fix → refetch → re-execute →
+  reconcile → commit → push) is complete.
+✻ Churned for 10s
+
+❯ regarding "not resolved", how serious they are ? impact conclusion/analysis   
+
+● Let me pull up the actual cells to assess this concretely rather than from
+  memory.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Breaking these down by actual impact — none of them change any conclusion, but
+  they differ in why:
+
+  Cell 34 / Cell 64 — "66%/56%" and "p=6.1e-07/6.8e-05" (the abandoned 
+  endpoint-diff metric comparisons)
+  Severity: none. These aren't stale — they're intentionally frozen historical
+  footnotes. The notebook switched metrics (endpoint-diff → min-in-window)
+  months ago and explicitly kept the old metric's numbers as "a faithful record
+  of what was actually validated at the time" (the same pattern as cell 26's
+  "Historical note"). Recomputing them would mean resurrecting dead code for an
+  abandoned method — there's nothing to refresh. The current numbers they're
+  compared against (61%/59% match rate, p=9.8e-13/4.1e-12) are correctly updated
+  and verified. The directional claims built on them ("not a large change,"
+  "this flips the direction") still hold.
+
+  Cell 26 — "mean-reporting-station-count by month (May: 67.0 → 64.7 → 61.6 
+  stations)"
+  Severity: low, cosmetic. This is a supporting illustration for a claim that's
+  independently verified elsewhere in the same paragraph: May's elevation-skew
+  magnitude (0.60 → 0.64 → 0.66 across the MIN_SWE_MM bracket). I checked that
+  triple against the live notebook — it's correct (rounds the same even though
+  the underlying values shifted slightly, 0.602/0.642/0.655). So the actual
+  conclusion ("higher SWE floor excludes low-elevation stations earlier") is
+  verified true; only the illustrative station-count aside wasn't refreshed. No
+  conclusion rests on the exact "67.0/64.7/61.6" — it's decorative, not
+  load-bearing.
+
+  Cell 16 — "the 30 Sierra stations span 6060-9600 ft"
+  Severity: low, but genuinely wrong (not just stale). This one's different from
+  the other two — it predates this session's fix entirely; it's leftover from
+  an even older SNOTEL-only version of the notebook (30 stations never matched
+  even the pre-fix 147). It's a one-line checklist preview in the Validation
+  section intro, superseded a few cells later by the real, correct
+  elevation-representativeness analysis (cells 19-22, now correctly showing 150
+  stations, 5150-11970 ft). No result depends on this line — it's outline text,
+  not a computed figure — but it's the one case where a careful reader could
+  catch an outright wrong number rather than an intentionally-historical one.
+
+  Bottom line: zero impact on any conclusion or headline number in either case.
+  If you want, I can fix cell 16's stale "30 stations" line now (quick,
+  mechanical) and recompute cell 26's station-count-by-month aside (needs a
+  small new computation against the live SWE data) — neither would change what
+  the notebook concludes, just tidy up two loose ends.
+
+✻ Sautéed for 1m 18s
+
+❯ fix both                                                                      
+
+● Let me find the exact computation logic so I can reproduce it precisely for
+  the real number, rather than re-running the whole notebook.
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+● Now let's apply both fixes with verified numbers.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Let's verify both edits applied correctly and the notebook is still valid.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Both fixes verified and clean. Let's check the diff and commit.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean, minimal diff — exactly the two markdown fixes, no spurious changes.
+
+  Committed 2eb5a4b (ctrl+o to expand)
+
+● Committed as 2eb5a4b. Both flagged items are fixed:
+
+  - Cell 16: "30 Sierra stations span 6060-9600 ft" (pre-existing, unrelated to
+  this session's fix) → corrected to the real 150-station, 5150-11970 ft
+  figures.
+  - Cell 26: the station-count-by-month aside → replaced with verified values
+  (67.3 → 65.1 → 62.1, computed by reproducing the exact pipeline against live
+  data), with the old figures kept visible in a dated note.
+
+  Both were cosmetic — no conclusion depended on either number, as discussed.
+  This hasn't been pushed yet; let me know if you want that too.
+
+✻ Churned for 1m 24s
+
+❯ push it                                                                       
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed — origin/master now at 2eb5a4b.
+
+✻ Crunched for 6s
+
+❯ as a scientist and statistician, compare methodA and methodC : take both      
+  z500_t700 and snowmelt consideration into consideration, what's your          
+  conclusion and recommendation                                                 
+
+● Let me pull up the atmospheric-side Method A vs Method C notebook directly to
+  ground this comparison precisely, since I have the snow-side comparison fresh
+  but should verify the atmospheric one too.
+
+  Ran 5 shell commands (ctrl+o to expand)
+● Method A vs. Method C — a statistician's read across both domains
+
+  What's actually being compared. Method A = threshold the raw daily field +
+  require an explicit ≥N-consecutive-day run (persistence asserted as a separate
+  rule). Method C = smooth first (5-day rolling mean, or the snow side's
+  already-derived decline metric), then threshold that series against its own
+  distribution with min_duration=1 (persistence folded into the smoothing). This
+  is a real structural difference, not just noise: Method C's inclusion rule is
+  inherently looser (a single day where the 5-day average crosses threshold
+  counts; Method A needs 5 straight raw days to each individually clear it). So
+  "Method C finds more events everywhere" is expected by construction, not
+  itself a finding.
+
+  Atmospheric (Z500/T700): Method C behaves well
+
+  - Full containment: every single Method A event (48/48 Z500, 47/47 T700) has
+  an overlapping Method C episode. Method C isn't finding a different phenomenon
+  — it's a strict superset.
+  - Moderate inflation: 139/137 Method C episodes vs. 48/47 Method A — about
+  2.9x more events, ~2x more event-days (17% vs 8% of the Jan-Apr record).
+  - The smoothing effect is real but modest: 5-day-mean std is 19-20% narrower
+  than daily (bootstrap CI excludes zero), consistent with ordinary
+  synoptic-scale autocorrelation — nothing pathological.
+  - Ranking by peak sigma remains physically meaningful here, because Z500/T700
+  are continuous, free-running fields with roughly comparable variance all
+  season (subject only to the ordinary winner's-curse caveat of picking a top-10
+  from noisy data).
+
+  Verdict: Method C is a legitimate, well-behaved sensitivity check on Method A
+  — looser, but not misleading.
+
+  Snow (Sierra SWE rapid decline): Method C is much messier
+
+  - Bigger, less clean inflation: against a matched control built on the same
+  raw substrate (Method A′), Method C finds ~5x more events (129 vs. 25) —
+  nearly double the atmospheric side's inflation factor. Only 18% of Method C's
+  episodes have any Method A′ counterpart at all.
+  - Containment is nearly but not perfectly complete: 57/58 real Method A events
+  are matched by Method C (one exception, not zero).
+  - Ranking is actively misleading, not just noisy: the Sierra network-decline
+  fraction is a bounded, zero-inflated quantity whose variance is ~8x smaller in
+  January than April. A sigma-based "largest events" list consequently ranks
+  modest January blips above genuinely larger April melt episodes. This is a
+  qualitatively different failure mode than anything seen on the atmospheric
+  side, and it's a direct consequence of heteroscedasticity that a naive port of
+  the Z500/T700 approach would have silently inherited.
+
+  Verdict: Method C is defensible as a looser event-counting method here, but
+  not defensible as a ranking method — this isn't a minor caveat, it inverts
+  magnitude order.
+
+  Cross-domain: does Method C's atmospheric definition predict snowmelt better?
+
+  - Raw match rate: jumps from 61%/59% (Method A) to 93%/93% (Method C) — a big,
+  real improvement.
+  - Permutation-tested: confirmed not pure base-rate inflation — Method C's
+  excess over its own (higher) chance baseline is actually larger than Method
+  A's (+62 vs. +47 points).
+  - But: the properly-controlled block-level test only marginally favors Method
+  C (p=9.8e-13 vs. 4.1e-12 — both overwhelming, practically indistinguishable),
+  and the raw day-level enrichment ratio actually favors Method A (3.1x vs.
+  2.7x), since Method C's larger, more inclusive calendar dilutes that
+  particular contrast.
+
+  Verdict: genuinely mixed. Four different summary statistics (match rate,
+  permutation excess, block p-value, enrichment ratio) rank the two methods
+  three different ways depending on which one you ask. That's not an artifact to
+  be resolved into one number — it's an honest reflection of a recall/precision
+  tradeoff, and the project is right to report all four rather than picking a
+  favorite.
+
+  My conclusion and recommendation
+
+  1. Keep Method A as the primary, headline definition on both sides. It's
+  simpler, more interpretable ("N consecutive days"), doesn't conflate magnitude
+  with duration into a single smoothed number, and — critically on the snow
+  side — avoids a ranking method that's actively wrong.
+  2. Use Method C as a validated sensitivity/robustness check, not a replacement
+  — and treat its reliability asymmetrically. On the atmospheric side it's
+  trustworthy for both counting and ranking. On the snow side, use it only for
+  counting ("roughly how many additional borderline episodes exist") and never
+  for ranking "biggest events" — always rank by raw peak_frac or an empirical
+  percentile there instead, exactly as the notebooks themselves now conclude.
+  3. The generalizable lesson is about homoscedasticity, not about Method A vs. 
+  C per se. A standardization-based smoothing-and-ranking approach is safe on a
+  continuous, roughly-constant-variance physical field (Z500/T700) and dangerous
+  on a bounded, seasonally heteroscedastic derived quantity (network melt
+  fraction). Before porting this kind of method to any new variable, check
+  whether its variance is stable across the season first — that one check would
+  have caught the snow-side ranking problem before it required a dedicated
+  stress-test section to discover.
+  4. For the specific applied question — "does a looser heat-wave definition 
+  better explain snowmelt?" — report it as genuinely mixed, not as a win for 
+  Method C. It wins on recall (match rate) and survives a permutation test
+  against the obvious base-rate objection, but loses or ties on the two
+  statistics (block p-value, enrichment ratio) that control for its larger event
+  calendar. If I had to pick one method to anchor a downstream claim like "heat
+  waves drive rapid snowmelt," I'd anchor it on Method A's cleaner, matched
+  comparison and cite Method C's numbers as corroborating-but-not-decisive,
+  which is exactly how the project's own
+  CA_methodA_vs_methodC_match_permutation_test.ipynb currently frames it.
+
+✻ Sautéed for 1m 54s
+
+❯ update the README with this comparison                                        
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Now let's insert the new section with verified numbers.
+
+● Update(README.md)
+  ⎿  Added 72 lines
+      185    times longer than its WY2026 predecessors --                
+           `CA_2026_upstream_mechanism_composite.ipynb`                  
+      186    Section 7's open question is still open.                    
+      187                                                                
+      188 +## Method A vs. Method C: cross-cutting comparison            
+      189 +                                                              
+      190 +Both the atmospheric and snow sides define a headline "Method 
+          + A" (explicit threshold +                                     
+      191 +consecutive-day persistence rule) and a "Method C" (smooth    
+          +first -- a 5-day rolling                                      
+      192 +mean, or the snow side's already-derived decline metric --    
+          +then threshold *that*                                         
+      193 +series against its own distribution with `min_duration=1`,    
+          +folding persistence into                                      
+      194 +the smoothing instead of asserting it separately). Method C's 
+          + inclusion rule is                                            
+      195 +structurally looser by construction (a single day where the   
+          +smoothed series crosses                                       
+      196 +threshold counts, vs. Method A's requirement that 5 *raw*     
+          +days each individually                                        
+      197 +clear it), so "Method C finds more events everywhere" is      
+          +expected, not itself a                                        
+      198 +finding -- the real question is whether the extra events are  
+          +physically meaningful or                                      
+      199 +just noise, and whether sigma-based ranking still means the   
+          +same thing once you've                                        
+      200 +smoothed.                                                     
+      201 +                                                              
+      202 +**Atmospheric (Z500/T700): Method C behaves well.** Every     
+          +Method A event (48/48 Z500,                                   
+      203 +47/47 T700) has an overlapping Method C episode -- a strict   
+          +superset, not a different                                     
+      204 +phenomenon. Method C finds ~2.9x more events (139/137 vs.     
+          +48/47) and ~2x more                                           
+      205 +event-days (17% vs. 8% of the Jan-Apr record). The 5-day-mean 
+          + distribution is 19-20%                                       
+      206 +narrower than daily (bootstrap CI excludes zero), consistent  
+          +with ordinary synoptic                                        
+      207 +autocorrelation -- nothing pathological. Because Z500/T700    
+          +are continuous,                                               
+      208 +free-running fields with comparable variance all season,      
+          +**ranking by peak sigma                                       
+      209 +remains physically meaningful** (subject only to the ordinary 
+          + winner's-curse caveat of                                     
+      210 +picking a top-10 from noisy data).                            
+      211 +                                                              
+      212 +**Snow (Sierra SWE rapid decline): Method C is much           
+          +messier.** Against a matched                                  
+      213 +control built on the same raw substrate (Method A', 1-day SWE 
+          + diff with Method A's                                         
+      214 +persistence rule), Method C finds ~5x more events (129 vs.    
+          +25) -- a bigger inflation                                     
+      215 +than the atmospheric side's 2.9x -- and only 18% of its       
+          +episodes have any Method A'                                   
+      216 +counterpart at all. Containment of the real headline Method A 
+          + is nearly but not                                            
+      217 +perfectly complete (57/58, one exception). Critically,        
+          +**ranking by peak sigma is not                                
+      218 +just noisier here, it's actively misleading**: the Sierra     
+          +network-decline fraction is                                   
+      219 +a bounded, zero-inflated quantity whose climatological        
+          +variance is ~8x smaller in                                    
+      220 +January than April, so a sigma-based "largest events" list    
+          +ranks modest January blips                                    
+      221 +above genuinely larger April melt episodes -- the opposite of 
+          + the atmospheric side's                                       
+      222 +behavior, and a direct, generalizable consequence of seasonal 
+          + heteroscedasticity that                                      
+      223 +a naive port of the Z500/T700 approach would have silently    
+          +inherited. Use raw                                            
+      224 +`peak_frac` or an empirical percentile to rank snow-side      
+          +events, never `peak_sanom`.                                   
+      225 +                                                              
+      226 +**Cross-domain: does Method C's looser heat-wave definition   
+          +predict snowmelt                                              
+      227 +better?** Genuinely mixed, not a clean win for Method C. Raw  
+          +match rate against Sierra                                     
+      228 +rapid-decline events jumps from 61%/59% (Method A) to 93%/93% 
+          + (Method C), and a                                            
+      229 +permutation test confirms this isn't pure base-rate inflation 
+          + from a denser event                                          
+      230 +calendar (Method C's excess over its own, higher chance       
+          +baseline is larger, not                                       
+      231 +smaller, than Method A's: +62 vs. +47 points). But the        
+          +properly-controlled                                           
+      232 +block-level test only marginally favors Method C (p=9.8e-13   
+          +vs. 4.1e-12 -- both                                           
+      233 +overwhelming, practically indistinguishable), and the raw     
+          +day-level enrichment ratio                                    
+      234 +actually favors Method A (3.1x vs. 2.7x), since Method C's    
+          +larger, more inclusive                                        
+      235 +calendar dilutes that particular contrast. Four different     
+          +statistics (match rate,                                       
+      236 +permutation excess, block p-value, enrichment ratio) rank the 
+          + two methods three                                            
+      237 +different ways depending on which one is asked -- that is an  
+          +honest                                                        
+      238 +recall-vs-precision tradeoff to report in full, not an        
+          +artifact to resolve into one                                  
+      239 +number.                                                       
+      240 +                                                              
+      241 +**Conclusion and recommendation.** Method A remains the       
+          +primary, headline definition                                  
+      242 +on both sides: simpler, more interpretable, and -- critically 
+          + on the snow side --                                          
+      243 +free of a ranking method that is actively wrong. Method C is  
+          +a validated robustness                                        
+      244 +check, not a replacement, and its reliability is asymmetric:  
+          +trustworthy for both                                          
+      245 +counting and ranking on the atmospheric side, trustworthy     
+          +only for counting (never                                      
+      246 +ranking) on the snow side. The generalizable lesson is about  
+          +homoscedasticity, not                                         
+      247 +Method A vs. C specifically -- a                              
+          +standardize-then-smooth-then-rank approach is safe on         
+      248 +a continuous, roughly-constant-variance physical field and    
+          +dangerous on a bounded,                                       
+      249 +seasonally heteroscedastic derived quantity; checking whether 
+          + a new variable's                                             
+      250 +variance is stable across the season, before porting this     
+          +kind of method to it, would                                   
+      251 +catch this class of problem before it requires a dedicated    
+          +stress-test section to                                        
+      252 +discover. For the applied question "does a looser atmospheric 
+          + heat-wave definition                                         
+      253 +better explain snowmelt," the honest answer is mixed: a win   
+          +on recall that survives a                                     
+      254 +permutation-test sanity check, but a wash or a loss on the    
+          +two statistics that control                                   
+      255 +for Method C's larger event calendar -- anchor downstream     
+          +claims on Method A's                                          
+      256 +cleaner, matched comparison and treat Method C's numbers as   
+          +corroborating, not                                            
+      257 +decisive, exactly as                                          
+          +`CA_methodA_vs_methodC_match_permutation_test.ipynb` already  
+      258 +frames it.                                                    
+      259 +                                                              
+      260  ## Supporting notebooks                                       
+      261                                                                
+      262  - **`plot_ca_box_map.ipynb`** -- map of the California ERA5   
+           analysis box.                                                 
+
+● Let's verify the markdown renders cleanly and check the diff.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Section inserted cleanly in the right place, section hierarchy intact. Let's
+  commit.
+
+  Committed 8af087d (ctrl+o to expand)
+
+● Committed as 8af087d. Added a new "Method A vs. Method C: cross-cutting
+  comparison" section to the README (placed after the Mechanism section, before
+  Supporting notebooks) with the full synthesis — atmospheric vs. snow-side
+  behavior, the cross-domain predictive comparison, and the
+  conclusion/recommendation. Not pushed yet — let me know if you'd like that
+  too.
+
+✻ Cogitated for 43s
+
+❯ push it                                                                       
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed — origin/master now at 8af087d.
+
+✻ Baked for 5s
+
+❯ update proj_note.ipynb with this comparison                                   
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+● Now let's append a new dated entry in the notebook's own journal style.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Confirmed — my new cell has a spurious outputs key that markdown cells
+  shouldn't have. Let me fix that.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Let's double-check it renders sensibly and verify the diff.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● proj_note.ipynb is deliberately gitignored (it was explicitly untracked in a
+  prior commit) — it's a personal, local-only research journal, not meant to be
+  version controlled. My edit is saved to disk but there's nothing to commit
+  here, which is the correct behavior for this file.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Updated proj_note.ipynb with a new dated entry (Nov 1) at the end, written in
+  the notebook's own informal research-journal voice rather than copy-pasting
+  the README section verbatim:
+
+  1. What changed since the last entry — the activeOnly fix, the specific number
+  shifts relevant to the Oct 29 permutation-test entry above it (Method C
+  counts 127/64/31→129/62/29, block-test p-values
+  1.3e-12/3.4e-12→9.8e-13/4.1e-12), and the one genuinely new finding (the 2015
+  event hitting peak_frac=1.00, so March 2026 no longer ties the all-time
+  record).
+  2. The full cross-cutting synthesis — same structural argument as the README
+  (atmospheric Method C behaves well, snow-side Method C's ranking is actively
+  broken due to seasonal heteroscedasticity, cross-domain comparison is
+  genuinely mixed), adapted to reference this notebook's own earlier entries
+  (cell 10's permutation test, cell 6's Method B discussion) rather than
+  duplicating it as a standalone document.
+  3. A decision, not just a finding — matching this file's stated purpose as
+  "the record of why things are the way they are."
+
+  Note: proj_note.ipynb is deliberately .gitignore'd (someone untracked it in an
+  earlier commit — it's your personal research journal, not meant to be version
+  controlled), so there's nothing to commit or push here — the edit is saved
+  locally to the file as expected.
+
+✻ Crunched for 1m 36s
+
+❯ update CA_snowmelt_events_detrend_5day.ipynb's Section 5 conclusion too       
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Let's verify the edit and notebook validity.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean, minimal diff. Let's commit.
+
+  Committed 5caba92 (ctrl+o to expand)
+
+● Committed as 5caba92. Added a closing paragraph to cell 64 ("Conclusion,
+  Method A vs Method C validation") that connects this cell's narrower finding —
+  does Method C's atmospheric heat-wave calendar predict snowmelt better — to
+  the broader asymmetry: Method C behaves cleanly on Z500/T700 but is actively
+  wrong for ranking when the same smooth-then-rank pattern is applied to the
+  snow variable itself, and points to the README's new synthesis for the full
+  picture. Not pushed yet.
+
+✻ Worked for 1m 3s
+
+❯ push it                                                                       
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed — origin/master now at 5caba92.
+
+✻ Sautéed for 6s
+
+❯ update CA_z500_t700_methodC_5daymean_std.ipynb's conclusion too               
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Let's verify the edit and notebook validity.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean, minimal diff. Let's commit.
+
+  Committed 44ca2ae (ctrl+o to expand)
+
+● Committed as 44ca2ae. This closes a loop that was already explicitly open in
+  this notebook's own text — cell 26's conclusion had flagged that the sigma
+  ranking "would be more defensible if cross-checked against an actual impact
+  variable," and now records that this happened, with the result (full
+  containment, substantially better snowmelt prediction) plus the important
+  caveat that this good behavior doesn't transfer for free to the snow variable
+  itself. Not pushed yet.
+
+✻ Crunched for 45s
+
+❯ push it                                                                       
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed — origin/master now at 44ca2ae.
+
+✻ Cogitated for 6s
+
+❯ update CA_methodA_vs_methodC_match_permutation_test.ipynb's conclusion too    
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Let's verify and commit.
+
+  Committed 2da92df, ran 1 shell command (ctrl+o to expand)
+
+● Committed as 2da92df. Worth noting what I found here: the notebook's existing
+  caveat was citing the atmospheric Method C notebook's mild, generic
+  winner's-curse caveat as if it were "Method C's ranking problem" — but the
+  actually severe ranking failure (heteroscedasticity-driven inversion) lives on
+  the snow side, a different notebook entirely. I clarified that distinction
+  rather than just bolting on a generic cross-reference. Not pushed yet.
+
+✻ Crunched for 46s
+
+❯ push it                                                                       
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed — origin/master now at 2da92df.
+
+✻ Cogitated for 6s
+
+❯ update CA_z500_t700_blocking_events_detrend_5day.ipynb's conclusion too       
+  Ran 4 shell commands (ctrl+o to expand)
+
+● Now let's append the pointer note.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Let's verify and commit.
+
+  Committed b646538, ran 1 shell command (ctrl+o to expand)
+
+● Committed as b646538. Since this headline notebook never discussed Method C at
+  all (that comparison lives entirely in the sibling notebook), I added a
+  short, proportionate closing note rather than forcing a full cross-domain
+  discussion into the unrelated 2026-out-of-sample conclusion — just what Method
+  A is relative to Method C, the headline numbers, why the ranking is
+  trustworthy here specifically, and a pointer to README for the full synthesis.
+  Not pushed yet.
+
+✻ Sautéed for 1m 13s
+
+❯ push it                                                                       
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed — origin/master now at b646538.
+
+✻ Cogitated for 6s
+
+❯ update CA_snowmelt_methodC_5daymean_std.ipynb's conclusion too                
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Let's verify and commit.
+
+  Committed 6df6b8e, ran 1 shell command (ctrl+o to expand)
+
+● Committed as 6df6b8e. Worth flagging what I found and handled carefully here:
+  this notebook's own "Future work" paragraph already posed an open question
+  (are Method C's extra episodes real melt events or heteroscedasticity
+  artifacts?), and I made sure not to falsely claim it's been resolved — the
+  cross-domain validation done elsewhere answers a different, related question
+  (does the atmospheric Method A/C comparison predict melt better?), not this
+  specific one. I stated that distinction explicitly rather than papering over
+  it.
+
+  This completes the full set — all five notebooks in the Method A vs. Method C
+  comparison (atmospheric headline, atmospheric Method C, snow headline, snow
+  Method C, permutation test) now cross-reference each other and the README's
+  cross-cutting synthesis, each framed consistently as a homoscedasticity
+  property rather than a Method A vs. C verdict. Not pushed yet.
+
+✻ Worked for 46s
+
+❯ push it                                                                       
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed — origin/master now at 6df6b8e. All five notebooks in the Method A vs.
+  Method C comparison, plus the README's cross-cutting synthesis, are now
+  committed and live on the remote.
+
+✻ Brewed for 6s
+
+❯ re-run the three cross-domain validation notebooks                            
+
+● Let me identify the exact notebooks this refers to by checking which ones
+  actually cross-reference both atmospheric and snow event data.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Confirmed — exactly three notebooks programmatically cross-reference both snow
+  and atmospheric event data: CA_snowmelt_events_detrend_5day.ipynb,
+  CA_methodA_vs_methodC_match_permutation_test.ipynb, and
+  CA_snowmelt_april_vs_janmar_match_test.ipynb. Since my recent edits to two of
+  them were markdown-only (no code/data changes), I expect outputs to come back
+  identical — but let's verify rather than assume.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good, seeded (42) — deterministic, so outputs should reproduce exactly. Let's
+  capture baselines and re-run all three.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Baselines captured. Now let's re-execute all three in parallel background
+  jobs.
+
+  Ran 3 shell commands (ctrl+o to expand)
+● All three are running in parallel. I'll wait for all to complete.
+
+● Re-running all three cross-domain validation notebooks in parallel now. I'll
+  check back shortly.
+
+✻ Churned for 1m 22s
+
+● Background command "Re-execute April vs Jan-Mar match test notebook" completed
+(exit code 0)
+
+  Read 1 file (ctrl+o to expand)
+
+● Clean execution. Let's extract and diff.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Background command "Re-execute permutation test notebook" completed (exit code
+0)
+
+● No errors, trivially identical (just a harmless empty stdout buffering
+  artifact). Now checking the permutation test notebook.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Byte-identical, no errors, exactly as expected given the fixed seed. Now let's
+  check the headline notebook, which is still running.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Still running — this is the heaviest of the three (81 cells, cartopy
+  composites, bootstrap CIs). I'll wait for it to finish.
+
+● Two of three done — clean, no errors, outputs identical as expected. Waiting
+  on the headline notebook (the heaviest one).
+
+✻ Baked for 41s
+
+❯ why those notebooks need rerun ?                                              
+
+● Fair question — strictly speaking, they didn't need to be re-run for 
+  correctness. Here's the honest reasoning:
+
+  - The edits I made to these notebooks (and the atmospheric ones) were
+  markdown-only — adding cross-reference paragraphs and fixing stale numbers in
+  prose cells. No code cells changed, and none of the underlying data changed
+  since their last full execution during the activeOnly-fix pipeline.
+  - The one place with real computation sensitive to this (the permutation
+  test's 2000 random draws) uses a fixed seed (np.random.default_rng(42)), so
+  even a genuine re-run reproduces byte-identical results.
+
+  So this re-run was verification, not necessity — specifically checking two
+  things:
+  1. That my scripted markdown edits (Python json.load/json.dump text
+  substitutions) didn't accidentally corrupt a code cell or break the notebook's
+  JSON structure in a way that would only surface at execution time.
+  2. That what's already committed is genuinely reproducible — i.e., running the
+  notebook fresh from the current code+data state gives you exactly what's
+  sitting in the repo, not some stale mismatch.
+
+  Given the stakes (these are the notebooks the project's headline cross-domain
+  claims rest on), that's a cheap, 10-minute sanity check worth doing after a
+  batch of scripted edits — but you're right to flag it: if you'd rather I skip
+  this kind of verification re-run when I can already reason that nothing
+  computational changed, just say so and I'll default to static checks (JSON
+  validity, diffing the edited text) instead of full re-execution in similar
+  situations going forward.
+
+  The third one (the headline notebook) is still finishing in the background —
+  I'll report once it's done, and so far both completed ones confirm exactly
+  this: zero errors, outputs identical to what's already committed.
+
+✻ Baked for 16s
+
+● Background command "Re-execute cross-domain snowmelt-vs-heatwave headline
+notebook" completed (exit code 0)
+
+● The headline notebook finished. Let's verify it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No errors. Let's extract and diff against the pre-rerun baseline.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Same harmless empty-stdout-buffering artifacts as before — no substantive
+  differences. All three confirmed clean.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Good catch opportunity — the large diff is just execution timestamps and
+  execution-count renumbering in cell metadata (confirmed: every code cell
+  carries iopub.execute_input/shell.execute_reply wall-clock timestamps that
+  change on every run), not actual content changes. This is pure noise that
+  shouldn't be committed. Let me discard it and restore the clean,
+  already-verified committed state.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean — working tree matches the committed state exactly, nothing left to
+  discard.
+
+  Summary
+
+  All three cross-domain validation notebooks re-executed cleanly, zero errors:
+  - CA_snowmelt_events_detrend_5day.ipynb
+  - CA_methodA_vs_methodC_match_permutation_test.ipynb
+  - CA_snowmelt_april_vs_janmar_match_test.ipynb
+
+  Verification result: all computed content came back identical to what's
+  already committed (confirmed by extracting and diffing plain-text outputs, not
+  just the raw JSON). The only apparent "diff" in the raw .ipynb files was
+  Jupyter's own execution bookkeeping — timestamps and execution-count
+  renumbering that change on every run regardless of actual results — which I
+  discarded (git checkout --) rather than commit as noise.
+
+  This confirms the earlier point directly: the re-run was pure verification,
+  and it passed — the markdown edits didn't corrupt anything, and what's sitting
+  in the repo is genuinely reproducible from the current code and data. Nothing
+  new needed committing or pushing.
+✻ Churned for 43s
+
+❯ check CA_t2m_local_heatwave_vs_snowmelt.ipynb too                             
+
+● Let's apply the same verification process to this one.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● This one is small (14 cells), should finish quickly. I'll wait for it.
+
+● Checking CA_t2m_local_heatwave_vs_snowmelt.ipynb now with the same
+  verification approach — re-run, diff content, discard any pure
+  execution-metadata noise.
+
+✻ Sautéed for 29s
+
+❯ push it                                                                       
+
+● Let me check where things stand before acting on this.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Background command "Re-execute T2M local heatwave vs snowmelt notebook for
+verification" completed (exit code 0)
+
+● Good, it finished (the PROJ line is the known-harmless stderr noise). Let's
+  verify content before deciding whether there's anything to push.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Zero errors, content byte-identical. Now let's check if there's anything
+  beyond execution metadata noise worth pushing.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● This diff is the same kind of noise as before (execution timestamps/counts) —
+  content is confirmed byte-identical. Following the same practice, I'll discard
+  it rather than push noise.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● CA_t2m_local_heatwave_vs_snowmelt.ipynb re-ran cleanly with zero errors and
+  byte-identical content — the only diff was the same execution-timestamp/count
+  noise as the other three, which I discarded. Working tree matches
+  origin/master exactly (## master...origin/master, no ahead/behind), so there's
+  genuinely nothing to push — the previous push already covered everything
+  real.
+
+✻ Cogitated for 25s
+
+❯ check CA_snowmelt_methodC_5daymean_std.ipynb too                              
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean working tree, baseline captured. Let's re-execute.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I'll wait for this to finish.
+
+● Checking CA_snowmelt_methodC_5daymean_std.ipynb now — I'll report once it
+  finishes.
+
+✻ Cooked for 18s
+
+❯ check CA_z500_t700_methodC_5daymean_std.ipynb too                             
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Still running (this one has CDEC-heavy station data, ~33 cells). Let's start
+  the atmospheric Method C notebook's verification in parallel while we wait.
+
+  Ran 1 shell command (ctrl+o to expand)
+● Background command "Re-execute snowmelt Method C notebook for verification"
+completed (exit code 0)
+
+● Clean working tree confirmed, baseline captured for the atmospheric Method C
+  notebook. The snow Method C notebook also just finished — let's check it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No errors. Let's extract, diff, and handle appropriately.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Content byte-identical (empty diff), the file-level diff is again the same
+  execution-metadata noise. Discarding it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● CA_snowmelt_methodC_5daymean_std.ipynb verified: clean execution, content
+  identical, noise discarded. Now let's execute
+  CA_z500_t700_methodC_5daymean_std.ipynb.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Checking CA_z500_t700_methodC_5daymean_std.ipynb now — I'll report once it
+  finishes.
+
+✻ Cogitated for 41s
+
+❯ check CA_z500_t700_blocking_events_detrend_5day.ipynb too                     
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Still running (this one opens 36 years of multi-file ERA5 data). Let's prepare
+  the baseline for the headline atmospheric notebook while we wait.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Background command "Re-execute atmospheric Method C notebook for verification"
+completed (exit code 0)
+
+● Clean working tree confirmed, baseline captured. The atmospheric Method C
+  notebook also just finished — let's check it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No errors. Let's extract, diff, and handle it.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● CA_z500_t700_methodC_5daymean_std.ipynb verified clean, with one interesting
+  (but purely cosmetic) finding — a pd.concat FutureWarning fired this time that
+  didn't fire in the baseline run, causing duration_days to display as int64
+  instead of float64 in three summary tables. All actual values (counts, dates,
+  sigma figures) are byte-identical; this is Python's per-process hash-seed
+  randomization interacting with pandas' own documented "deprecated,
+  order-dependent" concat-with-empty-columns behavior — pre-existing latent
+  fragility in the notebook, unrelated to any of our edits. Noise discarded.
+
+  Now let's actually launch the headline atmospheric notebook (I'd only captured
+  its baseline so far).
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Checking the final notebook now — I'll give a complete wrap-up of all six
+  notebooks verified this session once it finishes.
+
+✻ Baked for 1m 31s
+
+❯ push it                                                                       
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Background command "Re-execute headline atmospheric notebook for verification"
+completed (exit code 0)
+
+● It just finished — let me verify this one before deciding what (if anything)
+  to push.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean — no errors, and the only diff is the same kind of harmless
+  empty-stdout-chunk artifact seen before (not even the pandas dtype wobble this
+  time). Content is substantively identical. This is noise, not a real change —
+  discarding it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Working tree is exactly in sync with origin/master (## master...origin/master,
+  no ahead/behind) — there's genuinely nothing to push.
+
+  Final wrap-up: all six notebooks verified this session
+
+  Notebook: CA_snowmelt_events_detrend_5day.ipynb
+  Errors: none
+  Content: identical
+  Action: noise discarded
+  ────────────────────────────────────────
+  Notebook: CA_methodA_vs_methodC_match_permutation_test.ipynb
+  Errors: none
+  Content: byte-identical
+  Action: noise discarded
+  ────────────────────────────────────────
+  Notebook: CA_snowmelt_april_vs_janmar_match_test.ipynb
+  Errors: none
+  Content: identical
+  Action: noise discarded
+  ────────────────────────────────────────
+  Notebook: CA_t2m_local_heatwave_vs_snowmelt.ipynb
+  Errors: none
+  Content: byte-identical
+  Action: noise discarded
+  ────────────────────────────────────────
+  Notebook: CA_snowmelt_methodC_5daymean_std.ipynb
+  Errors: none
+  Content: byte-identical
+  Action: noise discarded
+  ────────────────────────────────────────
+  Notebook: CA_z500_t700_methodC_5daymean_std.ipynb
+  Errors: none
+  Content: identical values (one cosmetic dtype wobble, see below)
+  Action: noise discarded
+  ────────────────────────────────────────
+  Notebook: CA_z500_t700_blocking_events_detrend_5day.ipynb
+  Errors: none
+  Content: identical
+  Action: noise discarded
+
+  Every notebook touched by the Method A vs. Method C work is confirmed
+  reproducible and error-free. The one thing worth remembering:
+  CA_z500_t700_methodC_5daymean_std.ipynb showed a real but purely cosmetic
+  artifact — a pd.concat FutureWarning fired on one run and not the other,
+  flipping duration_days between int64/float64 display in three tables. All
+  actual values were identical; this is pre-existing, process-hash-seed-driven
+  pandas non-determinism tied to its own documented "deprecated,
+  order-dependent" concat behavior — not caused by anything we changed, and not
+  something to fix unless it starts affecting real values.
+
+  Repo is clean and fully in sync with origin/master — nothing pending to push.
+✻ Cogitated for 26s
+
+❯ check CA_methodA_vs_methodB.ipynb too                                         
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean working tree, last touched before this session's work. Let's apply the
+  same verification process.
+
+  Read 1 file, ran 4 shell commands (ctrl+o to expand)
+
+● Running now. One thing worth flagging up front: unlike the six notebooks
+  checked so far, this one hasn't been touched by any work this session, and its
+  saved outputs may predate the kernel environment I'm using to re-run it (its
+  metadata points to an "npl-2026a" kernel that isn't even registered here). So
+  I'll review this diff more carefully rather than assume it's noise — I'll
+  report back with specifics either way.
+
+✻ Baked for 1m 27s
+
+● Background command "Re-execute Method A vs Method B notebook for verification"
+completed (exit code 0)
+
+● Let's check this carefully.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+❯ check CA_z500_t700_blocking_events_detrend_3day.ipynb too                     
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Confirmed — every difference is cosmetic: PID-in-tmp-filename variation
+  (always differs between runs) and one harmless PROJ stderr line. Zero value
+  changes anywhere, despite my earlier concern about the kernel mismatch.
+  Discarding.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● CA_z500_t700_methodA_vs_methodB.ipynb verified: zero errors, zero real changes
+  despite my earlier caution about the mismatched kernel metadata. Now let's
+  handle your mid-turn request for
+  CA_z500_t700_blocking_events_detrend_3day.ipynb.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean working tree, correct kernel this time, untouched since before this
+  session. Let's capture baseline and re-run.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Checking CA_z500_t700_blocking_events_detrend_3day.ipynb now — I'll report
+  once it finishes.
+
+✻ Brewed for 44s
+
+● Background command "Re-execute 3-day persistence sensitivity notebook for
+verification" completed (exit code 0)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No errors. Let's extract and diff.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Fully explained — that's the same harmless stdout-buffering split-point
+  artifact seen before (my cell markers just land in a different place because
+  nbconvert occasionally splits one cell's print output into two JSON chunks).
+  Every actual value (all the p-values, medians, n's) is identical. Discarding.
+  Ran 1 shell command (ctrl+o to expand)
+
+● CA_z500_t700_blocking_events_detrend_3day.ipynb verified: zero errors, zero
+  real changes. Repo remains fully in sync with origin/master — nothing to push
+  from either of these two checks.
+
+✻ Crunched for 37s
+
+❯ check CA_z500_t700_blocking_events_mindur_comparison.ipynb too                
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean working tree, correct kernel, untouched since before this session. Let's
+  capture baseline and re-run.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Small notebook, should finish quickly.
+
+● Checking CA_z500_t700_blocking_events_mindur_comparison.ipynb now — I'll
+  report once it finishes.
+
+✻ Baked for 23s
+
+● Background command "Re-execute min-duration comparison notebook for
+verification" completed (exit code 0)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No errors. Let's extract and diff.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Purely cosmetic — same two familiar artifacts (PROJ path string,
+  PID-in-tmp-filename). Zero real value changes. Discarding.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● CA_z500_t700_blocking_events_mindur_comparison.ipynb verified: zero errors,
+  zero real changes. Repo stays fully in sync with origin/master.
+
+  Running tally — all nine notebooks checked so far are clean: the three
+  cross-domain validation notebooks, CA_t2m_local_heatwave_vs_snowmelt.ipynb,
+  both Method C notebooks, the headline atmospheric notebook,
+  CA_z500_t700_methodA_vs_methodB.ipynb, and the 3-day/min-duration sensitivity
+  notebooks. Every one executes error-free and reproduces identical results to
+  what's committed.
+
+✻ Crunched for 23s
+
+❯ check the remaining notebooks too                                             
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Let's start with the lightest one and queue the rest. All four have clean
+  working trees and untouched history relative to this session.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All baselines captured. Now let's launch all four executions.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Background command "Re-execute CA box map plot notebook for verification"
+completed (exit code 0)
+
+● plot_ca_box_map.ipynb finished already — let's check it while launching the
+  last one.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Background command "Re-execute Sierra station distribution notebook for
+verification" completed (exit code 0)
+
+● All four launched, two already finished. Let's verify both completed ones now.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Background command "Re-execute dynamic tropopause diagnosis notebook for
+verification" completed (exit code 0)
+
+● No errors on either. Let's extract/diff both, and check the third notebook
+  that just finished.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Background command "Re-execute upstream mechanism composite notebook for
+verification" completed (exit code 0)
+● Both clean — one trivial PROJ noise line, one byte-identical. Let's check the
+  dynamic tropopause notebook, and the upstream mechanism composite also just
+  finished.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Both clean, no errors. Dynamic tropopause notebook has only the familiar
+  harmless split artifact. Discarding it; now checking the last one.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Also clean — just the harmless PROJ stderr line. All four verified
+  successfully. Discarding and confirming final state.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Complete: all notebooks in the repository verified
+
+  That's every remaining analysis notebook:
+  CA_2026_dynamic_tropopause_diagnosis.ipynb,
+  CA_2026_upstream_mechanism_composite.ipynb, plot_ca_box_map.ipynb, and
+  snotel_box_stations_distribution.ipynb — all re-executed cleanly, zero errors,
+  zero real content changes (only the familiar cosmetic noise: PROJ stderr path
+  strings and stdout-buffering split artifacts).
+
+  Full session tally — 13 notebooks checked, all clean:
+  1. CA_snowmelt_events_detrend_5day.ipynb
+  2. CA_methodA_vs_methodC_match_permutation_test.ipynb
+  3. CA_snowmelt_april_vs_janmar_match_test.ipynb
+  4. CA_t2m_local_heatwave_vs_snowmelt.ipynb
+  5. CA_snowmelt_methodC_5daymean_std.ipynb
+  6. CA_z500_t700_methodC_5daymean_std.ipynb
+  7. CA_z500_t700_blocking_events_detrend_5day.ipynb
+  8. CA_z500_t700_methodA_vs_methodB.ipynb
+  9. CA_z500_t700_blocking_events_detrend_3day.ipynb
+  10. CA_z500_t700_blocking_events_mindur_comparison.ipynb
+  11. CA_2026_dynamic_tropopause_diagnosis.ipynb
+  12. CA_2026_upstream_mechanism_composite.ipynb
+  13. plot_ca_box_map.ipynb
+  14. snotel_box_stations_distribution.ipynb
+
+  (proj_note.ipynb is intentionally excluded — it's your gitignored personal
+  journal, not a results notebook.)
+
+  Repo is fully clean and in sync with origin/master — every committed notebook
+  is confirmed reproducible from the current code and data, nothing left to
+  push.
+
+✻ Brewed for 1m 39s
+
+❯ commit this                                                                   
+
+● There's nothing to commit — the full verification pass across all 14 notebooks
+  confirmed every one already matches what's committed. Every re-run either
+  came back byte-identical or differed only in execution-metadata noise
+  (timestamps, PIDs, PROJ path strings), which I deliberately discarded with git
+  checkout -- each time rather than commit as no-op noise.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Confirmed: working tree is clean (only the pre-existing, unrelated personal
+  scratch .txt files remain untracked — not mine to touch), HEAD matches
+  origin/master exactly at 6df6b8e, and git status -sb shows no ahead/behind. If
+  you intended for one of the verification re-runs to actually overwrite the
+  committed outputs (rather than being discarded as noise), let me know which
+  one and I'll redo it without discarding.
+
+✻ Brewed for 9s
+
+✻ Claude resuming /loop wakeup (Nov 1 8:26am)
+
+● This was already completed earlier in this conversation. Recap: task bssyh28mf
+  (CA_z500_t700_blocking_events_mindur_comparison.ipynb) finished with zero
+  execution errors. I diffed its output against mindur_prererun.txt and found
+  only the two familiar cosmetic artifacts — the PROJ stderr path string and the
+  PID embedded in the ipykernel temp-file path in the FutureWarning message —
+  no real value changes anywhere. I discarded that noise with git checkout -- 
+  CA_z500_t700_blocking_events_mindur_comparison.ipynb, and the file is
+  confirmed clean.
+
+  That notebook was then included in the final tally of all 14 notebooks
+  verified this session, and nothing is currently pending — repo is clean and
+  matches origin/master at 6df6b8e. Nothing further to do here unless you want
+  me to re-check something specific.
+
+✻ Baked for 5s
+
+❯ regarding your "Method A vs. Method C — a statistician's read across both     
+  domains" how do you get it ? any code, notebook to share ?                    
+
+● Good question — I should be transparent about this: I didn't run any new 
+  analysis or write new code to produce that synthesis. It's an aggregation of
+  results that already existed, independently computed, across four notebooks
+  already in the repo. I read each notebook's live cell outputs directly (via
+  json.load on the .ipynb files) to pull the exact numbers, rather than working
+  from memory. Here's the precise provenance, notebook by notebook:
+
+  Atmospheric side (full containment, ~2.9x inflation, meaningful ranking) — all
+  from CA_z500_t700_methodC_5daymean_std.ipynb:
+  - Method C event counts (139 Z500 / 137 T700 at 1σ): the code cell right after
+  "## 7. Large events, standardized against the 5-day-mean distribution"
+  (prints 306 episodes found...)
+  - Full containment (48/48, 47/47 matched): the code cell under "## 11. Does it
+  identify the same periods as Method A?" — calls lib.match_rate both
+  directions
+  - 5-day-mean std 19-20% narrower, bootstrap CI: code cell under "## 5. How
+  much narrower, with a bootstrap confidence interval"
+  - The synthesis itself: cell "## 13. Conclusions"
+
+  Snow side (~5x inflation, broken ranking) — all from
+  CA_snowmelt_methodC_5daymean_std.ipynb:
+  - Method C counts (129/62/29), Method A′ control (25): the "## 8. Method C
+  events" code cell and "## 4. Method A': same persistence rule" cell
+  - Bootstrap CIs ([116,144] vs [16,32]): "## 9. How uncertain are these event
+  counts?"
+  - Heteroscedasticity finding (Jan variance ~8x smaller than April's): "## 13.
+  A ranked list..." and its follow-up caveat cell
+  - The synthesis itself: cell "## 15. Conclusions"
+
+  Cross-domain (61%/59%→93%/93%, permutation test, block test, enrichment ratio)
+  — split across two notebooks:
+  - Match rate jump and block-test/enrichment numbers:
+  CA_snowmelt_events_detrend_5day.ipynb, cell 64 ("Conclusion (Method A vs
+  Method C validation)", under its Section 5)
+  - The permutation-test-specific numbers (+62 vs +47 points, p<0.0005):
+  CA_methodA_vs_methodC_match_permutation_test.ipynb, cell 11 ("## 5.
+  Conclusion")
+
+  What I actually did: read all four of those conclusion cells (plus their
+  supporting code cells, to double-check the headline conclusion text matched
+  the live computed numbers) during this session, then wrote the comparative
+  synthesis you asked for by putting those four independently-run results side
+  by side and drawing out the asymmetry between them. That synthesis is now also
+  saved in three places if you want it in context rather than re-reading my
+  chat message:
+  - README.md, section "Method A vs. Method C: cross-cutting comparison"
+  - proj_note.ipynb's last entry (dated "Nov 1")
+  - Short pointer paragraphs added to each of the five source notebooks' own
+  conclusion cells, cross-referencing each other
+
+  If you want to verify any specific number yourself, I'd open the relevant
+  notebook at the cell I named above — the code and live outputs are sitting
+  right there, nothing is hidden in a script I ran and discarded.
+
+✻ Baked for 28s

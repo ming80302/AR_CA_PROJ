@@ -1,0 +1,66 @@
+Goal: build the AR/CA snowpack-heatwave project's mechanism thread explaining March 2026's record 
+  ridging persistence. Two hypotheses review: declining melt-trigger threshold through the season 
+  (well-supported) and a March AR-ridging "sweet spot" (not supported, already tested and reversed
+  the READM documents dedicated notebooks for this).
+
+
+review the results as a climate scientist with fresh eyes, "based on the analysis so far is that we are seeing the "triggering" of melt in different months, but that trigger changes as the season progresses. In January, it is practically impossible to trigger widespread snow melt or sublimation - too little solar radiation and it would require a very long continuously anomalous pattern. April requires only short bursts of warm weather because the snow has already been brought to the brink of melting by the seasonal trend. March is in the middle. It needs the synoptic scale to prolong the conditions that trigger melt, and it can  successfully do that based on the 2026 result", "An interesting question could be whether the upstream atmospheric river(s) in March contributed to the heat in a substantial way. This could be the unique time of  year when that is possible. Earlier in the season, ARs are strong and ridging can be strong, but melt is weak; late in the season the ARs are weaker and less effective contributors to ridging downstream and high temperatures. Just a hypothesis." what's the support and the opposit
+
+Hypothesis 1: triggering threshold declines through the season (Jan hard → Apr easy, Mar intermediate)
+Support — this is the best-supported claim in the whole project:
+  - CA_t2m_local_heatwave_vs_snowmelt.ipynb: the April "synoptic heat wave doesn't predict melt well" gap nearly vanishes at a loose 2-day warm-pulse threshold and reopens at longer persistence requirements — April melt needs only a brief warm pulse, Jan/Feb/Mar need a sustained one. And required persistence (max_matched_duration) correlates with day-of-year at rho=-0.35 (p=0.026), and Feb/Mar/Apr medians step down 8.5 → 5.0 → 3.0 days (Kruskal-Wallis p=0.028). 
+
+  - CA_snowmelt_april_vs_janmar_match_test.ipynb independently found the Z500/T700 synoptic-event match rate
+  peaks in March and drops sharply in April (p=0.0014) — consistent with April melt increasingly happening
+  without a qualifying synoptic trigger.
+
+Two things to sharpen, fresh-eyes:
+  - January is literally untested, not just "hard." The 41-event Jan-Apr melt sample splits 0/6/11/24
+  (Jan/Feb/Mar/Apr) — zero January melt events in the record. "Practically impossible to trigger in January" is
+  an extrapolation of the declining-persistence trend backward through an empty bin, not a direct observation.
+  Worth stating that way rather than as a measured result.
+  - The tested mechanism is cold content, not solar radiation per se. The project's own explanation (via Guo &
+  He 2026) is depleting snowpack cold content, which is a cumulative energy-balance quantity — insolation is oneinput, but so is air temperature and the whole season's trend. Your solar-radiation framing is a plausible
+  component but isn't what's directly measured here; "snow closer to 0°C" is the tested/supported claim,
+  agnostic to which energy term got it there. 
+  - Separate caveat: this explains why a short March synoptic event could trigger melt, but not why March's 
+  synoptic event was 19 days long in the first place. That's a distinct, still-open question (see below) — don't  let the triggering-threshold logic imply the persistence question is solved too.
+  
+Hypothesis 2: March is a unique AR-ridging "sweet spot"
+  
+  This has already been tested twice and came back not supported, reversed on the key premise:
+  
+  - CA_ridging_persistence_ivt_seasonality.ipynb directly tested your "weak late-season AR" premise: NW-Pacific
+  box-mean IVT rises monotonically Jan→Apr (70.6→74.5→91.8→116.0 kg/m/s, p<0.0001), both unconditionally and in
+  onset-window-vs-ridging-events terms (rho=0.61-0.68, p<0.0001) — it doesn't weaken late in the season, it's
+  strongest in April. This was also the one box-based result in the whole mechanism thread that survived a
+  7-variant box-sensitivity sweep intact, so it's not a placement artifact. A direct 3-bin "sweet spot" shape
+  test found no hump and no IVT×month interaction (p=0.34-0.42) between moisture and resulting ridge intensity
+  at any point in the season.
+  - CA_ridging_persistence_ivt_pathway_timing.ipynb tested the pathway/timing version instead of magnitude: the
+  Feb-Mar bin was the weakest, only non-significant of three lag-relationship bins, while Jan and Apr both
+  showed significant lagged moisture→ridge relationships — the opposite of a mid-season sweet spot. The one
+  population-level organization metric that did relate to intensity (pulse concentration) was negative — a more
+  AR-like concentrated pulse associates with a weaker episode. March 2026 itself was unremarkable on every
+  organization metric (25th-54th percentile).
+  
+
+What keeps a narrow version of the idea alive, honestly flagged as thin:
+  - CA_ridging_persistence_central_pacific_template.ipynb found WY2026's four precursor IVT patterns (shape, not
+  magnitude) were more similar to each other than a historical null (91st percentile) — moisture pathway
+  consistency, not AR strength.
+  - The timing notebook's single n=1 observation: March's best-fit moisture-lead-ridge lag was 0 days
+  (simultaneous) vs. 3-9 days for its WY2026 siblings — matching Davis's literal "AR feeds the ridge as it
+  forms" framing — but explicitly one data point, not a tested relationship.
+  
+  My read as reviewer: the AR-contributes-heat-via-ridging-strength idea is reversed on its headline claim (ARs
+  don't get weaker late-season, they get stronger) and null on the sweet-spot shape. If you want to keep
+  investigating "did March's AR matter," the pathway/synchrony angle above is the only surviving thread — not
+  magnitude, not seasonal timing of AR strength. For "what actually explains March's persistence," the project's
+  own strongest surviving lead is a different mechanism entirely: CA_ridging_persistence_gap_trough_depth.ipynb
+  found the gap immediately before March was the shallowest trough of WY2026's own three gaps (95th percentile
+  shallow) and shallow-trough gaps predict longer following episodes at the population level (rho=0.51, p=0.025,
+  n=19) — the one place in ~12 tested mechanisms where March's own case aligns with, rather than contradicts,
+  the population relationship. QRA wave amplitude (after a bug fix) is the other candidate now pointing the
+  right direction for March specifically.
+

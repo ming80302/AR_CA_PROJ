@@ -1,0 +1,14 @@
+"rerun CA_t2m_local_heatwave_vs_snowmelt.ipynb's persistence-threshold sweep split by month (or by   day-of-year) instead of April-vs-rest to see if the required persistence actually declines monotonically  from Jan to Apr, rather than stepping down once in April"
+
+four discrete month bins, Jan→Apr — doesn't actually survive
+  contact with the data. I checked the melt-events CSV directly:
+  
+  onset month:  Feb=6   Mar=11   Apr=24   (May=17, outside the Jan-Apr heat-wave season) 
+  Jan=0
+  
+  Zero January-onset melt events, and only 6 in February. A persistence-threshold sweep needs enough events
+  per bin to compute a meaningful match rate at several threshold settings — 6 events can't really support
+  that, and Jan has nothing to test at all. So "does the required persistence decline monotonically
+  Jan→Feb→Mar→Apr" isn't answerable as literally stated; two of the four bins are empty or too thin to say
+  anything.
+

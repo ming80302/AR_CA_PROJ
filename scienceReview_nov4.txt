@@ -1,0 +1,1032 @@
+╭─── Claude Code v2.1.205 ─────────────────────────────────────────────────────╮
+│                                                    │ Tips for getting        │
+│                 Welcome back Ming!                 │ started                 │
+│                                                    │ Run /init to create a … │
+│                       ▐▛███▜▌                      │ ─────────────────────── │
+│                      ▝▜█████▛▘                     │ What's new              │
+│                        ▘▘ ▝▝                       │ Added an auto mode rul… │
+│   Sonnet 5 · Claude Enterprise · UCAR Anthropic    │ Fixed `--json-schema` … │
+│   Enterprise                                       │ Fixed a message sent w… │
+│                 ~/ERA5/AR_CA_PROJ                  │ /release-notes for more │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+❯ continue                                                                      
+
+  Read 1 file, listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+● No prior memory exists for this project, and this is a fresh conversation with
+  no earlier turns — so I don't have a specific task to pick back up. The most
+  recently modified files are codeReview_nov4.txt (16:11) and nov4.txt (15:04)
+  from today, which look like your working notes, but I don't know what you'd
+  like me to do with them.
+
+  What would you like to continue — reviewing codeReview_nov4.txt, working on
+  the AR/blocking-events analysis, or something else?
+
+✻ Cogitated for 17s
+
+❯ as a climate scientist, review notebooks in the repo, including methodology,  
+  conclusion, stales, particulary "interesting question could be whether the    
+  upstream atmospheric river(s) in March contributed to the heat in a           
+  substantial way. This could be the unique time of year when that is possible. 
+  Earlier in the season, ARs are strong and ridging can be strong, but melt is  
+  weak; late in the season the ARs are weaker and less effective contributors   
+  to ridging downstream and high temperatures. "                                
+
+  Searched for 1 pattern, read 1 file, ran 3 shell commands (ctrl+o to expand)
+
+● Good, this is manageable to read directly. Let me extract it as plain text.
+
+  Read 2 files, ran 13 shell commands (ctrl+o to expand)
+
+● This confirms the headline numbers match README exactly, and nothing is stale
+  in the core thread. I now have everything needed for a thorough,
+  climate-scientist-level review. Let me write this up.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Overall notebook review
+
+  Methodology. This is an unusually rigorous project for its scale — detrended
+  (Theil-Sen) calendar-day climatology, gap-tolerant persistence rules,
+  block-bootstrap CIs everywhere autocorrelation would otherwise inflate
+  confidence, out-of-sample 2026 scoring, and a real self-correction habit (the
+  WAF cos(lat) bug, the QRA harmonic-fit bug, four separate retractions of
+  box-placement artifacts). The recurring failure mode worth naming explicitly:
+  every upstream-Pacific box-mean diagnostic in this project has eventually 
+  turned out to be a box-placement knife-edge
+  (CA_2026_upstream_mechanism_composite.ipynb §7,
+  CA_2026_dynamic_tropopause_diagnosis.ipynb §5, both WAF notebooks, the QRA
+  jet-ratio test). Any new upstream diagnostic should budget for a box/window
+  sensitivity sweep from the start, not bolt one on after trusting an initial
+  result.
+
+  Conclusions. The core finding (moderate, real Z500/T700-ridging ↔ Sierra
+  snowmelt coupling, corroborated out-of-sample by March 2026) holds up. The
+  "why did March persist 19 days" mechanism thread is 8-for-9
+  null/non-explanatory (intensity, onset timing, local structure, WAF
+  convergence/pulses, QRA phase speed pre-fix, antecedent snowpack reversed,
+  central-Pacific dynamical template) with exactly two partial exceptions:
+  PDO/ENSO background state (can't be checked for 2026 itself — no data), and
+  gap-trough-depth (March's case is consistent, n=19, doesn't survive
+  correction). One persistent, real positive signal: IVT/moisture-pathway
+  similarity across WY2026's four episodes (91st percentile vs. a historical
+  null) — the "Anti-AR" moisture-conveyor idea has actual data behind it, unlike
+  most of the other mechanism leads.
+
+  Staleness. I spot-checked rather than trusted the README's self-report: the
+  headline 2026 out-of-sample numbers (Z500 2.72σ, T700 3.09σ, 19-day episode)
+  and the drivers_upstream.ipynb headline stats (rho=-0.50, p=0.0005) are
+  live-computed in the notebooks, not hardcoded, and match the README exactly.
+  Notebook mtimes (several at 2026-11-04 18:51–18:57) postdate nov4.txt's log
+  and match the latest commit (a203732) — the WAF/QRA fixes are genuinely
+  current, not stale. I found no inconsistency between what the notebooks say
+  and what the README claims anywhere I checked.
+
+  The AR-seasonality hypothesis
+
+  This exact question was already raised in a prior session on 2026-11-03
+  (preserved in your nov3.txt, not in any tracked file) and partially triaged
+  there. Worth knowing before I give my own read:
+
+  What happened to it: that session split it into two parts. Part 1 — "melt
+  trigger gets easier as the season progresses" — is essentially already a
+  validated project finding (CA_snowmelt_april_vs_janmar_match_test.ipynb's
+  April match-rate drop, p=0.0014; CA_t2m_local_heatwave_vs_snowmelt.ipynb's
+  persistence-threshold refinement), just never explicitly reframed as a
+  continuous Jan→Apr gradient rather than a binary April-vs-rest split. Part 2 —
+  the AR-sweet-spot claim you're asking about now — was correctly identified as
+  genuinely untested, and a specific cheap next step was proposed: regress the
+  already-computed onset_ivt_nwpac (per-event onset-window NW-Pacific IVT,
+  sitting in CA_ridging_persistence_drivers_upstream.ipynb's output table, full
+  1990-2025 record, no new fetch needed) against onset month. That test was
+  started in the next session (nov4.txt, lines 23-26) but immediately got
+  derailed into the Section-7 box-placement investigation that ended up
+  dominating the rest of Nov 3-4. It was never run. I grepped every notebook in
+  the repo for it directly — nothing exists.
+
+  My own assessment, as a climate scientist, of the hypothesis itself:
+
+  The physical logic is sound and matches established AR climatology: Pacific
+  storm-track activity and IVT intensity genuinely do peak in DJF and taper into
+  spring (Rutz et al. 2014; Gershunov et al. 2017), while snowpack cold content
+  (the thermodynamic buffer Guo & He invoke) is largest in January and shrinks
+  through the season — so the same AR-driven diabatic/moisture forcing becomes
+  progressively more efficient at converting into surface warming and melt as
+  winter ends, right up until the point where there's too little AR activity
+  left to force a ridge at all. March as the crossover point where "still enough
+  AR forcing" meets "low enough cold content" is a reasonable place to look.
+
+  But this project's own existing results are not uniformly friendly to it, and
+  the tension is worth stating precisely rather than glossing over:
+
+  - Mild, displaced support: the corrected (post-dateline-fix) NW-Pacific
+  omega-block/AR-feeding-cutoff signature in
+  CA_2026_upstream_mechanism_composite.ipynb §7 shows up in 3 of WY2026's 4
+  episodes — cleanest for the non-record 7-day Late Feb episode, not March
+  itself. If your hypothesis is "Feb-March," that's consistent; if it's March
+  specifically, the existing data point at a different month.
+  - In tension: CA_ridging_persistence_drivers.ipynb found onset month doesn't
+  predict episode duration at all across the full 47-48 event record (Z500
+  p=0.36, T700 p=0.075). Duration isn't the same thing as heat intensity or AR
+  contribution, so this isn't a direct refutation — but if AR-fed ridging were
+  uniquely effective at building persistent, intense episodes in a specific
+  month, you'd expect at least a hint of a month signal somewhere, and there
+  isn't one yet.
+  - More directly in tension: CA_ridging_persistence_drivers_upstream.ipynb's
+  best-powered test (n=48) found a troughier, not ridgier, NW-Pacific precursor
+  predicts longer persistence (rho=-0.50, p=0.0005, T700) — the reverse of a
+  "strong upstream AR-fed ridging" mechanism. And March's own jet speed sits at
+  the 31st percentile (below average) despite the record duration. This cuts
+  against the specific "strong upstream ridging" channel, though it says nothing
+  about the moisture/latent-heating channel specifically — jet strength and
+  IVT, while correlated (|rho| up to 0.83 among this notebook's five
+  predictors), aren't the same variable.
+
+  The real gap, and how to close it cheaply: nobody has tested whether AR/IVT
+  intensity itself has a seasonal cycle in this domain, or whether its
+  relationship to downstream ridge intensity (not just duration) depends on
+  month. The data to do this already exists with zero new fetches —
+  upstream_pacific_<year>.nc has daily IVT (viwve/viwvn) for the full Jan-Apr
+  window, 1990-2025. The direct test:
+  1. Build the full daily (not just event-conditional) NW-Pacific-box IVT
+  climatology by day-of-year/month — confirm the "strong-early, weak-late"
+  premise actually holds in this project's own data before assuming the general
+  West Coast AR literature transfers directly to this NW-Pacific source-region
+  box.
+  2. Test whether onset_ivt_nwpac's correlation with event peak T700/Z500 
+  intensity (not duration) interacts with onset month — the specific test of
+  "same AR forcing, more effective downstream in March than in January."
+  3. Score March 2026's own onset IVT percentile against that distribution.
+  4. Given this project's track record, run a box-sensitivity sweep alongside
+  the first result, not after.
+
+  One process note worth flagging on its own: this hypothesis and its planned
+  test currently live only in nov3.txt/nov4.txt — untracked, gitignored-adjacent
+  text files, not proj_note.ipynb or the README. proj_note.ipynb's own Nov-1
+  fresh-eyes review already warned that an undocumented local log is "the
+  biggest single-point-of-failure" for exactly this reason — and it just
+  happened again, one level down. Worth folding this open question into
+  proj_note.ipynb (or a tracked "open questions" list) before it gets lost in a
+  third session.
+
+✻ Cogitated for 4m 47s
+
+❯ build the IVT-by-month seasonal test in a new notebook                        
+
+  Ran 9 shell commands (ctrl+o to expand)
+● Found my_npl2026a env. Let me verify jupyter/nbconvert is available there.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good — my_npl2026a kernel exists and jupyter is available. Now let me build
+  the notebook, reusing the project's existing conventions exactly.
+
+  Made 1 scratchpad edit +450, read 1 file, listed 1 directory, ran 7 shell commands (ctrl+o to expand)
+
+● Now let's execute it and see what actually comes out.
+
+  Read 1 file, ran 3 shell commands (ctrl+o to expand)
+
+● No errors, all 16 code cells executed cleanly. Let's extract the printed
+  outputs to see the actual scientific results.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Now I'll fix a cosmetic ordinal-suffix bug (71th should be 71st) and write the
+  real conclusion based on these results.
+
+  Made 2 scratchpad edits +145 -5, ran 1 shell command (ctrl+o to expand)
+
+● Now let's apply the patch and re-execute the notebook to confirm it still runs
+  clean end to end.
+
+  Made 1 scratchpad edit +155, ran 3 shell commands (ctrl+o to expand)
+
+● Cell 27 (markdown) still has the stray outputs/execution_count keys from the
+  failed patch. Let me update set_md to strip them, then re-run.
+
+  Made 1 scratchpad edit +5 -3, ran 1 shell command (ctrl+o to expand)
+
+● Now let's re-execute the full notebook end to end to confirm it runs clean.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean run. Let me verify no errors and spot-check the final percentile outputs
+  with the ordinal fix.
+  Ran 1 shell command (ctrl+o to expand)
+
+● Numbers confirmed, ordinal fix works, zero errors. Now let's update the README
+  to add this notebook to the catalog, matching the project's established
+  documentation convention.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 32 lines
+      592    the gap-trough-depth and central-Pacific-template findings  
+           should continue to be                                         
+      593    treated as two separate, individually-suggestive leads, not 
+            components of one                                            
+      594    mechanism -- this specifically rules out one being          
+           explained by the other.                                       
+      595 +- **`CA_ridging_persistence_ivt_seasonality.ipynb`** --       
+          +*motivation:* a fresh-eyes                                    
+      596 +  hypothesis proposed that March is a unique "sweet spot"     
+          +where upstream ARs are still                                  
+      597 +  strong enough to feed ridge-building heat, unlike early     
+          +season (strong ARs, weak melt)                                
+      598 +  or late season (weak ARs, ridging less effective) -- a      
+          +two-part claim; the                                           
+      599 +  melt-triggering-threshold half was already supported by     
+      600 +  `CA_snowmelt_april_vs_janmar_match_test.ipynb`/`CA_t2m_loca 
+          +l_heatwave_vs_snowmelt.ipynb`,                                
+      601 +  but the AR-ridging half was new and untested. Tests it      
+          +directly against the full                                     
+      602 +  1990-2025 upstream-Pacific record (no new fetch) with a     
+          +box-sensitivity sweep built in                                
+      603 +  from the start, given this project's repeated               
+          +box-placement-knife-edge history. **Status:                   
+      604 +  finished -- not supported, and the seasonal-decline premise 
+          + is actually reversed,                                        
+      605 +  robustly so.** NW-Pacific box-mean IVT rises monotonically  
+          +Jan-Apr (70.6 -> 74.5 -> 91.8                                 
+      606 +  -> 116.0 kg/m/s, Kruskal-Wallis p<0.0001) rather than       
+          +declining, both unconditionally and                           
+      607 +  conditioned on actual ridging events (onset-window IVT vs.  
+          +onset month: rho=0.61 Z500 /                                  
+      608 +  0.68 T700, both p<0.0001) -- **the one upstream box-mean    
+          +result in this entire thread that                             
+      609 +  survives a 7-variant box-sensitivity sweep intact**, in     
+          +sharp contrast to every other                                 
+      610 +  box-based diagnostic tried elsewhere (likely reflects       
+          +rising atmospheric moisture-holding                           
+      611 +  capacity through the season in this specific source-region  
+          +box, a different variable from                                
+      612 +  AR/storm *frequency* at the CA coast, which this notebook   
+          +does not test or rely on a                                    
+      613 +  citation for). Onset-window IVT magnitude has no            
+          +relationship to resulting ridge/warm-episode                  
+      614 +  peak intensity at any point in the season -- pooled         
+          +(rho=-0.00/-0.04, p>0.7), via a linear                        
+      615 +  IVT x month interaction (p=0.335/0.423), or in a direct     
+          +three-bin "sweet spot" shape check                            
+      616 +  (no hump, inconsistent sign, nothing significant) -- also   
+          +box-sensitivity-robust. March                                 
+      617 +  2026's own onset IVT is moderately elevated but             
+          +unremarkable within its own season (77th/74th                 
+      618 +  percentile of the fit-period/calendar-day-matched           
+          +distributions) -- less anomalous-for-its-                     
+      619 +  calendar-date than WY2026's own January episode (84th       
+          +percentile), despite that episode                             
+      620 +  being the shortest and least intense of the four. Joins the 
+          + mechanism thread's list of                                   
+      621 +  non-explanatory results, but one that is box-robust rather  
+          +than a knife-edge -- stated with                              
+      622 +  more confidence than most other nulls in this thread.       
+          +Explicitly does not test moisture                             
+      623 +  *pathway* shape (where                                      
+          +`CA_ridging_persistence_central_pacific_template.ipynb`       
+          +already found                                                 
+      624 +  a real signal) or Davis's brief, concentrated onset-phase   
+          +IVT plume, which a 5-day box-mean                             
+      625 +  magnitude would wash out rather than isolate -- flagged as  
+          +the remaining open angle if this                              
+      626 +  specific hypothesis is revisited.                           
+      627                                                                
+      628  ## Method A vs. Method C: cross-cutting comparison            
+      629                                                                
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Built, executed end-to-end with zero errors, and documented. Summary:
+
+  CA_ridging_persistence_ivt_seasonality.ipynb tests the AR-ridging "sweet spot"
+  hypothesis directly against the full 1990-2025 upstream-Pacific record (no
+  new fetch), with a box-sensitivity sweep built in from the start given this
+  project's history of box-placement knife-edges. Key results:
+
+  - The seasonal-decline premise is reversed, and robustly so. NW-Pacific
+  box-mean IVT rises monotonically Jan→Apr (70.6→116.0 kg/m/s, p<0.0001), both
+  unconditionally and conditioned on actual ridging events — and this is the one
+  upstream box-mean result in the whole mechanism thread that survives a
+  7-variant box sweep intact, unlike every prior box-based diagnostic in this
+  project.
+  - Onset IVT magnitude has zero relationship to ridge/heat intensity, pooled,
+  via an interaction term, or in a direct "sweet spot" shape check — also
+  box-robust.
+  - March 2026 is unremarkable within its own season: 77th/74th percentile —
+  less anomalous-for-its-date than WY2026's own January episode (84th), which
+  was the shortest, least intense of the four.
+
+  Net: Part 2 of the hypothesis is not supported by this project's data, on
+  every angle tested. I wrote this up as a real, non-hand-wavy null — flagged
+  what it doesn't rule out (moisture pathway shape, Davis's brief onset-phase
+  plume), and added a README catalog entry matching the project's documentation
+  convention.
+
+  I haven't committed anything — README.md is modified and the new notebook is
+  untracked. Want me to commit (and push)?
+
+✻ Churned for 15m 16s
+
+❯ /export scienceReview_nov4                                                    
+  ⎿  Conversation exported to:
+     /glade/u/home/mingge/ERA5/AR_CA_PROJ/scienceReview_nov4.txt
+
+❯ commit and push                                                               
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I'll commit only the two files from this work (README.md and the new
+  notebook), leaving the untracked session-log .txt files alone, matching this
+  repo's established convention.
+
+  Committed 8ce8d47, ran 1 shell command (ctrl+o to expand)
+
+● Committed as 8ce8d47. Now pushing.
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed — master on origin is now at 8ce8d47. Committed and pushed only
+  README.md and CA_ridging_persistence_ivt_seasonality.ipynb; the untracked
+  session-log .txt files (including the new scienceReview_nov4.txt from your
+  export) were left alone, unrelated to this work.
+
+✻ Churned for 19s
+
+❯ /export scienceReview_nov4                                                    
+  ⎿  Conversation exported to:
+     /glade/u/home/mingge/ERA5/AR_CA_PROJ/scienceReview_nov4.txt
+
+❯ how do  you evaluate "March as a unique AR-ridging "sweet spot""              
+
+● Having now actually tested it against this project's own data, here's my
+  evaluation:
+
+  The hypothesis as stated is not supported — and on the one piece I could test 
+  most cleanly (the seasonal-decline premise), it's reversed.
+
+  The core claim has a load-bearing physical premise: that upstream
+  AR/moisture-transport intensity is strong early, fades late, and March catches
+  the last point where it's still strong enough to matter. That premise doesn't
+  hold in this project's NW-Pacific source-region box — IVT there rises
+  monotonically through Jan→Apr (70.6→116.0 kg/m/s), not the reverse, and this
+  is the one upstream box-mean statistic in the whole project that stayed stable
+  across a 7-variant box-placement sweep. That's worth weighting heavily:
+  everything else "upstream-box" in this project has turned out to be
+  placement-sensitive noise dressed as signal. This one isn't. So I'd treat the
+  reversal as a real feature of this particular box and variable, not an
+  artifact to explain away.
+
+  That said, I want to be precise about what this does and doesn't kill:
+
+  - It kills the mechanism as stated — "AR strong early/weak late, March is the
+  crossover" — at least for IVT magnitude in this source region. If anything the
+  data argue the opposite seasonal shape there.
+  - It doesn't kill the general intuition that something seasonal matters. Part
+  1 of your original framing (melt needs a shorter trigger as the season
+  advances) is real and already validated elsewhere in this project. The error
+  is specifically in attributing the ridge-building half to a mid-season AR
+  intensity sweet spot — that part was always the more speculative half, and
+  it's the half that just failed.
+  - It doesn't test the right-shaped question as well as it could. A 5-day
+  box-mean magnitude is a blunt instrument for a mechanism Davis describes as a
+  brief, concentrated plume feeding diabatic heating into a forming ridge —
+  that's a pattern/pathway/timing question, not an intensity-by-month question.
+  The central-Pacific-template notebook already found the pathway (not
+  magnitude) was unusually consistent across WY2026's four episodes. That's a
+  different, still-live thread this test doesn't touch.
+  - March's own case is the most direct evidence against it. If March
+  specifically benefited from a favorable AR alignment, March should be the
+  standout in its own season. It isn't — January's onset IVT was more anomalous
+  for its own calendar date (84th vs. 74th percentile) despite producing
+  WY2026's weakest episode. That's a clean, specific disconfirmation, not just
+  an absence of a population-level relationship.
+
+  My honest bottom line: this was a well-motivated, physically reasonable
+  hypothesis worth the cheap test it got, and the test came back clean and
+  informative rather than ambiguous — which is itself a good outcome. I wouldn't
+  pursue IVT-magnitude-by-month further. If you want to keep chasing the
+  AR-contribution idea, the pathway/timing angle (not magnitude) is where the
+  one surviving positive signal in this whole mechanism thread actually lives.
+
+✻ Worked for 17s
+
+❯ test the moisture pathway/timing angle instead of magnitude                   
+
+  Made 1 scratchpad edit +455, ran 1 shell command (ctrl+o to expand)
+
+● Let me simplify that last cell — it's overly convoluted. I'll reuse the
+  already-defined pooled_ccf helper instead of hand-rolling index logic.
+
+  Made 1 scratchpad edit +19 -27, ran 3 shell commands (ctrl+o to expand)
+
+● All 15 code cells executed cleanly. Let's extract the outputs.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Now let me write the real conclusion from these results.
+  Made 1 scratchpad edit +90, ran 2 shell commands (ctrl+o to expand)
+
+● Clean. Now let's add a README entry, consistent with the project's
+  documentation convention.
+
+● Update(README.md)
+  ⎿  Added 37 lines
+      625    magnitude would wash out rather than isolate -- flagged as  
+           the remaining open angle if this                              
+      626    specific hypothesis is revisited.                           
+      627                                                                
+      628 +- **`CA_ridging_persistence_ivt_pathway_timing.ipynb`** --    
+          +*motivation:* the magnitude-test                              
+      629 +  notebook above flagged what it couldn't test: Davis's       
+          +documented March 2026 mechanism is a                          
+      630 +  brief, concentrated, onset-phase moisture plume feeding     
+          +diabatic heating into the *forming*                           
+      631 +  ridge -- a pathway/timing question, not a                   
+          +magnitude-by-month one --                                     
+      632 +  `CA_ridging_persistence_central_pacific_template.ipynb`     
+          +independently found supporting                                
+      633 +  evidence at the pathway level (WY2026's precursor IVT       
+          +*patterns*, not magnitudes, were more                         
+      634 +  similar to each other than a historical null). Tests two    
+          +angles directly, zero new fetch:                              
+      635 +  does upstream moisture lead downstream ridge-building by a  
+          +consistent lag that varies by                                 
+      636 +  season (event-aligned, event-bootstrapped                   
+          +cross-correlation), and is the onset-window pulse             
+      637 +  concentrated/AR-like (peak-day vs. 5-day-mean ratio, peak   
+          +single-grid-cell IVT, area-weighted                           
+      638 +  fraction of the box above a standard 250 kg/m/s             
+          +AR-intensity threshold) rather than diffuse,                  
+      639 +  and does *that* -- not mean magnitude -- predict intensity. 
+          + **Status: finished -- no                                     
+      640 +  March-specific sweet spot on either angle, and the timing   
+          +signal itself turns out to be a                               
+      641 +  box-placement knife-edge.** The pooled lead-lag             
+          +relationship is weakly *negative* at short                    
+      642 +  lags (rho=-0.07 to -0.10, p<0.01, both variables) --        
+          +opposite the "moisture concurrently                           
+      643 +  builds the ridge" expectation -- with only a marginal hint  
+          +of a positive relationship at the                             
+      644 +  extreme edge of the tested +10-day window, and that hint is 
+          + not box-robust (p=0.0013-0.28                                
+      645 +  across 7 box variants). The month-binned version adds a     
+          +direct disconfirmation: the Feb-Mar                           
+      646 +  bin (containing March) is the *weakest, only                
+          +non-significant* of three month bins, while Jan               
+      647 +  and Apr both show nominally significant lagged              
+          +relationships -- the opposite of what a                       
+      648 +  mid-season sweet spot predicts. Organization metrics mostly 
+          + replicate the magnitude                                      
+      649 +  notebook's "rises through the season" pattern rather than   
+          +peaking in March                                              
+      650 +  (`peak_gridcell_ivt` 382->559 kg/m/s, `ar_area_fraction`    
+          +0.075->0.185, both Jan->Apr); the                             
+      651 +  one metric with a population-level intensity relationship,  
+          +`concentration_ratio` (pulse-like                             
+      652 +  vs. steady), is *negative* (Z500 rho=-0.25 p=0.083, T700    
+          +rho=-0.28 p=0.054) -- a more                                  
+      653 +  concentrated pulse associates with a *weaker* episode,      
+          +opposite the naive "AR pulse builds a                         
+      654 +  stronger ridge" prediction -- direction-stable but          
+          +significance-fragile across box variants                      
+      655 +  (2 of 7 clear p<0.05), the same "edge of detectability"     
+          +character as the T700/WAF box-mean                            
+      656 +  result elsewhere in this project. March 2026 itself is      
+          +unremarkable on every organization                            
+      657 +  metric (concentration_ratio 25th pct, peak_gridcell_ivt     
+          +52nd, ar_area_fraction 54th). One                             
+      658 +  loose, explicitly non-statistical thread: a single-episode  
+          +(n=1, too short for a real test)                              
+      659 +  version of the lag diagnostic puts March's own best-fit lag 
+          + at 0 days (simultaneous), vs.                                
+      660 +  3-9 days for its three WY2026 siblings -- the one result    
+          +anywhere in either IVT notebook                               
+      661 +  that matches Davis's literal "feeding the ridge as it       
+          +forms" framing specifically for March,                        
+      662 +  but a single data point, not a tested relationship, and     
+          +flagged as exactly that rather than                           
+      663 +  oversold.                                                   
+      664 +                                                              
+      665  ## Method A vs. Method C: cross-cutting comparison            
+      666                                                                
+      667  Both the atmospheric and snow sides define a headline "Method 
+            A" (explicit threshold +                                     
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Built and ran CA_ridging_persistence_ivt_pathway_timing.ipynb — two angles,
+  both zero-new-fetch, both box-swept. Here's my evaluation:
+
+  Timing (lead-lag): No support, and the one hint found is itself a
+  box-placement artifact. Pooled across the record, upstream IVT is weakly
+  anti-correlated with the CA ridge/warm anomaly at short lags (rho≈-0.07 to
+  -0.10, p<0.01) — the opposite of "moisture concurrently builds the ridge."
+  There's a marginal positive hint at the extreme edge of the lag window tested
+  (+10 days), but it swings from p=0.001 to p=0.28 across 7 box variants — not
+  real. More telling: when I split by month, the Feb-Mar bin (the one containing
+  March) is the weakest, only non-significant bin of the three, while Jan and
+  April both show a lagged relationship. That's a direct strike against a
+  mid-season timing advantage, not just an absence of evidence for one.
+
+  Organization (concentrated AR-like pulse vs. diffuse transport): Also no
+  March-specific signature. peak_gridcell_ivt and ar_area_fraction both just
+  climb monotonically Jan→Apr — the same "rises through the season" pattern the
+  magnitude test already found, not a hump at March. The one metric with a
+  population-level relationship to intensity, concentration_ratio (how
+  pulse-like vs. steady), is negative — a more concentrated pulse associates
+  with a weaker episode, backwards from the "sharp AR pulse builds a stronger
+  ridge" intuition — and it's direction-stable but significance-fragile across
+  boxes (clears p<0.05 in only 2 of 7 variants).
+
+  March 2026 itself: unremarkable on every organization metric (25th–54th
+  percentile). The one thing that stands out is purely descriptive, n=1: a
+  single-episode version of the lag diagnostic puts March's own best-fit lag at
+  0 days (simultaneous), versus 3–9 days for its three WY2026 siblings. That's
+  the one result in either notebook that matches Davis's literal "feeding the
+  ridge as it forms" description specifically for March — but it's a single data
+  point, not a tested relationship, and I reported it as exactly that rather
+  than dressing it up.
+
+  My overall read: both operationalizations of the AR-contribution hypothesis —
+  magnitude and now pathway/timing — come back null or reversed on every
+  population-level test, with the one surviving thread being a single,
+  uncorroborated qualitative observation (March's zero-lag coincidence) that
+  would need a case-study method (trajectory/PV analysis, like the DT notebook
+  already does for phase speed) rather than another box statistic to actually
+  chase. I'd call this hypothesis closed out at the population level; if you
+  want to keep pulling on it, the zero-lag observation is the only thread left,
+  and it's a different kind of analysis than anything built so far.
+
+  README updated with the same documentation convention as before. Not committed
+  yet — want me to commit and push (README + both new notebooks)?
+
+✻ Sautéed for 10m 40s
+
+❯  direct test to regress onset-window IVT intensity (or its effect on event    
+  duration/intensity) against the onset month across the full record to test    
+  whether AR/IVT intensity itself  follows a systematic seasonal cycle, or      
+  whether its effectiveness at building downstream ridges/heat interacts with   
+  the month.                                                                    
+  Is that a good way                                                            
+
+● Yes — it's a sound, standard first-pass test, and it's exactly what
+  CA_ridging_persistence_ivt_seasonality.ipynb already ran (Sections 2–3). Worth
+  being explicit about what it's good for and where it falls short, since the
+  hypothesis's shape matters a lot here:
+
+  What it does well:
+  - Cheap, uses data already in hand, no new fetch.
+  - Cleanly separates the two pieces you named: (1) does IVT magnitude itself
+  have a seasonal cycle (Kruskal-Wallis + pairwise Mann-Whitney on year-mean IVT
+  by month), and (2) does IVT's relationship to the outcome depend on month (an
+  IVT × month interaction term in OLS).
+  - I ran it against both duration and peak intensity (peak_sanom), not just
+  duration as literally suggested — that distinction turned out to matter.
+  drivers_upstream.ipynb had already shown duration mostly doesn't relate to
+  upstream predictors; your hypothesis is really about heat, and peak intensity
+  is the more direct proxy for that, so testing duration alone would have been
+  the weaker version of this test.
+
+  Where it's limited, and why I didn't stop there:
+  - A linear interaction term can't detect a "sweet spot." Your hypothesis is
+  explicitly non-monotonic — strong-early, weak-late, most effective in the
+  middle — that's a hump shape. A linear IVT × month term only detects whether
+  the IVT-intensity slope trends up or down across the season, not whether it
+  peaks in the middle. That's exactly why I added the three-bin (Jan / Feb-Mar /
+  Apr) descriptive correlation check alongside the regression — the regression
+  alone would have been too blunt an instrument for the actual claim.
+  - Small per-month n (~10–15 of 47–48 events) limits power on both the
+  regression and the bins — real but modest effects could be missed, and
+  bin-level correlations are noisy. I flagged this explicitly rather than
+  treating non-significance as proof of nothing.
+  - A 5-day box-mean is a coarse proxy for "AR intensity." It washes out a
+  brief, concentrated plume — which is exactly why the follow-up pathway/timing
+  notebook existed; the regression approach alone would have missed the "right
+  shape, wrong metric" possibility.
+  - Box placement matters a lot in this project's history. The
+  regression/correlation approach is only trustworthy once swept across box
+  variants — we did that, and it's the reason I can say the magnitude finding is
+  solid while the timing-notebook's lag result isn't.
+  - Correlational, not causal — a month-conditioned regression doesn't control
+  for background state (PDO/ENSO) that this project already found relates to
+  persistence and could covary with month in ways that confound a simple
+  IVT-vs-month read. Not tested here, a real caveat.
+
+  Net: it's the right tool for the "does IVT have a seasonal cycle" half of the
+  question, and a necessary-but-insufficient tool for the "sweet spot" half —
+  which is why the binned shape-check and the follow-up organization/timing
+  notebook existed. Given what came back (reversed seasonal cycle,
+  null-to-reversed intensity relationship, no hump in the bins), I don't think a
+  better-powered or more sophisticated version of this same regression would
+  change the answer — the premise itself didn't survive contact with the data.
+
+✻ Worked for 38s
+
+❯ commit and push both notebooks and README                                     
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I'll stage and commit the three files from this work — the two notebooks and
+  README — leaving the untracked session-log .txt files alone.
+
+  Committed 176952d, ran 1 shell command (ctrl+o to expand)
+
+● Committed as 176952d. Pushing now.
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed — master is now at 176952d on origin. Both IVT notebooks
+  (seasonality/magnitude and pathway/timing) plus the README updates are
+  committed and pushed; the untracked session-log .txt files were left alone as
+  before.
+
+✻ Sautéed for 19s
+
+❯ fold this into proj_note.ipynb as the latest entry                            
+
+  Made 1 scratchpad edit +118, ran 3 shell commands (ctrl+o to expand)
+
+● Confirmed gitignored (local-only log, as the README itself flags). Now let's
+  append the entry.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Valid, and the two new entries are appended cleanly as cells 29–30, dated "Nov
+  4." Folded into proj_note.ipynb (local-only, gitignored, so nothing to commit
+  — this is exactly the durable-log gap the review flagged, now closed):
+
+  - Cell 29: the hypothesis quoted verbatim, the note that the earlier planned
+  test (IVT-by-onset-month) was proposed in a prior session but abandoned
+  mid-stream, confirmation it was never built, and the full result from
+  CA_ridging_persistence_ivt_seasonality.ipynb.
+  - Cell 30: the physical reasoning for why the reversal makes sense, the
+  CA_ridging_persistence_ivt_pathway_timing.ipynb build and its results, and a
+  bottom-line verdict (hypothesis closed out at the population level; the single
+  zero-lag March observation is the one loose thread, flagged as needing a
+  case-study method, not another box statistic).
+
+  Both entries cross-reference the actual commits (8ce8d47, 176952d) so the
+  tracked README and the local running log now point at the same story.
+
+✻ Cogitated for 1m 25s
+
+❯ does "rerun CA_t2m_local_heatwave_vs_snowmelt.ipynb's persistence-threshold   
+  sweep split by month (or by day-of-year) instead of April-vs-rest to see if   
+  the required persistence actually declines monotonically from Jan to Apr,     
+  rather than stepping down once in April" a good idea ?                        
+
+● Let me check one thing empirically before answering — how melt events are
+  actually distributed by month, since that determines whether per-month bins
+  are even viable.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Good instinct, but the literal version — four discrete month bins, Jan→Apr —
+  doesn't actually survive contact with the data. I checked the melt-events CSV
+  directly:
+
+  onset month:  Feb=6   Mar=11   Apr=24   (May=17, outside the Jan-Apr heat-wave
+  season)
+  Jan=0
+
+  Zero January-onset melt events, and only 6 in February. A
+  persistence-threshold sweep needs enough events per bin to compute a
+  meaningful match rate at several threshold settings — 6 events can't really
+  support that, and Jan has nothing to test at all. So "does the required
+  persistence decline monotonically Jan→Feb→Mar→Apr" isn't answerable as
+  literally stated; two of the four bins are empty or too thin to say anything.
+
+  That said, the underlying idea is sound and worth doing in a modified form:
+
+  What I'd change:
+  1. Day-of-year (continuous, sliding-window) instead of hard month bins. Given
+  the actual distribution, a sliding window (reusing this project's own
+  CLIM_WINDOW-style pooling convention) makes far better use of the thin Feb/Mar
+  data than a rigid per-calendar-month split, and it's more faithful to the
+  physical claim anyway — cold content is a continuously evolving quantity, not
+  something that steps at month boundaries. This also sidesteps the "Jan has
+  zero events" problem by just not forcing a bin where there's no data, rather
+  than reporting a broken or empty one.
+  2. Decide the Jan-Apr vs. Feb-May boundary deliberately. Restricting to
+  Jan-Apr matches the synoptic Z500/T700 record this project usually compares
+  against, but that throws out 17 of 58 events (the whole May tail) — real
+  late-season melt data that doesn't need the synoptic record at all, since the
+  T2M-local heat-wave definition doesn't depend on it. I'd lean toward keeping
+  Feb-May and being explicit that the back half loses heat-wave-match
+  comparability but gains the most informative end of the hypothesized gradient.
+  3. Define one clear summary statistic per day-of-year bin — e.g., the
+  persistence threshold (interpolated) at which match rate crosses a fixed
+  criterion — with a bootstrap CI, rather than eyeballing several overlaid sweep
+  curves. Then run an actual monotonic-trend test (e.g., Jonckheere-Terpstra
+  across ordered bins, or a regression of that statistic against day-of-year)
+  instead of a visual read.
+  4. Flag the threshold × percentile × day-of-year grid's multiple-comparisons 
+  burden, matching this project's usual habit of naming it rather than silently
+  running many cells.
+  5. Build it as a clearly delineated new section appended to the existing
+  notebook (which is already marked finished/fresh-eyes-reviewed), not a rewrite
+  of its current conclusions.
+
+  Net: worth doing, but as a day-of-year/sliding-window version with a properly
+  defined summary statistic and trend test — the literal month-by-month version
+  would mostly be reporting noise from a 6-event bin and a nonexistent one. Want
+  me to build it that way?
+✻ Churned for 1m 32s
+
+❯ yes, build it that way                                                        
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Let me look at the actual code to understand the exact mechanics.
+
+  Made 1 scratchpad edit +197, ran 5 shell commands (ctrl+o to expand)
+
+● Simple bug — .index.isin(...) already returns a plain ndarray, not a Series,
+  so .values fails. Let me fix it directly in the notebook.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(CA_t2m_local_heatwave_vs_snowmelt.ipynb)
+  ⎿  Error editing file
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now let's re-execute the full notebook end to end.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean run. Let's check for errors and pull the outputs.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Strong, genuinely confirmatory result this time. Let me write the conclusion.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Now let's re-execute end-to-end once more to confirm it still runs clean with
+  the final conclusion in place.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean. Now let's update the README's existing
+  CA_t2m_local_heatwave_vs_snowmelt.ipynb bullet with this dated extension.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 16 lines
+      149    definitions, not a confirmed statement of their own         
+           specific method (deferred in the                              
+      150    paper to a supporting-information file this project doesn't 
+            have) -- the notebook                                        
+      151    originally overstated that attribution in five places, now  
+           corrected.                                                    
+      152 +  **Extension (2026-11-04): does required persistence decline 
+          + continuously with                                            
+      153 +  day-of-year, not just step once in April?** A literal       
+          +month-by-month version of this                                
+      154 +  question isn't answerable -- the 41 Jan-Apr melt events     
+          +split 0 (Jan) / 6 (Feb) / 11                                  
+      155 +  (Mar) / 24 (Apr), too thin (or empty) for a per-month sweep 
+          + -- so this tests it with a                                   
+      156 +  per-event continuous metric instead:                        
+          +`max_matched_duration`, the longest sustained                 
+      157 +  top-decile-warm run actually associated with each melt      
+          +event. **Yes, at the headline                                 
+      158 +  (90th pct) threshold**: rho=-0.35 (p=0.0257, 90% bootstrap  
+          +CI=[-0.57,-0.08], excludes                                    
+      159 +  zero) against day-of-year; weaker and not significant at    
+          +95th pct (rho=-0.25, p=0.119) --                              
+      160 +  direction-consistent but threshold-dependent. A Feb/Mar/Apr 
+          + descriptive cross-check                                      
+      161 +  (Jan excluded) shows medians stepping down in calendar      
+          +order, not just differing:                                    
+      162 +  8.5 -> 5.0 -> 3.0 days (Kruskal-Wallis p=0.0278, n=6/11/24, 
+          + Feb bin thin). Sharpens                                      
+      163 +  rather than just confirms the finding above: the            
+          +persistence requirement eases                                 
+      164 +  gradually across Feb-Apr, consistent with cold content as a 
+          + continuously-depleting                                       
+      165 +  quantity, rather than stepping down specifically at the     
+          +April calendar boundary.                                      
+      166 +  Zero new fetch -- `t2m_sierra_<year>.nc` only covers        
+          +Jan-Apr, so this doesn't reach the                            
+      167 +  17 May-onset events in the full 58-event melt record        
+          +(likely the gradient's tail end).                             
+      168                                                                
+      169  ## Mechanism: why do some ridging episodes persist longer     
+           than others?                                                  
+      170                                                                
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Done. Unlike the AR/IVT tests, this one came back genuinely confirmatory:
+
+  Yes — the required persistence declines roughly monotonically with 
+  day-of-year, not just a step at April. Using a per-event continuous metric
+  (max_matched_duration, the longest sustained warm run actually tied to each
+  melt event — needed since the literal month split would've left Jan empty and
+  Feb at n=6):
+
+  - 90th pct threshold: rho=-0.35 (p=0.0257), 90% bootstrap CI=[-0.57, -0.08] —
+  a real, significant decline.
+  - 95th pct is weaker and not significant (rho=-0.25, p=0.119) — same
+  direction, less power.
+  - Feb/Mar/Apr medians (Jan excluded, zero events) step down cleanly in
+  calendar order: 8.5 → 5.0 → 3.0 days (Kruskal-Wallis p=0.0278) — not just
+  "some difference," an actual monotonic sequence.
+
+  This sharpens the notebook's existing finding (the April gap "grows
+  substantially" with required persistence) into a continuous gradient across
+  Feb–Apr rather than an April-specific step — consistent with snowpack cold
+  content easing gradually through the season, not switching abruptly. Flagged
+  honestly: it's threshold-dependent (clear at 90th, not at 95th), the Feb bin
+  is thin, and it's scoped to Jan-Apr since t2m_sierra doesn't have May data
+  (extending to the 17 May-onset events would need a new fetch).
+
+  Appended as a new "Section 7/8" extension to the existing, already-reviewed
+  notebook (didn't touch its prior conclusions), re-executed clean end to end,
+  and added a matching dated entry to the README.
+
+  Not committed yet — want me to commit and push (README + the extended
+  notebook)?
+
+✻ Cogitated for 6m 6s
+
+❯ commit and push                                                               
+
+  Committed 8a30384, ran 1 shell command (ctrl+o to expand)
+
+● Committed as 8a30384. Pushing now.
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed — master is now at 8a30384 on origin.
+✻ Brewed for 14s
+
+❯ fold this into proj_note.ipynb as the latest entry                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good, confirms the state. Now let's append the new entry.
+
+  Made 1 scratchpad edit +73, ran 1 shell command (ctrl+o to expand)
+
+● Folded into proj_note.ipynb as cell 32, dated "Nov 4 (later)." It covers the
+  gap check (literal month split infeasible — 0/6/11/24), the
+  day-of-year/max_matched_duration redesign, the confirmatory result (rho=-0.35,
+  p=0.0257 at 90th pct; weaker at 95th; Feb/Mar/Apr medians stepping down
+  8.5→5.0→3.0), and the sharpened interpretation (continuous gradient, not an
+  April-specific step). It also notes the commit reference (8a30384) and closes
+  with an observation worth keeping in view: this is the first "declining
+  through the season" test this week that actually confirmed rather than nulled
+  — local/surface-level relationships keep holding up, while the upstream
+  mechanism thread keeps failing to discriminate. Local-only file, nothing to
+  commit to git.
+
+✻ Crunched for 33s
+
+❯ /export codeReview_nov4.txt                                                   
+  ⎿  Conversation exported to:
+     /glade/u/home/mingge/ERA5/AR_CA_PROJ/codeReview_nov4.txt
+
+❯ Build the full daily (not just event-conditional) NW-Pacific-box IVT          
+  climatology by day-of-year/month —                                            
+    confirm the "strong-early, weak-late" premise actually holds in this        
+  project's own data before assuming                                            
+    the general West Coast AR literature transfers directly to this NW-Pacific  
+  source-region box.                                                            
+
+● This exact test is already built and done — it's Section 2 of
+  CA_ridging_persistence_ivt_seasonality.ipynb (committed in 8ce8d47), which
+  does precisely this: the full daily (not event-conditional) NW-Pacific-box and
+  whole-domain IVT climatology by month, 1990-2025.
+
+  The result: the "strong-early, weak-late" premise does not hold in this
+  project's data — it's reversed. NW-Pacific box-mean IVT rises monotonically
+  Jan→Apr (70.6 → 74.5 → 91.8 → 116.0 kg/m/s, Kruskal-Wallis p<0.0001), and that
+  held up across a 7-variant box-sensitivity sweep. The whole-domain mean shows
+  yet a third shape (highest in Jan, lowest in March, ticking back up in April)
+  — so even the premise itself doesn't have one answer, it depends on which
+  part of the upstream Pacific you average over.
+
+  Is there something different you want from this — a different box region, a
+  different variable, or were you pasting that from an old note while reviewing?
+  Happy to dig further if there's a specific angle on it you don't think the
+  existing notebook covered.
+
+✻ Worked for 18s
+
+❯  2. Test whether onset_ivt_nwpac's correlation with event peak T700/Z500      
+    intensity (not duration) interacts with onset month — the specific test of  
+    "same AR forcing, more effective downstream in March than in January."      
+    3. Score March 2026's own onset IVT percentile against that distribution.   
+
+● Also already done — these are items 2 and 3 from
+  CA_ridging_persistence_ivt_seasonality.ipynb (same notebook, Sections 3 and
+  5/6, committed in 8ce8d47):
+
+  Item 2 (interaction test): No interaction. Pooled, onset_ivt_nwpac vs. peak
+  intensity is essentially zero for both variables (Z500 rho=-0.00 p=0.97, T700
+  rho=-0.04 p=0.78). The linear IVT × month interaction term is not significant
+  either (Z500 p=0.335, T700 p=0.423), and a direct three-bin shape check (Jan /
+  Feb-Mar / Apr) found no hump — correlations were -0.42/-0.14/-0.05 (Z500) and
+  0.19/-0.01/-0.24 (T700), inconsistent sign, nothing significant anywhere. No
+  support for "same forcing, more effective in March."
+
+  Item 3 (March's percentile): March's onset-window IVT sits at the 77th 
+  percentile of the fit-period (1990-2025, n=48) event-conditional distribution,
+  and the 74th percentile against its own calendar-day-matched climatology.
+  Elevated but unremarkable — and notably less anomalous-for-its-date than
+  WY2026's own January episode (84th percentile), despite January producing the
+  shortest, least intense episode of the four.
+
+  Same question as last time: is there a different angle you want on this
+  (different box, different threshold, something the existing test didn't
+  cover), or were you re-pasting from the earlier plan? Let me know what's
+  actually missing and I'll build it.
+
+✻ Sautéed for 11s
+
+❯ give a summary of the project                                                 
+
+● AR/CA Snowpack-Heatwave Project — Summary
+
+  Core question: Using ERA5 (1990-2026, with 2026 held out as a genuine
+  out-of-sample test), find late-winter/early-spring atmospheric
+  ridging/warm-anomaly events over California and rapid Sierra snowmelt events,
+  and test whether they're related — with a focus on late-season events, which
+  leave no time for the snowpack to recover before spring onset.
+
+  Two-sided detection, built in parallel with matching conventions (detrended
+  calendar-day climatology, gap-tolerant multi-day persistence, bootstrap CIs):
+  - Atmospheric side: Z500 ridging / T700 warm-spell events over a CA box, ≥5
+  consecutive days at 1/2/3σ. 48 Z500 / 47 T700 events, 1990-2025.
+  - Snow side: Rapid SWE decline across a combined 404-station (150
+  daily-reporting) SNOTEL+MSNT+CDEC Sierra network. 58 events, 1990-2025.
+  - Result: A real, moderate, statistically robust coupling (~3x day-level
+  enrichment, p~1e-12), independently corroborated by March 2026 setting records
+  on both sides simultaneously (first-ever >3σ T700/Z500, 19-day persistence
+  vs. 12-day prior record; near-record snowmelt magnitude/duration) — genuine
+  out-of-sample validation. But the specific "dry heat wave" mechanism didn't
+  hold up (dry vs. wet/rain-on-snow melt events match the heat-wave record at
+  statistically indistinguishable rates), and ~40% of real melt events have no
+  detected synoptic heat wave at all.
+
+  Method A vs. Method C (cross-cutting robustness check): A looser, smoothed
+  event definition finds ~3x more atmospheric events and ~5x more snow events.
+  Atmospheric side: Method C is trustworthy for both counting and ranking. Snow
+  side: Method C is fine for counting but actively wrong for ranking (severe
+  seasonal heteroscedasticity means January blips outrank larger April events in
+  sigma terms) — a generalizable homoscedasticity lesson, not a Method
+  A/C-specific one.
+
+  Seasonality refinements on the snow side: The heat-wave/melt match rate peaks
+  Jan-Mar and drops sharply in April (p=0.0014) — refined (via a local T2M
+  quantile heat-wave definition, Guo & He 2026's cold-content mechanism) into a
+  persistence-threshold effect: April melt needs only a brief warm pulse. This
+  week's extension sharpened that further into a continuous gradient, not an
+  April-specific step: the sustained-warmth requirement declines with
+  day-of-year (rho=-0.35, p=0.026 at 90th pct), with Feb/Mar/Apr medians
+  stepping down 8.5→5.0→3.0 days.
+
+  The open mechanism thread — why did March 2026 persist 19 days vs. 7-9 for its
+  predecessors? This has been the hardest, most heavily str ess-tested
+  question. Roughly ten independent angles tested against the full 47-48-event
+  record (not just the 4 WY2026 cases): event intensity, onset timing, local
+  spatial structure, wave-activity-flux convergence/pulses, antecedent snowpack
+  priming, quasi-resonant amplification, central-Pacific pattern recurrence,
+  gap-trough depth, and — this week — upstream AR/IVT magnitude and
+  pathway/timing by season. Almost all come back null, reversed from the naive
+  expectation, or (repeatedly) box-placement artifacts that don't survive a
+  sensitivity sweep. The two real survivors: PDO phase (warm PDO → longer
+  persistence, but no 2026 PDO data exists to check against) and season-level 
+  clustering (WY2026 is the literal 100th-percentile record-holder on every
+  season-coverage metric — the anomaly may be the season regenerating ridges
+  unusually fast, not one episode's internal dynamics, still unexplained
+  itself).
+
+  House style worth noting: heavy use of out-of-sample validation,
+  box-sensitivity sweeps (learned the hard way, repeatedly), explicit
+  retractions when findings didn't survive scrutiny, and a dated running log
+  (proj_note.ipynb, gitignored/local) tracking the why behind every decision
+  that the README only summarizes the outcome of.
+
+✻ Churned for 23s
+
+❯ fold this into proj_note.ipynb as the latest entry                            
+
+  Made 1 scratchpad edit +82, ran 2 shell commands (ctrl+o to expand)
+
+● Folded in as cell 33, dated "Nov 4 (whole-project summary)" — a dedicated
+  snapshot entry, distinct from the usual per-finding entries, covering the core
+  question, the two-sided detection/matching result, the Method A/C robustness
+  lesson, the snow-side seasonality refinement, the still-open mechanism thread,
+  and the house style worth protecting. Local-only file (gitignored), nothing
+  to commit.
+
+✻ Brewed for 32s

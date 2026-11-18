@@ -649,6 +649,46 @@ Section 8's own numbers.
   which already covers 1990-2026 -- flagged as the clear next step (a fetch extension of
   similar scope to the one already done for `upstream_pacific`) if that specific link is worth
   pursuing further.
+- **`CA_ridging_persistence_dt_theta.ipynb`** -- *motivation:* the specific link
+  `CA_ridging_persistence_trough_latitude.ipynb` (above) could not test: the user's
+  causal chain is equatorward trough reach -> elevated potential temperature on the
+  dynamic tropopause (DT theta) -> a warmer, more intense ridge, and DT-theta data
+  (`upstream_pv_theta_<year>.nc`) only existed for 2026 until the fetch below. Extends
+  that fetch to the full 1990-2026 record (37 years, ~70 GB,
+  `job_array_get_upstream_pv_theta.pbs`), builds a CA-box DT-theta standardized-
+  anomaly series the same way every other CA-box field in this project is built
+  (calendar-day climatology, Theil-Sen-detrended, 2026 scored out-of-sample), and
+  tests both links in the chain directly against the full 95-event (48 Z500/47 T700)
+  record -- reusing `CA_ridging_persistence_trough_latitude.ipynb`'s trough-latitude
+  metrics verbatim. **Status: finished -- neither link in the chain is supported at
+  the population level, but March 2026's own DT-theta value is an outright record,
+  more extreme in relative terms than its own already-record Z500/T700 anomalies.**
+  Trough reach vs. DT-theta extremity: all 4 pre-registered tests null (p=0.13-0.78),
+  sign not even consistent across variables (Z500 weakly negative as hypothesized,
+  rho=-0.07 to -0.04; T700 positive, wrong direction, rho=+0.16 to +0.22). DT-theta
+  extremity vs. ridge duration/intensity (the "its warmth may be related directly"
+  half): also null, all 4 tests (p=0.25-0.96). **But March 2026's `peak_dt_theta_sanom`
+  = 5.31, against a 1990-2025 historical median of 1.66 and max of 4.53** -- a new
+  record beating the old one by 0.78 standardized-anomaly units, a larger relative
+  margin than Z500 (beat its own record by 0.43 sigma) or T700 (by 0.70 sigma) cleared
+  theirs, making DT theta the single most anomalous diagnostic found anywhere in this
+  project's mechanism thread, ahead even of the QRA jet-waveguide ratio's
+  100th-percentile reading. March is also the unambiguous standout among its own four
+  WY2026 episodes on this measure (5.31 vs. 1.26-3.53 for the other three), confirming
+  quantitatively what `CA_2026_dynamic_tropopause_diagnosis.ipynb` could previously
+  only describe visually (n=4, no historical comparison). The interesting wrinkle:
+  March's equatorward trough reach was only moderately elevated (60th percentile,
+  companion notebook) while its DT-theta is a flat-out record (100th percentile) --
+  together this suggests whatever drives March's DT-theta extremity is not simply "how
+  far south the trough reached," at least not as operationalized here. Joins the
+  jet-waveguide structure and gap-trough-depth results as a third case in this thread
+  where March is a genuine, measured extreme on a diagnostic without a confirmed
+  population-level relationship explaining it. Caveats carried into the conclusion
+  below: not yet cross-checked against the project's other live leads (QRA ratio,
+  gap-trough depth) for collinearity; DT theta itself carries a modest long-term trend
+  (Theil-Sen +0.58 K/decade, 90% CI [+0.02, +1.05]), detrended before standardizing; a
+  genuine back-trajectory analysis (Davis's Figs. 9-12) remains the one diagnostic that
+  could test the "deep tropical air" claim at the source rather than through this proxy.
 - **`CA_ridging_persistence_gap_trough_depth.ipynb`** -- *motivation:* a specific
   refinement of a proposed hypothesis ("repeated ridge development plus insufficient
   intervening trough passage matters more than individual-ridge intensity") whose
@@ -683,6 +723,74 @@ Section 8's own numbers.
   explicitly as a lead worth a larger/more rigorous follow-up
   (n=19 is small, doesn't survive correction, T700 doesn't confirm), not a settled
   explanation -- but the most promising candidate this mechanism thread has produced.
+- **`CA_ridging_persistence_compound_conjunction.ipynb`** -- *motivation:* three
+  separate notebooks (QRA jet-waveguide structure, this gap-trough-depth result, and
+  `CA_ridging_persistence_dt_theta.ipynb`) each found March 2026 to be a genuine
+  population-level extreme on a diagnostic with no confirmed individual relationship
+  to persistence/intensity -- raising a "compound event" hypothesis (externally
+  proposed, then adopted and over-stated in a real-time discussion of this project):
+  maybe no single diagnostic explains March because what actually matters is a *rare
+  conjunction* of several elevated at once. Tests this directly rather than leaving it
+  as a narrative: (1) are the three diagnostics actually independent, not
+  double-counting one signal; (2) is simultaneous top-quartile elevation on 2 (full
+  n=48/47 record) or all 3 (n=19 subset, gap depth only defined for episodes preceded
+  by an in-season gap) rarer historically than independence alone predicts
+  (permutation test); (3) does an ordinal "stacking score" (count of diagnostics
+  elevated) predict duration/intensity population-wide; (4) do WY2026's four episodes
+  show a graded internal pattern. **Status: finished -- the hypothesis does not
+  survive testing, and the one population-level signal found points the wrong way.**
+  Independence confirmed (all three pairwise |rho|=0.06-0.19, p>0.2 throughout) -- a
+  genuine prerequisite that holds. But joint elevation is not rare: observed
+  jointly-elevated historical counts (3 of 48 Z500, 3 of 47 T700 for the 2-diagnostic
+  version) match what independence alone predicts almost exactly (expected 2.95/3.10,
+  permutation p=0.62/0.67); the 3-diagnostic version's "zero historical occurrences"
+  is also exactly what independence predicts at that sample size (expected 0.34), not
+  evidence of suppressed rarity. The stacking score does **not** predict longer/more
+  intense episodes -- for Z500 it's *negatively* correlated with duration
+  (rho=-0.32, p=0.027: median duration steps *down* from 8.0 days at score=0 (n=27) to
+  6.0 (n=18) to 5.0 at score=2 (n=3)), the opposite of the hypothesis, though the
+  top-score bin is thin enough (n=1-3 throughout) to treat this as "no evidence
+  stacking helps" rather than confident evidence stacking hurts. **The one genuinely
+  striking pattern -- WY2026's four episodes form a clean stacking-score staircase
+  (Jan 0/2, Late Jan/Feb 1/3, Late Feb 2/3, March 3/3, the only 3/3 case anywhere in
+  or out of the fit record) -- does not generalize**: the first three episodes'
+  durations (9, 8, 7 days) run opposite their scores, matching the population's
+  wrong-signed result, and only March's final jump (to 3/3) coincides with its
+  duration jump (to 19 days); n=4 cannot separate "the conjunction caused the
+  persistence" from "an extreme episode mechanically posts extreme values on several
+  unrelated diagnostics simultaneously." Net: jet-waveguide structure, gap-trough
+  depth, and DT-theta extremity should continue to be treated as three separate,
+  individually-unconfirmed facts about March 2026, not components of one validated
+  compounding mechanism -- the attempt to upgrade "three coincidences" into "one
+  compound explanation" is the one hypothesis in this entire thread that a formal
+  test, rather than pattern-matching across notebooks, was needed to catch.
+- **`CA_ridging_persistence_qra_gap_trends.ipynb`** -- *motivation:* a different
+  reframing of the same three unconfirmed diagnostics -- instead of asking "does this
+  diagnostic explain a given episode," ask "is March 2026 the leading edge of a
+  shifting 36-year background rate" (jet-waveguide/blocking behavior potentially
+  changing under Arctic amplification is an active literature question -- Francis and
+  Vavrus; Coumou et al.; Mann et al. -- not previously tested in this project's own
+  record). Fits the same Theil-Sen/OLS annual trend (`lib.fit_year_trend`) already used
+  for Z500, T700, DT-theta, and SSRD to the jet-waveguide ratio's annual mean and
+  top-quartile-day frequency, and to gap-trough depth's annual mean and
+  top-quartile-shallow frequency (per variable), 1990-2025, no new fetch. **Status:
+  finished -- neither diagnostic shows a significant trend, one is marginally
+  wrong-signed, and 2026 looks like a single outlier year rather than the product of a
+  drifting baseline.** Jet-waveguide ratio: both the annual-mean trend
+  (Theil-Sen +0.012/decade, 90% CI [-0.013, +0.040]) and the top-quartile-day-frequency
+  trend (+0.012/decade, CI [-0.010, +0.037]) are flat (OLS p=0.43/0.37). **2026's own
+  seasonal-mean ratio (0.676) nonetheless exceeds the entire 1990-2025 annual-mean
+  range (0.309-0.659)** -- a record season-mean value sitting on top of a flat trend,
+  more consistent with a single anomalous year than an expected consequence of a rising
+  baseline. Gap-trough depth: both variables' annual-mean trends are *negative*
+  (Z500 -0.152/decade, T700 -0.281/decade -- troughs tilting slightly deeper, not
+  shallower) but neither clears significance (OLS p=0.49/0.26, so read as "no trend,"
+  not "reverse trend"); frequency-of-shallow-gaps trends are indistinguishable from
+  zero for both (p=0.96/0.38). Only 16-18 distinct fit-period years contribute a gap at
+  all (same-season gaps require >=2 episodes), half the usual record length for a trend
+  test in this project. 2026's own three Z500 gaps are a mixed bag, not a uniformly
+  shallow season (-0.573, -2.046, -0.162 -- the one immediately preceding March is the
+  shallow one already reported elsewhere; the Late Jan/Feb gap was unusually *deep*).
 - **`CA_ridging_persistence_central_pacific_template.ipynb`** -- *motivation:* did
   WY2026's four episodes share a recurring central-Pacific precursor disturbance (a
   "stuck" pattern regenerating similar ridges), or were they four independently
@@ -874,21 +982,80 @@ direction (a trough staying *more* confined to midlatitudes associates with slig
 not lower, intensity), and March 2026 is not even the standout among its own four WY2026
 episodes on this measure (the short, unremarkable Late Feb episode reaches at least as far
 south). This closes out one more candidate explanation for the *intensity/duration* half of the
-question, though it does not directly test the hypothesis's more specific claim -- that the
-same equatorward reach explains the extreme potential temperature found on the dynamic
-tropopause -- which remains untestable at full-record power until the PV/theta fetch is
-extended beyond its current 2026-only coverage.
+question. The hypothesis's more specific claim -- that the same equatorward reach explains the
+extreme potential temperature found on the dynamic tropopause -- has since been tested directly
+at full-record power too (`CA_ridging_persistence_dt_theta.ipynb`, after extending the PV/theta
+fetch to 1990-2026) and is **also** not supported: trough reach does not predict DT-theta
+extremity (4 tests, all null, p=0.13-0.78) and DT-theta extremity does not predict ridge
+duration/intensity either (4 tests, all null, p=0.25-0.96).
+
+**That said, March 2026's own DT-theta value deserves its own headline: it is an outright
+36-year record, and in relative terms the single most anomalous diagnostic in this entire
+mechanism thread.** `peak_dt_theta_sanom` = 5.31 vs. a 1990-2025 historical max of 4.53 -- a
+bigger margin, in standardized-anomaly units, than either of Z500's or T700's own records beat
+their predecessors by. March is also the clear standout among its own four WY2026 episodes on
+this measure (unlike on equatorward trough reach, where it was only moderately elevated,
+60th percentile). This makes DT-theta extremity a **third** diagnostic, alongside jet-waveguide
+structure and gap-trough depth, where March's own case is a genuine, measured extreme without
+a confirmed population-level relationship explaining *why*.
+
+**A natural next question -- since no single diagnostic explains March, does a *compound* of
+several explain it instead? -- was tested directly, not just narrated, and it does not hold
+up either.** `CA_ridging_persistence_compound_conjunction.ipynb` checked whether jet-waveguide
+structure, gap-trough depth, and DT-theta extremity (the three diagnostics above where March is
+individually extreme) were simultaneously elevated more often, or more consequentially, than
+chance alone would produce. The three are confirmed mutually independent (pairwise
+|rho|=0.06-0.19, p>0.2 throughout) -- a real prerequisite that holds -- but joint elevation is
+**not rare**: observed historical counts of simultaneous top-quartile elevation match what
+independence alone predicts almost exactly (e.g. 3 observed vs. 2.95 expected for Z500,
+permutation p=0.62), and an ordinal "how many are elevated at once" stacking score is, if
+anything, **negatively** associated with episode duration population-wide (Z500 rho=-0.32,
+p=0.027 -- the opposite of the compound-event prediction, though the top-score bin is thin,
+n=1-3, so this is better read as "no evidence stacking helps" than "stacking hurts"). WY2026's
+own four episodes do form a clean stacking-score staircase (Jan 0/2, Late Jan/Feb 1/3, Late Feb
+2/3, March 3/3 -- the only 3/3 case anywhere in or out of the fit record), but the first three
+episodes' durations run opposite their scores, matching the population's wrong-signed result,
+and n=4 cannot separate "the conjunction caused the persistence" from "an extreme episode
+mechanically posts extreme values on several unrelated diagnostics at once." **Net: these three
+diagnostics should continue to be treated as three separate, individually-unconfirmed facts
+about March 2026, not components of one validated compounding mechanism** -- the one hypothesis
+in this thread that required a formal test, rather than noticing a pattern across notebooks, to
+correctly rule out.
 
 **Practical implication for how this project's findings should be stated externally:** "no
-anomalously strong AR, no anomalously fast upstream jet" is accurate and well-supported; "no
-highly anomalous upstream jet," unqualified, is not -- jet *structure* is the most anomalous
-single diagnostic in the entire mechanism thread. The two strongest open leads for explaining
-March specifically remain `CA_ridging_persistence_gap_trough_depth.ipynb`'s record-shallow
-preceding trough (the one mechanism where March's own case confirms, not contradicts, a
-population relationship, though n=19 and doesn't survive Bonferroni) and the jet-waveguide
-structure finding -- both flagged as unconfirmed leads, not settled causes. The upstream trough's
-equatorward reach, tested above, can now be set aside as a driver of CA-box intensity/duration,
-though its possible link to DT-theta extremity specifically remains open and untested.
+anomalously strong AR, no anomalously fast upstream jet, no population-level support for the
+trough-equatorward-reach-to-DT-theta hypothesis, and no evidence that March's extreme
+diagnostics compounded each other's effect" are all accurate and well-supported; "no highly
+anomalous upstream jet" and "no extreme dynamic-tropopause signature," both unqualified, are
+not -- jet *structure* and DT-*theta* are the two most anomalous single diagnostics in the
+entire mechanism thread, each a record in its own right, neither yet linked to a confirmed
+population-level cause, and neither shown to interact with the other or with gap-trough depth.
+The three strongest open leads for explaining March specifically remain
+`CA_ridging_persistence_gap_trough_depth.ipynb`'s record-shallow preceding trough (the one
+mechanism where March's own case confirms, not contradicts, a population relationship, though
+n=19 and doesn't survive Bonferroni), the jet-waveguide structure finding, and the DT-theta
+record -- each still an independent, unconfirmed lead, not a settled cause, and not (per the
+test above) parts of one combined story. The upstream trough's equatorward reach, as
+operationalized in this project, can now be set aside entirely as a driver of either CA-box
+intensity/duration or DT-theta extremity.
+
+**One more reframing was tested and also did not hold up: is March 2026 the leading edge of a
+rising background rate in jet-waveguide structure or gap-trough depth, rather than an isolated
+event?** `CA_ridging_persistence_qra_gap_trends.ipynb` fit the same Theil-Sen/OLS annual-trend
+machinery already used for Z500/T700/DT-theta/SSRD to both diagnostics' 1990-2025 history.
+Neither shows a significant trend -- jet-waveguide ratio is flat (annual-mean Theil-Sen
++0.012/decade, 90% CI [-0.013, +0.040]; top-quartile-day-frequency trend equally flat), and
+gap-trough depth is also flat, with both variables' annual-mean trends even tilting (not
+significantly) in the *wrong* direction (troughs trending marginally deeper, not shallower, over
+time). **2026's jet-waveguide ratio season-mean does exceed the entire 36-year annual-mean
+range** (0.676 vs. a 1990-2025 range of 0.309-0.659) -- a real, standalone fact -- but sitting on
+top of a flat multi-decadal trend, this reads as a single anomalous year rather than confirmation
+of a drifting baseline. March 2026's own antecedent gap being exceptionally shallow (already
+reported above) also does not generalize to "2026 was a uniformly shallow-trough season" -- one
+of its other two gaps was unusually deep. **Net: no evidence supports reframing March 2026 as
+part of a detectable multi-decadal shift in either diagnostic** -- it should continue to be
+read as a single extreme event, statistically, not as an early signal of a changing baseline
+rate.
 
 ## Method A vs. Method C: cross-cutting comparison
 

@@ -1,0 +1,38 @@
+It's an aggregation of results that already existed, independently computed,
+across four notebooks already in the repo. I read each notebook's live cell 
+outputs directly to pull the exact numbers, rather than working from memory. 
+Here's the  precise provenance, notebook by notebook:
+  
+Atmospheric side — all from  CA_z500_t700_methodC_5daymean_std.ipynb:
+  - Method C event counts (139 Z500 / 137 T700 at 1σ): the code cell right after "## 7. 
+    Large events, standardized against the 5-day-mean distribution" (prints 306 episodes found...)
+  - Full containment (48/48, 47/47 matched): the code cell under "## 11. 
+    Does it identify the same periods as Method A?" — calls lib.match_rate both directions
+  - 5-day-mean std 19-20% narrower, bootstrap CI: code cell under "## 5. How much narrower, 
+    with a bootstrap confidence interval"
+  - "## 13. Conclusions"
+  
+  Snow side — all from CA_snowmelt_methodC_5daymean_std.ipynb:
+  - Method C counts (129/62/29), Method A′ control (25)
+  - Bootstrap CIs ([116,144] vs [16,32]): "## 9. How uncertain are these event counts?"
+  - Heteroscedasticity finding: "## 13. A ranked list..." and its follow-up caveat cell
+  - The synthesis itself: cell "## 15. Conclusions" 
+
+
+  Cross-domain (61%/59%→93%/93%, permutation test, block test, enrichment ratio) — 
+	split across two notebooks:
+  - Match rate jump and block-test/enrichment numbers: CA_snowmelt_events_detrend_5day.ipynb, 
+    ("Conclusion (Method A vs Method C validation)", under its Section 5)
+  - The permutation-test-specific numbers (+62 vs +47 points, p<0.0005):
+    CA_methodA_vs_methodC_match_permutation_test.ipynb, cell 11 ("## 5. Conclusion")
+
+
+ read all four of those conclusion cells (plus their supporting code cells, to
+  double-check the headline conclusion text matched the live computed numbers) during this session, then
+  wrote the comparative synthesis you asked for by putting those four independently-run results side by side
+  and drawing out the asymmetry between them. That synthesis is now also saved in three places if you want
+  it in context rather than re-reading my chat message:
+  - README.md, section "Method A vs. Method C: cross-cutting comparison"
+  - proj_note.ipynb's last entry (dated "Nov 1")
+  - Short pointer paragraphs added to each of the five source notebooks' own conclusion cells, 
+  cross-referencing each other

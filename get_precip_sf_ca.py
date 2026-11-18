@@ -6,14 +6,17 @@
 # bounding box, for January-May of a single year, from the ERA5 accumulated
 # surface-forecast archive.
 #
-# ERA5 forecast-accumulated fields reset every 12 hours (inits at 06Z/18Z,
-# each accumulating hourly for 12 steps). A calendar "day" here is therefore
-# a 06Z-to-06Z(next day) window: value at forecast_hour=12 of the 06Z init
-# (06Z-18Z) plus forecast_hour=12 of the 18Z init (18Z-06Z next day). This is
-# the standard ECMWF accumulation-stitching convention for this production
-# stream, not an arbitrary choice -- see get_precip_sf_ca test validation
-# (box-mean precip drops to ~0 exactly during the independently-detected
-# Jan 8-11 1990 Z500 ridging event).
+# ERA5 forecast-accumulated fields reset every 12 hours (inits at 06Z/18Z). A
+# calendar "day" here is a 06Z-to-06Z(next day) window: the full 12-hour total of
+# the 06Z init (06Z-18Z) plus the full 12-hour total of the 18Z init (18Z-06Z next
+# day). [Fixed 2026-11-16] The 12-hour total is the SUM of all 12 forecast_hour
+# steps, not just forecast_hour=12 -- this archive's forecast_hour axis holds each
+# step's own de-accumulated value, not a running total from the forecast init (see
+# load_fhr12's docstring for how this was confirmed). The original
+# forecast_hour=12-only validation (box-mean precip ~0 during the independently-
+# detected Jan 8-11 1990 Z500 ridging event) didn't catch this, because a dry
+# stretch reads as ~0 under either interpretation -- it wasn't a discriminating
+# test.
 #
 # Usage:  python get_precip_sf_ca.py <year>
 #
@@ -39,8 +42,24 @@ MONTH_NAMES = {1: 'Jan', 2: 'Feb', 3: 'Mar', 4: 'Apr', 5: 'May'}
 
 
 def load_fhr12(year, month, varcode, varname):
-    """Load forecast_hour=12 (12-hour accumulation total) over the CA box for
-    every forecast_initial_time (06Z and 18Z) in a given year-month."""
+    """Load the full 12-hour total (sum of all 12 forecast_hour steps) over the CA
+    box for every forecast_initial_time (06Z and 18Z) in a given year-month.
+
+    [Fixed 2026-11-16] Previously read only forecast_hour=12 and treated it as "the
+    12-hour accumulation total" -- wrong. This archive's forecast_hour axis is NOT
+    cumulative-from-init for these accumu-stream fields: each step holds only that
+    specific hour's own (de-accumulated) value. Confirmed directly: across a CA-box
+    month of LSP, 16% of hour-to-hour steps show a real decrease (up to -5mm in a
+    single step, impossible for a true non-decreasing running total), and
+    mean(hour12)/mean(sum of all 12 hours) = 0.077, almost exactly 1/12 -- hour12
+    was capturing roughly one hour's share of the day, not the whole day. Every
+    `precip_sf_ca_<year>.nc` file built before this fix undercounted daily
+    precipitation/snowfall by a similar factor; see get_ssrd_sierra.py's docstring
+    for the independent confirmation that caught this (via SSRD's physically
+    impossible rise-then-fall-to-zero profile within a single forecast window) and
+    the README/proj_note.ipynb for which downstream notebook conclusions were
+    re-checked against the fix.
+    """
     pattern = os.path.join(dir_era5, f'{year}{month:02d}', f'e5.oper.fc.sfc.accumu.{varcode}.ll025sc.*.nc')
     flnms = sorted(glob.glob(pattern))
     if not flnms:
@@ -50,10 +69,9 @@ def load_fhr12(year, month, varcode, varname):
     for f in flnms:
         with xr.open_dataset(f) as ds:
             da = ds[varname].sel(
-                forecast_hour=12,
                 latitude=slice(LAT_N, LAT_S),
                 longitude=slice(LON_W, LON_E),
-            ).load()
+            ).sum(dim='forecast_hour').load()
             das.append(da)
     return xr.concat(das, dim='forecast_initial_time').sortby('forecast_initial_time')
 

@@ -1,0 +1,986 @@
+
+❯ in CA_t2m_local_heatwave_vs_snowmelt.ipynb, Can you explain what the          
+  statistical methods are that are used below this?                             
+                                                                                
+  t2m: Theil-Sen trend = +0.213/decade (90% CI [-0.049, +0.454]/decade); OLS =  
+  +0.219/decade (p=0.170, r=0.23)                                               
+  t2m: clim_std, naive (trend-contaminated) = 3.2983, detrended (corrected) =   
+  3.2901 (+0.248% difference)                                                   
+                                                                                
+  Empirical sanom percentile cutoffs: 90th=1.264 sigma, 95th=1.517 sigma (vs.   
+  theoretical normal 1.28/1.645 -- close, T2M anomalies are close to Gaussian)  
+                                                                                
+  For Out [3] I don't understand where the table comes from. Can you explain    
+  that?                                                                         
+                                                                                
+  in [5] I don't fully understand why the match rate of t2M is high but the     
+  p-value is so low. Can you clarify? referring to the results below:           
+                                                                                
+  t2m: Theil-Sen trend = +0.213/decade (90% CI [-0.049, +0.454]/decade); OLS =  
+  +0.219/decade (p=0.170, r=0.23) t2m: clim_std, naive (trend-contaminated) =   
+  3.2983, detrended (corrected) = 3.2901 (+0.248% difference) Empirical sanom   
+  percentile cutoffs: 90th=1.264 sigma, 95th=1.517 sigma (vs. theoretical       
+  normal 1.28/1.645 -- close, T2M anomalies are close to Gaussian)              
+                                                                                
+  The above is restated in the conclusions about the p-value of the t2m match,  
+  so it seems important but I am not quite following it.                        
+
+  Searched for 2 patterns, read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● Now I have everything I need. Let me go through each question.
+
+  1. The statistical methods in that printed block (In[2]/Out[2], cell with the 
+  climatology setup)
+
+  That text comes from two library functions called inside
+  lib.standardize_with_trend() (ca_blocking_lib.py), not from one single
+  calculation:
+
+  Theil-Sen vs. OLS trend (fit_year_trend, lines 195–243): both are fit on the
+  36 annual Jan–Apr mean T2M residuals (one number per year, 1990–2025), not on
+  daily data.
+  - OLS (scipy.stats.linregress) is the ordinary least-squares line through
+  those 36 points: slope = +0.219/decade, p=0.170 (not significant at any
+  conventional level), r=0.23 (weak).
+  - Theil-Sen (scipy.stats.theilslopes) is a robust slope estimator: it computes
+  the slope between every pair of the 36 points and takes the median, so a few
+  outlier years can't dominate it the way they can dominate OLS. Its 90% CI is
+  [-0.049, +0.454]/decade — because that interval spans zero, the trend is not
+  distinguishable from zero at 90% confidence either. The code comment explains
+  why Theil-Sen is preferred here: 36 annual points can carry low-frequency
+  (decadal/ENSO) autocorrelation that makes the OLS p-value overconfident, so
+  Theil-Sen's CI is treated as the more trustworthy uncertainty statement, with
+  OLS reported alongside for comparison.
+  - Bottom line of this line: there's a small positive warming trend in the
+  Sierra-box seasonal mean, but it's not statistically distinguishable from zero
+  by either method.
+
+  clim_std naive vs. detrended (standardize_with_trend, lines 246–297): this
+  isn't a hypothesis test, it's a bookkeeping check. When you compute a
+  day-of-year climatological standard deviation from raw (undetrended) values,
+  some of that spread is just the slow multi-decade warming trend, not real
+  day-to-day/year-to-year variability — which would inflate the denominator used
+  to standardize anomalies. The function recomputes std after removing the
+  fitted trend first, then reports both so you can see the size of the
+  correction. Here it's tiny (3.2983 → 3.2901, a 0.25% difference), consistent
+  with the trend itself being weak/insignificant — if there were barely any
+  trend, detrending barely changes the std.
+
+  Empirical percentile cutoffs (cell 3's own print): once sanom (the detrended,
+  standardized anomaly) is computed, np.percentile(sanom, 90) and
+  np.percentile(sanom, 95) are taken directly from the empirical distribution of
+  the 36-year record, rather than assumed from a theoretical standard normal
+  (1.28σ/1.645σ). They come out close to the normal values (1.264/1.517), which
+  is just a sanity check: T2M anomalies happen to be close to Gaussian, so the
+  non-parametric choice barely differs from what you'd get by assuming normality
+  — but the notebook used the empirical method anyway since that's this
+  project's standing preference.
+
+  2. Where Out[3]'s table comes from
+
+  Cell 5 is a nested loop over 2 percentile thresholds (90th, 95th) × 3
+  minimum-duration settings (2, 3, 5 days) = 6 combinations — the "literature
+  range" Guo & He cite. For each combination it:
+  1. Calls lib.find_events(...) to detect T2M heat-wave episodes: cluster
+  calendar days where standardized anomaly ≥ threshold, requiring the run to
+  last ≥ min_duration days (tolerating 1-day sub-threshold gaps via max_gap=1).
+  2. Calls lib.overlapping_pairs(melt_janapr, ev, ...) to find which of the 41
+  Jan–Apr snowmelt events have a date-range overlap with at least one detected
+  heat-wave episode.
+  3. Computes three summary stats per combination: n_episodes (how many
+  heat-wave episodes were detected that year range), event_day_pct (what
+  fraction of all days fall inside a heat-wave episode — i.e., how
+  "dense"/permissive that setting is), and match_rate_pct (what fraction of the
+  41 melt events overlapped a heat-wave episode).
+
+  So the table is a sensitivity sweep: it shows how both the "selectivity" of
+  the definition (event_day_pct) and the resulting match rate shift as the
+  threshold/duration is tightened or loosened — the stricter settings (95th pct,
+  5-day) are sparser and catch far fewer melt events (17%) than the loosest
+  (90th pct, 2-day: 88%).
+
+  3. The apparent high-match/low-p-value paradox
+
+  This is where I think the mix-up is: the low p-value (0.0014) does not belong 
+  to T2M. Cell 9's actual printed output is:
+
+  T2M (90th pct, 2-day): April 20/24 (83%) vs. Jan-Mar 16/17 (94%)
+    Fisher exact: odds ratio=0.31, p=0.382
+    Bootstrap 95% CI for (April - Jan-Mar): [-29, 8] pts
+
+  For reference, Z500 (synoptic, >=5-day): April 38% vs. Jan-Mar 88%, p=0.0014,
+  CI [-75,-25] pts
+
+  T2M's own p-value is 0.382 — not low at all. The p=0.0014 is explicitly the
+  Z500/synoptic result, printed directly underneath "for reference" for
+  comparison, from the other notebook
+  (CA_snowmelt_april_vs_janmar_match_test.ipynb). It's easy to read the two
+  numbers together and attribute the low p to T2M, especially since the
+  conclusion table in cell 13 stacks the three rows (T2M / Z500 / T700) right on
+  top of each other with their p-values in the same column.
+
+  What the Fisher exact test is actually doing here: it's a 2×2 contingency
+  table — April {matched, unmatched} vs. Jan–Mar {matched, unmatched} — testing
+  whether the matched-fraction differs between the two groups. For T2M, April is
+  83% and Jan–Mar is 94%: a modest 11-point gap on small samples (n=24 and
+  n=17), which both Fisher's exact test (p=0.382) and the bootstrap CI for the
+  difference (which spans zero, [-29, +8]) agree is statistically
+  indistinguishable from zero. For Z500, the gap is much larger (38% vs 88%, 50
+  points) on a comparably-sized sample, which is why that test gives p=0.0014.
+
+  So there's no real paradox: T2M's overall match rate is high (88%) and its
+  April-vs-Jan-Mar gap is small and non-significant (p=0.38) — those two facts
+  are consistent with each other, not in tension. The genuinely low p-value
+  belongs to the synoptic (Z500) comparison, which is the whole point of the
+  notebook: switching from the synoptic definition to the local-T2M definition
+  is specifically what makes that April-specific gap disappear.
+
+✻ Cooked for 1m 44s
+
+❯ before "fix the conclusion table so Z500's p-value isn't adjacent to T2M's    
+  row", I noted that there was an error in [2]. Is that important?              
+
+● I want to make sure I'm looking at the same thing — what error did you spot in
+  In[2] (the Theil-Sen/OLS/clim_std cell)? I don't have a record of you
+  describing it yet, so I can't assess its importance without knowing what it
+  is. Once you point it out, I'm happy to judge whether it matters before we
+  touch the conclusion-table formatting.
+
+✻ Cooked for 37s
+
+※ recap: We're reviewing CA_t2m_local_heatwave_vs_snowmelt.ipynb's stats and planning a conclusion-table fix. Next: you tell me what error you spotted in the In[2] climatology/trend cell so I can judge if it matters. (disable recaps in /config)
+
+❯ 2. Can you explain what the statistical methods are that are used below this? 
+                                                                                
+  t2m: Theil-Sen trend = +0.213/decade (90% CI [-0.049, +0.454]/decade); OLS =  
+  +0.219/decade (p=0.170, r=0.23)                                               
+  t2m: clim_std, naive (trend-contaminated) = 3.2983, detrended (corrected) =   
+  3.2901 (+0.248% difference)                                                   
+                                                                                
+  Empirical sanom percentile cutoffs: 90th=1.264 sigma, 95th=1.517 sigma (vs.   
+  theoretical normal 1.28/1.645 -- close, T2M anomalies are close to Gaussian)  
+
+● This is the same output block from In[2] (cell 3) I explained earlier —
+  repeating concisely since you may be logging these:
+
+  Theil-Sen trend = +0.213/decade (90% CI [-0.049, +0.454]/decade); OLS = 
+  +0.219/decade (p=0.170, r=0.23)
+  Both are fit on 36 points — the annual Jan–Apr mean T2M residual (value minus
+  flat calendar-day climatology) for each year 1990–2025 — from fit_year_trend()
+  in ca_blocking_lib.py.
+  - OLS (scipy.stats.linregress): the ordinary least-squares slope through those
+  36 annual means. p=0.170 means the slope isn't significant at conventional
+  levels; r=0.23 is a weak correlation.
+  - Theil-Sen (scipy.stats.theilslopes): the median of the pairwise slopes
+  between all 36 points — robust to outlier years, unlike OLS. Its 90% CI spans
+  zero ([-0.049, +0.454]), so this method also can't distinguish the trend from
+  zero. It's preferred here (and OLS reported alongside only for comparison)
+  because 36 annual means can carry low-frequency autocorrelation (decadal/ENSO)
+  that makes OLS's p-value overconfident.
+  - Takeaway: a small positive long-term warming trend in Sierra-box seasonal
+  T2M, but not statistically significant by either method.
+
+  clim_std, naive (trend-contaminated) = 3.2983, detrended (corrected) = 3.2901 
+  (+0.248% difference)
+  Not a hypothesis test — a bookkeeping check from standardize_with_trend().
+  Computing the calendar-day climatological std from raw (undetrended) values
+  would bake in some variance that's really just the secular trend, not
+  year-to-year variability, inflating the denominator used for standardized
+  anomalies. This reports std computed both ways; the gap (0.25%) is tiny here
+  precisely because the trend itself is weak.
+
+  Empirical sanom percentile cutoffs: 90th=1.264σ, 95th=1.517σ (vs. theoretical 
+  normal 1.28/1.645)
+  Taken directly via np.percentile() on the actual 36-year distribution of
+  standardized anomalies, rather than assumed from a theoretical normal
+  distribution — this project's standing preference for non-parametric cutoffs.
+  They land close to the normal-theory values, meaning T2M anomalies are nearly
+  Gaussian, so the choice barely matters numerically here (it would matter more
+  for a skewed variable).
+
+✻ Cooked for 13s
+
+❯ fix the conclusion table so Z500's p-value isn't adjacent to T2M's row        
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I'll restructure it as two separate tables — this notebook's own T2M result,
+  then a clearly-labeled "for reference" table for the synoptic numbers from the
+  companion notebook — so the two p-values are never in adjacent rows of the
+  same table.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+  ⎿  Updated cell b05a46f0:
+       **The headline result confirms the Guo and He hypothesis, but the
+       sensitivity grid
+       reveals it's more specific than "local warmth explains April better"
+       -- it's
+       specifically *short* local warm pulses that do.**
+
+       This notebook's own result:
+
+       | Definition | overall match | April | Jan-Mar | gap |
+       April-vs-JanMar p |
+       |---|---|---|---|---|---|
+       | T2M, 90th pct, 2-day (headline) | 88% [76,98] | 83% | 94% | 11 pts
+       | 0.38 (not sig.) |
+
+       For reference, the synoptic definitions from
+       `CA_snowmelt_april_vs_janmar_match_test.ipynb`
+       (not computed in this notebook -- shown only for comparison):
+
+       | Definition | overall match | April | Jan-Mar | gap |
+       April-vs-JanMar p |
+       |---|---|---|---|---|---|
+       | Z500, synoptic, >=5-day | 59% | 38% | 88% | 50 pts | **0.0014** |
+       | T700, synoptic, >=5-day | 61% | 50% | 76% | 26 pts | 0.11 |
+
+       - **At the loosest setting (90th percentile, 2-day minimum -- the
+       low end of the literature range Guo and
+         He cite, not confirmed to be their own specific choice), the April
+       problem essentially disappears.** Overall match
+         rate (88%) is far higher than either synoptic variable's (59-61%),
+       with comparable
+         event-day footprint (9% vs. Method A's 8% -- not a denser-calendar
+       artifact), and
+         the April-vs-Jan-Mar gap (11 pts) is not statistically
+       distinguishable from zero.
+       - **But the gap re-opens, and grows substantially, as soon as
+       persistence is
+         required.** Walking the same definition from 2-day to 5-day
+       minimum persistence
+         (Section 5): the April gap grows from 11 to 16 to **38 points** at
+       90th percentile,
+         and from 26 to 18 to 21 points at 95th percentile. At 5-day
+       minimum -- the same
+         persistence Z500/T700 require -- the local-temperature
+       definition's April gap (21-38
+         pts) is in the same range as the synoptic definitions' (26-50
+       pts), not meaningfully
+         smaller.
+       - **This refines, rather than simply confirms, the cold-content
+       hypothesis.** The
+         finding isn't "local warmth matters more than synoptic ridging in
+       general" -- it's
+         that April rapid-decline events are disproportionately triggered
+       by *brief* (1-2
+         day) local warm pulses that never need to persist, consistent with
+       Guo and He's
+         mechanism (reduced spring cold content lowers the energy needed to
+       trigger melt, so
+         a short warm spell is already sufficient). Once *persistence* is
+       required -- whether
+         defined locally or synoptically -- April stops looking special,
+       because a 5-day
+         sustained top-10%-warm spell is itself a fairly rare,
+       quasi-synoptic event (local
+         temperature is far more day-to-day volatile than a 500 hPa height
+       field, so
+         "5 straight warm days" at the surface increasingly implies an
+       underlying persistent
+         warm regime rather than a short radiative/advective pulse) -- the
+       two timescales
+         converge toward detecting the same underlying phenomenon.
+       - **Practical implication for the project's framing.** The April
+       match-rate drop
+         found in the Z500/T700 analysis is not evidence that the
+       atmosphere-snow coupling
+         breaks down in April, and not fully explained by "local warmth
+       suffices" either --
+         it's specifically a *persistence-threshold* artifact: April melt
+       doesn't need a
+         multi-day heat wave the way Feb/Mar melt apparently does, because
+       a day or two of
+         ordinary warmth is already enough once the snowpack is primed. A
+       detector built
+         around multi-day persistence (whether Z500/T700's 5-day rule or
+       this notebook's own
+         3-5 day local-T2M sweep) will structurally under-detect this
+       shorter-fuse spring
+         mechanism, independent of which variable it's applied to.
+
+       **Caveat.** This uses a single Sierra-box-averaged T2M series, not
+       Guo and He's actual
+       per-station design (823 individual SNOTEL gridcells) -- a reasonable
+       simplification
+       given this project's existing convention of box-averaged indices
+       throughout, but it
+       means station-to-station heterogeneity in the local-warmth/melt
+       relationship (e.g. by
+       elevation or aspect) isn't tested here.
+
+● Done. Cell 13's table is now split in two: T2M's own result (p=0.38) stands
+  alone, followed by an explicitly-labeled "for reference" table for the
+  Z500/T700 synoptic numbers (p=0.0014, 0.11) pulled from the companion notebook
+  — so the two p-values are no longer adjacent rows that invite conflating
+  them.
+
+✻ Worked for 43s
+
+❯ also fix the same adjacency issue in the extension conclusion table           
+
+  Ran 1 shell command (ctrl+o to expand)
+  ⎿  Updated cell 9654a6bf:
+       **Yes -- the required persistence declines roughly monotonically
+       with day-of-year at the
+       headline (90th percentile) threshold, not just stepping down once in
+       April, though the signal
+       is threshold-dependent.**
+
+       **Per-event continuous test (primary).** `max_matched_duration` --
+       the longest sustained
+       top-decile/top-5%-warm run actually associated with each melt event
+       -- correlates negatively
+       with day-of-year:
+
+       | Threshold | rho | p | 90% bootstrap CI | Significant? |
+       |---|---|---|---|---|
+       | 90th pct (headline) | -0.35 | 0.0257 | [-0.57, -0.08] | **yes** --
+       CI excludes zero |
+       | 95th pct | -0.25 | 0.119 | [-0.49, 0.02] | no -- CI just touches
+       zero |
+
+       Same direction at both thresholds, but the stricter (95th pct)
+       threshold produces fewer
+       qualifying episodes overall and a noisier per-event ceiling, so less
+       power to detect the same
+       trend. This is direction-consistent across both thresholds but only
+       clears conventional
+       significance at the looser, headline one -- reported as exactly
+       that, not rounded up to
+       "confirmed at both."
+
+       **Feb/Mar/Apr descriptive cross-check (secondary, Jan excluded --
+       zero events).** Medians
+       decline cleanly in calendar order: **Feb 8.5 days -> Mar 5.0 days ->
+       Apr 3.0 days**
+       (Kruskal-Wallis H=7.17, p=0.0278, n=6/11/24). The Feb bin is thin
+       (n=6) and this is a
+       descriptive complement to the continuous test above, not the primary
+       evidence -- but the fact
+       that the ordering itself is monotonic, not just "some difference
+       somewhere between three
+       groups," is worth noting: a Kruskal-Wallis p-value alone wouldn't
+       distinguish a true
+       monotonic decline from, say, March being the outlier. Here the
+       medians actually step down in
+       sequence, consistent with the continuous Spearman result rather than
+       contradicting it.
+
+       **This sharpens, rather than just adds to, Section 6's finding.**
+       Section 6 found the
+       April-vs-rest gap "grows substantially" once multi-day persistence
+       is required, i.e. a single
+       step. This extension shows that step is better described as a
+       continuous gradient across
+       Feb-Apr: required persistence doesn't drop abruptly at the April
+       calendar boundary, it eases
+       gradually through the whole late season, consistent with snowpack
+       cold content being a
+       continuously-depleting physical quantity (the Guo and He mechanism)
+       rather than an April-
+       specific switch. The original "April needs only a brief warm pulse"
+       framing remains correct as
+       a description of April's own position in this gradient, but is not
+       the most precise statement
+       of the underlying pattern.
+
+       **Caveats.** (1) The relationship is clearest at the 90th percentile
+       threshold and weaker,
+       non-significant at the 95th -- a real threshold-dependence, not a
+       universal result at every
+       definition tried. (2) n=41 total, with a thin 6-event February bin;
+       the continuous Spearman
+       test (using all 41 events directly rather than binning) is the more
+       reliable of the two
+       tests for exactly this reason. (3) This remains correlational,
+       consistent with (not separate
+       causal proof of) the cold-content mechanism, the same epistemic
+       status as Section 6's
+       original finding. (4) Scoped to Jan-Apr, matching the rest of this
+       notebook -- the 17
+       May-onset events in the full 58-event melt record (likely the tail
+       end of the same gradient)
+       would need a new T2M fetch to include, not pursued here.
+● Done. The Section 8 extension conclusion didn't have the same T2M-vs-synoptic
+  mix-up (there's no Z500/T700 reference there) — its adjacency risk was the
+  90th-pct (significant, p=0.0257) and 95th-pct (not significant, p=0.119)
+  results running together in one prose sentence. I converted that into its own
+  small table with a Threshold/rho/p/CI/Significant? row for each, so each
+  percentile's own result is self-contained rather than two p-values flowing
+  past each other in text.
+
+✻ Cooked for 39s
+
+❯ check the diff and re-run the conclusion cells                                
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+● Data's accessible, so I'll execute the notebook in place to confirm the code
+  cells still reproduce the exact numbers quoted in the two tables I just
+  edited.
+
+  Read 1 file, ran 3 shell commands (ctrl+o to expand)
+
+● Execution succeeded. Let me verify the numbers in the freshly re-run code
+  outputs still match what's printed in the two edited conclusion tables.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Diff and re-run both check out:
+
+  - Diff: only the two markdown cells (Section 6 and Section 8 conclusions)
+  changed — just the table restructuring, no other content touched.
+  - Re-executed the full notebook (jupyter execute --inplace, all cells ran
+  clean apart from one harmless PROJ/GDAL environment warning unrelated to this
+  analysis). The freshly computed numbers match exactly what's now written in
+  both edited tables:
+    - T2M: p=0.382 (→ "0.38"), Z500 p=0.0014, T700 p=0.11
+    - Spearman: 90th pct rho=-0.35, p=0.0257; 95th pct rho=-0.25, p=0.1191 (→
+  "0.119")
+
+  No transcription errors from the reformatting, and nothing else in the
+  notebook changed.
+
+✻ Sautéed for 2m 20s
+
+❯ what's "ERROR 1: PROJ: proj_create_from_database: Open of                     
+  /glade/work/mingge/conda-envs/my_npl2026a/share/proj failed"                  
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● This is already a documented, known issue in this project — found the exact
+  explanation in a sibling notebook.
+
+  What it is: GDAL's PROJ context (bundled inside GDAL, separate from pyproj's
+  own copy) can't find its proj.db database file at the path it's guessing —
+  /glade/work/mingge/conda-envs/my_npl2026a/share/proj. It prints this once to
+  stderr and is otherwise non-fatal.
+
+  Why it fires in this notebook even though nothing here plots a map:
+  xarray.open_mfdataset() builds its full backend-engine registry on first call
+  — even when you pass engine='netcdf4' explicitly — which imports every
+  xarray-backend entry point installed in this broad conda environment,
+  including the chain metpy → cartopy → fiona. That chain's GDAL import is what
+  triggers the failed PROJ lookup, not anything this notebook itself does.
+
+  Does it affect the results? No — nothing in this notebook does coordinate
+  reprojection or mapping, so the broken PROJ lookup is never actually
+  exercised; it's cosmetic.
+
+  The fix already adopted elsewhere in this project (e.g.
+  CA_snowmelt_events_detrend_5day.ipynb,
+  CA_z500_t700_blocking_events_detrend_5day.ipynb): set PROJ_DATA to the conda
+  env's own proj directory before the first xarray/geospatial import, so GDAL
+  finds the right one:
+
+  python
+  import os, sys
+  from pathlib import Path
+  os.environ.setdefault('PROJ_DATA', str(Path(sys.prefix) / 'share' / 'proj'))
+
+  CA_t2m_local_heatwave_vs_snowmelt.ipynb doesn't have this guard yet (that's
+  why you saw the warning when I re-ran it). Want me to add the same two lines
+  to its import cell for consistency with the other notebooks, since it's a
+  one-time cosmetic fix with no effect on results?
+
+✻ Worked for 29s
+
+❯ yes, add it                                                                   
+  ⎿  Error editing notebook
+
+  Read 1 file (ctrl+o to expand)
+
+● Now retrying the edit with the fresh read.
+  ⎿  Updated cell dfcbd641:
+       import sys
+       from pathlib import Path
+
+       import numpy as np
+       import pandas as pd
+       import xarray as xr
+       import matplotlib.pyplot as plt
+       from scipy.stats import fisher_exact
+
+       # Pin PROJ_DATA before any geospatial package can be lazily
+       imported. xarray's
+       # open_dataset/open_mfdataset builds its full backend registry on
+       first call even
+       # when engine= is given explicitly, which imports every
+       xarray-backend entry point
+       # installed in this broad environment -- including metpy -> cartopy
+       -> fiona. GDAL's
+       # bundled PROJ context (separate from pyproj's own, already-correct
+       one) doesn't
+       # reliably find its own proj.db unless PROJ_DATA is set before that
+       first import, and
+       # prints a one-time, harmless 'ERROR 1: PROJ:
+       proj_create_from_database...' straight
+       # to stderr if it isn't. Not needed for anything this notebook does
+       (no map
+       # projections here) -- this just keeps that import quiet.
+       import os
+       os.environ.setdefault('PROJ_DATA', str(Path(sys.prefix) / 'share' /
+       'proj'))
+
+       sys.path.insert(0, str(Path.cwd()))
+       import ca_blocking_lib as lib
+
+       DATA_DIR = Path('/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking')
+       YEARS = list(range(1990, 2026))
+       CLIM_WINDOW = 5
+       MAX_GAP = 1
+
+
+● Now let me re-run the notebook to confirm the warning is gone and nothing else
+  changed.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● PROJ warning is gone and all the numbers are unchanged. Added the PROJ_DATA
+  pin to the import cell (matching the pattern from the other project notebooks)
+  and re-ran the full notebook to confirm it's clean.
+
+✻ Brewed for 46s
+
+※ recap: We're cleaning up CA_t2m_local_heatwave_vs_snowmelt.ipynb's documentation and reproducibility. Just finished fixing a harmless PROJ warning and re-ran the notebook clean; no pending action unless you want more review. (disable recaps in /config)
+
+❯ git diff and commit this                                                      
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Diff looks clean — only the PROJ_DATA fix, the two markdown table edits, and
+  expected re-execution timestamp metadata (the plot image data itself is
+  byte-identical, confirming nothing substantive changed). Committing now.
+
+  Committed 22c9c86, ran 1 shell command (ctrl+o to expand)
+● Committed as 22c9c86. Only the one notebook was touched — the other
+  modified/untracked files shown in git status are pre-existing and untouched by
+  this change.
+
+✻ Churned for 17s
+
+❯ push it                                                                       
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Ahead of origin/master by 1 commit (our fix). Pushing now.
+
+  Pushed to master (ctrl+o to expand)
+
+● Pushed — master now at 22c9c86 on origin.
+
+✻ Cogitated for 5s
+
+❯ apply the same PROJ_DATA fix to the other notebooks                           
+
+  Searched for 1 pattern, read 9 files, listed 1 directory, ran 5 shell commands (ctrl+o to expand)
+
+● Update(CA_2026_dynamic_tropopause_diagnosis.ipynb)
+  ⎿  Error editing file
+  ⎿  Updated cell 826ecb69:
+       import sys
+       from pathlib import Path
+
+       import numpy as np
+       import pandas as pd
+       import xarray as xr
+       import matplotlib.pyplot as plt
+       import matplotlib.dates as mdates
+
+       # Pin PROJ_DATA before any geospatial package can be lazily
+       imported. xarray's
+       # open_dataset/open_mfdataset builds its full backend registry on
+       first call even
+       # when engine= is given explicitly, which imports every
+       xarray-backend entry point
+       # installed in this broad environment -- including metpy -> cartopy
+       -> fiona. GDAL's
+       # bundled PROJ context (separate from pyproj's own, already-correct
+       one) doesn't
+       # reliably find its own proj.db unless PROJ_DATA is set before that
+       first import, and
+       # prints a one-time, harmless 'ERROR 1: PROJ:
+       proj_create_from_database...' straight
+       # to stderr if it isn't. Not needed for anything this notebook does
+       (no map
+       # projections here) -- this just keeps that import quiet.
+       import os
+       os.environ.setdefault('PROJ_DATA', str(Path(sys.prefix) / 'share' /
+       'proj'))
+
+       sys.path.insert(0, str(Path.cwd()))
+       import ca_blocking_lib as lib
+
+       DATA_DIR = Path('/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking')
+       PV_THRESH = 2.0  # PVU, standard dynamic-tropopause definition
+
+
+● Good, partial Read sufficed. Now the remaining 8.
+  ⎿  Error editing notebook
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● Now the remaining 7 notebooks via NotebookEdit.
+  ⎿  Updated cell 64c3108b:
+       import sys
+       from pathlib import Path
+
+       import numpy as np
+       import pandas as pd
+       import xarray as xr
+       import matplotlib.pyplot as plt
+       from scipy.stats import spearmanr, kruskal, percentileofscore
+       import statsmodels.formula.api as smf
+
+       # Pin PROJ_DATA before any geospatial package can be lazily
+       imported. xarray's
+       # open_dataset/open_mfdataset builds its full backend registry on
+       first call even
+       # when engine= is given explicitly, which imports every
+       xarray-backend entry point
+       # installed in this broad environment -- including metpy -> cartopy
+       -> fiona. GDAL's
+       # bundled PROJ context (separate from pyproj's own, already-correct
+       one) doesn't
+       # reliably find its own proj.db unless PROJ_DATA is set before that
+       first import, and
+       # prints a one-time, harmless 'ERROR 1: PROJ:
+       proj_create_from_database...' straight
+       # to stderr if it isn't. Not needed for anything this notebook does
+       (no map
+       # projections here) -- this just keeps that import quiet.
+       import os
+       os.environ.setdefault('PROJ_DATA', str(Path(sys.prefix) / 'share' /
+       'proj'))
+
+       sys.path.insert(0, str(Path.cwd()))
+       import ca_blocking_lib as lib
+
+       DATA_DIR = Path('/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking')
+       YEARS = list(range(1990, 2026))
+       CLIM_WINDOW = 5
+       MIN_DURATION = 5
+       MAX_GAP = 1
+       SIGN = 1
+       THRESHOLD_SD = 1
+
+       N_BOOT = 2000
+       rng = np.random.default_rng(42)
+
+       NWPAC_LAT, NWPAC_LON = slice(60, 40), slice(140, 180)   # same box
+       as the magnitude-test notebook
+       AR_THRESH = 250   # kg/m/s -- a commonly used IVT intensity
+       threshold for AR detection in
+                         # the literature; used here only as a fixed
+       yardstick for a relative
+                         # (fraction-of-box-area) metric, not as a formal
+       AR-detection algorithm
+       MONTH_NAME = {1: 'Jan', 2: 'Feb', 3: 'Mar', 4: 'Apr'}
+       VAR_LABEL = {'500 hPa height (ridging)': 'Z500', '700 hPa
+       temperature (warm)': 'T700'}
+
+  ⎿  Updated cell f926a13a:
+       import sys
+       from pathlib import Path
+
+       import numpy as np
+       import pandas as pd
+       import xarray as xr
+       import matplotlib.pyplot as plt
+       from scipy.stats import spearmanr, kruskal, mannwhitneyu,
+       percentileofscore
+       import statsmodels.formula.api as smf
+
+       # Pin PROJ_DATA before any geospatial package can be lazily
+       imported. xarray's
+       # open_dataset/open_mfdataset builds its full backend registry on
+       first call even
+       # when engine= is given explicitly, which imports every
+       xarray-backend entry point
+       # installed in this broad environment -- including metpy -> cartopy
+       -> fiona. GDAL's
+       # bundled PROJ context (separate from pyproj's own, already-correct
+       one) doesn't
+       # reliably find its own proj.db unless PROJ_DATA is set before that
+       first import, and
+       # prints a one-time, harmless 'ERROR 1: PROJ:
+       proj_create_from_database...' straight
+       # to stderr if it isn't. Not needed for anything this notebook does
+       (no map
+       # projections here) -- this just keeps that import quiet.
+       import os
+       os.environ.setdefault('PROJ_DATA', str(Path(sys.prefix) / 'share' /
+       'proj'))
+
+       sys.path.insert(0, str(Path.cwd()))
+       import ca_blocking_lib as lib
+
+       DATA_DIR = Path('/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking')
+       YEARS = list(range(1990, 2026))        # fit period, matches every
+       other notebook in this project
+       CLIM_WINDOW = 5
+       MIN_DURATION = 5
+       MAX_GAP = 1
+       SIGN = 1
+       THRESHOLD_SD = 1                        # full-sample threshold,
+       matches drivers_upstream.ipynb
+
+       N_BOOT = 2000
+       rng = np.random.default_rng(42)
+
+       # Same box CA_ridging_persistence_drivers_upstream.ipynb uses for
+       its onset_ivt_nwpac
+       # predictor -- Davis's NW Pacific omega-block box -- kept identical
+       here for direct
+       # comparability with that notebook's results.
+       NWPAC_LAT, NWPAC_LON = slice(60, 40), slice(140, 180)
+       DOMAIN_LAT, DOMAIN_LON = slice(65, 15), slice(140, 250)   # full
+       upstream_pacific_*.nc domain
+
+  ⎿  Updated cell 25a06dc7:
+       import numpy as np
+       import pandas as pd
+       import xarray as xr
+       import matplotlib.pyplot as plt
+       from pathlib import Path
+       import sys
+
+       # Pin PROJ_DATA before any geospatial package can be lazily
+       imported. xarray's
+       # open_dataset/open_mfdataset builds its full backend registry on
+       first call even
+       # when engine= is given explicitly, which imports every
+       xarray-backend entry point
+       # installed in this broad environment -- including metpy -> cartopy
+       -> fiona (this
+       # notebook also imports cartopy directly later, in Section 5).
+       GDAL's bundled PROJ
+       # context (separate from pyproj's own, already-correct one) doesn't
+       reliably find its
+       # own proj.db unless PROJ_DATA is set before that first import, and
+       prints a
+       # one-time, harmless 'ERROR 1: PROJ: proj_create_from_database...'
+       straight to stderr
+       # if it isn't.
+       import os
+       os.environ.setdefault('PROJ_DATA', str(Path(sys.prefix) / 'share' /
+       'proj'))
+
+       sys.path.insert(0, str(Path.cwd()))
+       import ca_blocking_lib as lib
+
+       DATA_DIR = Path('/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking')
+       YEARS = list(range(1990, 2026))  # 1990-2025 inclusive, excludes
+       2026
+       CLIM_WINDOW = 5                  # +/- days pooled around each
+       calendar day for climatology
+       MIN_DURATION = 3                 # minimum consecutive days to count
+       as an event
+       MAX_GAP = 1                      # max sub-threshold calendar days
+       tolerated within an
+                                        # event before it's considered two
+       separate events --
+                                        # lets a quasi-persistent,
+       eddy-reinforced block that
+                                        # briefly dips below threshold stay
+       one event instead
+                                       # of fragmenting into several
+       THRESHOLDS = [1, 2, 3]           # standard deviations
+       SIGN = 1                         # +1 = ridging/warm (as requested);
+       -1 = troughs/cold
+  ⎿  Updated cell 410c0910:
+       import numpy as np
+       import pandas as pd
+       import xarray as xr
+       import matplotlib.pyplot as plt
+       import matplotlib.dates as mdates
+       from pathlib import Path
+       from scipy.stats import linregress
+       import sys
+
+       # Pin PROJ_DATA before any geospatial package can be lazily
+       imported. xarray's
+       # open_dataset/open_mfdataset builds its full backend registry on
+       first call even
+       # when engine= is given explicitly, which imports every
+       xarray-backend entry point
+       # installed in this broad environment -- including metpy -> cartopy
+       -> fiona. GDAL's
+       # bundled PROJ context (separate from pyproj's own, already-correct
+       one) doesn't
+       # reliably find its own proj.db unless PROJ_DATA is set before that
+       first import, and
+       # prints a one-time, harmless 'ERROR 1: PROJ:
+       proj_create_from_database...' straight
+       # to stderr if it isn't. Not needed for anything this notebook does
+       (no map
+       # projections here) -- this just keeps that import quiet.
+       import os
+       os.environ.setdefault('PROJ_DATA', str(Path(sys.prefix) / 'share' /
+       'proj'))
+
+       sys.path.insert(0, str(Path.cwd()))
+       import ca_blocking_lib as lib
+
+       DATA_DIR = Path('/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking')
+       YEARS = list(range(1990, 2026))  # 1990-2025 inclusive, excludes
+       2026
+       CLIM_WINDOW = 5                  # +/- days pooled around each
+       calendar day for climatology
+       MAX_GAP = 1                      # max sub-threshold calendar days
+       tolerated within an event
+       THRESHOLDS = [1, 2, 3]           # standard deviations
+       SIGN = 1                         # +1 = ridging/warm
+       MIN_DURATIONS = [3, 5]           # the two values under comparison
+
+       VARS = [('z500', '500 hPa height (ridging)'), ('t700', '700 hPa
+       temperature (warm)')]
+       COLOR = {'500 hPa height (ridging)': '#2a78d6', '700 hPa temperature
+       (warm)': '#eb6834'}
+       MD_LS = {3: '--', 5: '-'}  # line style per MIN_DURATION in the
+       timeline plot  ⎿  Updated cell 1ca4cf02:
+       import sys
+       import numpy as np
+       import pandas as pd
+       import xarray as xr
+       import matplotlib.pyplot as plt
+       import matplotlib.dates as mdates
+       from pathlib import Path
+
+       # Pin PROJ_DATA before any geospatial package can be lazily
+       imported. xarray's
+       # open_dataset/open_mfdataset builds its full backend registry on
+       first call even
+       # when engine= is given explicitly, which imports every
+       xarray-backend entry point
+       # installed in this broad environment -- including metpy -> cartopy
+       -> fiona (this
+       # notebook also imports cartopy directly later, in Section 1).
+       GDAL's bundled PROJ
+       # context (separate from pyproj's own, already-correct one) doesn't
+       reliably find its
+       # own proj.db unless PROJ_DATA is set before that first import, and
+       prints a
+       # one-time, harmless 'ERROR 1: PROJ: proj_create_from_database...'
+       straight to stderr
+       # if it isn't.
+       import os
+       os.environ.setdefault('PROJ_DATA', str(Path(sys.prefix) / 'share' /
+       'proj'))
+
+       sys.path.insert(0, str(Path.cwd()))
+       import ca_blocking_lib as lib
+
+       DATA_DIR = Path('/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking')
+       YEARS = list(range(1990, 2026))  # 1990-2025 inclusive, excludes
+       2026
+       CLIM_WINDOW = 5                  # +/- days pooled around each
+       calendar day for climatology
+       MIN_DURATION = 5                 # minimum consecutive days to count
+       as an event
+       MAX_GAP = 1                      # max sub-threshold calendar days
+       tolerated within an
+                                         # event before it's considered two
+       separate events --
+                                         # lets a quasi-persistent,
+       eddy-reinforced block that
+                                         # briefly dips below threshold
+       stay one event instead
+                                         # of fragmenting into several
+       THRESHOLDS = [1, 2, 3]           # standard deviations
+       SIGN = 1                         # +1 = ridging/warm (as requested);
+       -1 = troughs/cold
+       VARS = [('z500', '500 hPa height (ridging)'), ('t700', '700 hPa
+       temperature (warm)')]
+  ⎿  Updated cell a5221100:
+       import sys
+       import numpy as np
+       import pandas as pd
+       import xarray as xr
+       import matplotlib.pyplot as plt
+       from pathlib import Path
+       from IPython.display import display
+
+       # Pin PROJ_DATA before any geospatial package can be lazily
+       imported. xarray's
+       # open_dataset/open_mfdataset builds its full backend registry on
+       first call even
+       # when engine= is given explicitly, which imports every
+       xarray-backend entry point
+       # installed in this broad environment -- including metpy -> cartopy
+       -> fiona. GDAL's
+       # bundled PROJ context (separate from pyproj's own, already-correct
+       one) doesn't
+       # reliably find its own proj.db unless PROJ_DATA is set before that
+       first import, and
+       # prints a one-time, harmless 'ERROR 1: PROJ:
+       proj_create_from_database...' straight
+       # to stderr if it isn't. Not needed for anything this notebook does
+       (no map
+       # projections here) -- this just keeps that import quiet.
+       import os
+       os.environ.setdefault('PROJ_DATA', str(Path(sys.prefix) / 'share' /
+       'proj'))
+
+       sys.path.insert(0, str(Path.cwd()))
+       import ca_blocking_lib as lib
+
+       DATA_DIR = Path('/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking')
+       YEARS = list(range(1990, 2026))  # 1990-2025 inclusive, excludes
+       2026
+       CLIM_WINDOW = 5                  # +/- calendar days pooled across
+       years for climatology
+       ROLL_WINDOW = 5                  # width of the running mean that
+       defines a "5-day mean"
+                                         # (independent of CLIM_WINDOW even
+       though both happen
+                                         # to be 5 right now -- one
+       controls climatology
+                                         # pooling, the other controls the
+       smoothing window)
+       MAX_GAP = 1                      # max sub-threshold calendar days
+       tolerated within an
+                                         # event; see Section 8 for the
+       empirical justification
+       THRESHOLDS = [1, 2, 3]           # standard deviations OF THE
+       RELEVANT DISTRIBUTION --
+                                         # daily-value sigma in Section 3,
+       5-day-mean sigma from
+                                         # Section 4 onward
+       SIGN = 1                         # +1 = ridging/warm (as requested);
+       -1 = troughs/cold
+       VARS = [('z500', '500 hPa height (ridging)'), ('t700', '700 hPa
+       temperature (warm)')]
+
+       print(f'CLIM_WINDOW={CLIM_WINDOW} (climatology pooling),
+       ROLL_WINDOW={ROLL_WINDOW} (smoothing window)')
+
+● Now plot_ca_box_map.ipynb, which needs the cartopy-direct-import variant at
+  the very top of the cell.
+  ⎿  Updated cell 02695c87:
+       %matplotlib inline
+       import os
+       import sys
+       from pathlib import Path
+
+       # Pin PROJ_DATA before cartopy/pyproj's first import -- see the
+       companion notebooks'
+       # setup cells for why (GDAL's bundled PROJ context doesn't reliably
+       find its own
+       # proj.db otherwise, printing a harmless but noisy error to stderr).
+       os.environ.setdefault('PROJ_DATA', str(Path(sys.prefix) / 'share' /
+       'proj'))
+
+       import matplotlib.pyplot as plt
+       import matplotlib.patches as mpatches
+       import cartopy.crs as ccrs
+       import cartopy.feature as cfeature
+       import xarray as xr
+
+● All 9 notebooks patched. Now let me re-execute each to confirm the warning is
+  gone and nothing else broke.
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+✻ Cooked for 6m 47s

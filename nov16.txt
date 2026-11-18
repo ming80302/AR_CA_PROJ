@@ -1,0 +1,1436 @@
+╭─── Claude Code v2.1.205 ─────────────────────────────────────────────────────╮
+│                                                    │ Tips for getting        │
+│                 Welcome back Ming!                 │ started                 │
+│                                                    │ Run /init to create a … │
+│                       ▐▛███▜▌                      │ ─────────────────────── │
+│                      ▝▜█████▛▘                     │ What's new              │
+│                        ▘▘ ▝▝                       │ Added an auto mode rul… │
+│   Sonnet 5 · Claude Enterprise · UCAR Anthropic    │ Fixed `--json-schema` … │
+│   Enterprise                                       │ Fixed a message sent w… │
+│                 ~/ERA5/AR_CA_PROJ                  │ /release-notes for more │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+❯ To summarize the work in this directory, we found 1. The March 2026 500mb Z   
+  and 700 mb T anomalous event is unprecedented in the last X years. (X=30?)    
+  2. There was rapid melt of the snowpack because of the March event. There     
+  were other anomalous warm events during Jan-Feb 2026.                         
+  3. Feb-March heat waves, defined by Z500 and T700 anomalies (using either     
+  Method A - 5-day persistence) or Method C (5-day means and std anomalies)     
+  related better to snowmelt than do April heat waves. The reason could be      
+  because snow is more primed for melting in April and shorter duration or less 
+  intense anomalies are needed to trigger melt.                                 
+  4. We have not yet identified a unique causal explanation of the March 2026   
+  event. It does not seem to be associated with an atmospheric river that is    
+  particularly strong. It does not involve a highly anomalous upstream jet over 
+  the Pacific.                                                                  
+   ? do you agree ? anything else to add                                        
+
+  Listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+● Now let me read through these extracted notebook contents to verify the four
+  claims against the actual analysis.
+
+  Read 4 files, listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+● Good — confirmed claim 1 is well-supported with a rigorous out-of-sample test
+  (36-year record, not 30). Now let me dig into the snowmelt/method comparison
+  notebooks (claims 2-3) and the causal-mechanism notebooks (claim 4) in
+  parallel.
+
+● 2 background agents launched (↓ to manage)
+   ├ Verify snowmelt and heat-wave timing claims
+   └ Verify March 2026 causal mechanism claims
+
+● Two review agents are running in parallel: one fact-checking the
+  snowmelt/April-vs-Feb-March claims (2 & 3), the other fact-checking the
+  causal-mechanism claim (4) against all the ridging-persistence/drivers
+  notebooks. I'll report back once they finish.
+  ⎿  Error: `prompt` is required when `stop` is not true.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Both review agents are running in the background — I'll let them work and
+  report back when they finish rather than polling.
+
+✻ Crunched for 2m 18s
+
+● Agent "Verify snowmelt and heat-wave timing claims" finished · 1m 16s
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● First fact-check is back (snowmelt/timing claims). Still waiting on the
+  causal-mechanism agent before I summarize everything for you.
+
+✻ Baked for 3s
+
+● Agent "Verify March 2026 causal mechanism claims" finished · 1m 44s
+
+● Both fact-checks are back. Here's my overall read — going point by point.
+
+  1. "Unprecedented" March 2026 event
+
+  Agree, and it's well-supported. The headline notebook ran a genuine
+  out-of-sample test: climatology, trend, and event thresholds were fit only on
+  1990–2025, then March 2026 was scored against that frozen baseline (2026 never
+  touched the fit). Results:
+  - Z500 peak 2.72σ vs. 1990–2025 record of 2.29σ; T700 peak 3.09σ vs. 2.39σ —
+  first time either variable ever crossed 3σ.
+  - 19-day persistence vs. prior record of 12 days (Z500) / 18 days (T700);
+  first-ever sustained (12-day) run above 2σ for T700, a persistence level the
+  historical record showed as "essentially never happens."
+
+  One correction: it's 36 years (1990–2025), not 30 — worth fixing in the
+  write-up. Also robust across sub-box checks (Sierra sub-box correlates
+  r=0.98–0.99 with full CA box) and across MIN_DURATION=3 vs 5.
+
+  2. Rapid snowmelt + other Jan–Feb warm events
+
+  Agree, solidly supported on both sides of the chain. Four Z500/T700
+  ridging/warm episodes were independently detected in Jan–Feb 2026 before March
+  (Jan 10–18, Jan 29–Feb 5, Feb 23–Mar 1, each peaking 1.86–1.94σ) — these are
+  the "other anomalous warm events," not an embellishment. On the snowpack side,
+  a 24-day SWE rapid-decline event (Mar 8–31, 98th percentile peak) is itself a
+  new duration record, directly overlapping the atmospheric event, consistent
+  with Davis et al.'s cited basin snowpack figures (3%/11%/41% of normal by Mar
+  28). Minor caveat: event boundaries shift a bit under different window
+  parameters, but the headline record itself is robust to those choices.
+
+  3. Feb–March heat waves relate to snowmelt better than April ones
+
+  Agree, but one word needs adjusting. The match-rate asymmetry is real and
+  statistically tested, not just eyeballed: April match rate 38–50% vs. Jan–Mar
+  76–88%, Fisher p=0.0014 for Z500 (T700 direction-consistent but underpowered,
+  p=0.11). Unmatched April events are not smaller/weaker than matched ones (all
+  magnitude comparisons p>0.4) — ruling out "ordinary small melt-out" as the
+  explanation and supporting a genuine priming effect. A finer local-T2M test
+  found persistence (duration), not intensity, is what's doing the work: the
+  needed warm-spell duration declines continuously through the season
+  (Feb/Mar/Apr medians 8.5→5.0→3.0 days, Kruskal-Wallis p=0.028), consistent
+  with Guo & He (2026)'s reduced-spring-cold-content mechanism. Suggested fix:
+  state the explanation as "shorter duration specifically," not "shorter
+  duration or less intense" — the intensity half of that sentence wasn't
+  independently confirmed as significant.
+
+  4. No unique causal explanation yet; not an unusually strong AR; no highly 
+  anomalous upstream jet
+
+  Agree with the AR part outright; the jet part needs a qualifier.
+
+  - AR/IVT: every magnitude test comes back null for March — it's not even the
+  strongest IVT among its own four WY2026 siblings (167 kg/m/s for the Jan/Feb
+  episode vs. 149 for March), sits at ~75th percentile of the 36-year record
+  (unremarkable), and IVT magnitude has essentially zero correlation with
+  resulting ridge intensity across the full record (ρ≈0.00). Solid.
+  - Upstream jet: jet speed really was unremarkable (31st percentile, actually
+  the weakest of the four episodes) — but jet structure is a different story. A
+  quasi-resonance diagnostic found March's upstream flow had a
+  double-core/waveguide ratio at the 100th percentile of the 36-year record
+  (most "double-jet-like" ever seen), robust across 5 different longitude-window
+  choices. That's a highly anomalous upstream jet by one legitimate definition,
+  even though speed wasn't anomalous. I'd recommend softening the claim to
+  something like: "not an anomalously fast upstream jet, though jet structure (a
+  record double-jet/waveguide configuration) and an antecedent record-shallow 
+  trough remain open, unconfirmed leads."
+  - Also worth flagging: several intermediate findings in these notebooks were
+  explicitly retracted after bugs were found (a box-placement artifact flipped
+  the NW-Pacific-ridging ranking twice; a window-artifact bug reversed the
+  wave-amplitude/phase-speed conclusion). The current state is the
+  post-correction one, but it shows the "no explanation yet" conclusion was
+  reached the hard way, through several retractions — which is good practice,
+  not a weakness, but worth knowing if you're asked "how sure are you this isn't
+  explained by X."
+  - Live candidate not fully closed out: a preceding record-shallow trough (95th
+  percentile shallowness, immediately before the 19-day March episode) is the
+  single mechanism where March's own case confirms rather than contradicts a
+  (non-Bonferroni-surviving, n=19) population relationship. It's flagged by the
+  notebook itself as "the strongest candidate this thread has produced" — not
+  proof, but the one thread I'd keep pulling on next.
+
+  Bottom line: your four-point summary holds up well against the actual
+  analysis. The one hard correction is "36 years" not "30." The two refinements
+  worth making before this goes out: tighten claim 3 to duration-not-intensity,
+  and qualify claim 4's jet statement to exclude jet structure (which is the
+  most anomalous ever recorded) while still correctly ruling out jet speed and
+  AR strength.
+
+✻ Worked for 4m 34s
+
+※ recap: We're fact-checking your 4-point March 2026 summary against the project's notebooks. I verified all four claims: mostly solid, but suggest fixing "30 years" to "36," and softening the jet and intensity wording slightly. (disable recaps in /config)
+
+❯ regarding " "shorter duration specifically," not                              
+     "shorter duration or less intense" — the intensity half of that sentence   
+  wasn't independently                                                          
+     confirmed as significant." it means " shorter duration                     
+     or less intense anomalies are needed to trigger melt" rather than "shorter 
+  duration or less intense"                                                     
+
+● That's a fair correction to my phrasing — let me restate precisely. The
+  original sentence is a sufficiency/threshold claim: in April, snow is primed
+  enough that melt can be triggered by either a shorter-duration anomaly or a
+  less-intense anomaly than would be needed in Feb/March.
+
+  What the notebooks actually tested is the duration half of that threshold
+  claim, and confirmed it: the duration of sustained top-decile warmth needed to
+  produce a matched melt event declines continuously through the season
+  (Feb/Mar/Apr medians 8.5→5.0→3.0 days, Kruskal-Wallis p=0.028). That's a
+  direct test of "a shorter anomaly is needed to trigger melt in April" — and it
+  holds.
+
+  The intensity half — "a less-intense anomaly is needed to trigger melt in
+  April" — was not independently tested the same way. The tests that bear on
+  intensity (comparing matched vs. unmatched April events' peak_frac/mean_frac,
+  all p>0.4) ask a different question: among April heat waves, are the ones that
+  did trigger melt weaker than the ones that didn't? That's not the same as
+  asking whether a lower sigma/percentile threshold, held at fixed duration,
+  would suffice to trigger melt in April versus Feb/March — nobody ran that
+  specific test (e.g., varying the percentile threshold the way the duration
+  test varied the day-count).
+
+  So the precise correction is: the claim as written ("shorter duration or less
+  intense anomalies are needed to trigger melt") has its duration clause
+  confirmed and its intensity clause untested — not contradicted, just not yet
+  checked. I'd phrase it as "shorter-duration anomalies are confirmed to suffice
+  for April melt; whether lower-intensity anomalies alone would also suffice
+  hasn't been directly tested yet" rather than dropping the intensity clause
+  outright.
+
+✻ Brewed for 19s
+
+❯ design a test for whether lower-intensity anomalies alone suffice in April    
+● Here's a test designed to mirror the project's own duration test exactly, but
+  with the two variables' roles swapped — so the two results are directly
+  comparable.
+
+  The existing duration test (for reference)
+
+  Fixed the intensity threshold (90th/95th percentile local T2M) and measured,
+  per melt event, the longest run of days continuously above that threshold in
+  the lookback window. Found that duration declines with day-of-year (ρ=-0.35,
+  p=0.026 at 90th pct; Feb/Mar/Apr medians 8.5→5.0→3.0 days, KW p=0.028).
+
+  New test: does required intensity decline instead?
+
+  Fix the duration at D=5 days (matching the synoptic Method A MIN_DURATION, for
+  consistency with the rest of the project), and ask what intensity level is
+  needed.
+
+  Step 1 — per-event intensity metric. For each matched SWE rapid-decline event,
+  in the same lookback window used by the existing local-heatwave notebook,
+  compute the local T2M anomaly's 5-day rolling mean (detrended calendar-day
+  climatology, Theil-Sen trend removed — same pipeline as everywhere else in the
+  project), then take its peak value over the window, expressed as a percentile
+  against its own calendar-day climatological distribution. This is the
+  per-event "intensity needed at fixed duration" — the direct swap of the
+  existing test's "duration needed at fixed intensity."
+
+  Step 2 — primary statistical test. Spearman correlation of this
+  peak-percentile metric against day-of-year across all matched events, plus
+  Kruskal-Wallis across Feb/Mar/Apr month bins — identical statistical machinery
+  to the existing duration test, for apples-to-apples comparability. Priming
+  hypothesis predicts a negative correlation (lower required intensity later in
+  season).
+
+  Step 3 — sensitivity check. Re-run Step 1–2 at D=3 and D=7 days (bracketing
+  the 5-day default), the same way the existing test checked 90th vs 95th
+  percentile. If the trend only appears at one specific D, that's a red flag
+  rather than a robust result.
+
+  Step 4 (stronger, confirmatory) — logistic interaction test. Reuse the
+  project's existing match ~ predictor logistic framework (already used for the
+  April-vs-Jan-Mar match-rate test), but fit match ~ peak_percentile_D5 * 
+  month_bin over all candidate local-heatwave windows (not just melt events) —
+  matched or not. A significant negative interaction term for April (lower
+  percentile sufficient for the same match probability) is more direct evidence
+  for "less intense anomalies suffice" than the correlation test alone, because
+  it tests the triggering threshold itself rather than just describing the melt
+  events that happened to occur.
+
+  Confounds to control, since this is correlational:
+  - Antecedent SWE amount — April events start with less snow on average; a
+  smaller absolute T2M push could produce a large fractional decline simply
+  because there's less snow left, independent of atmospheric forcing. Stratify
+  or add pre-event SWE (or its percentile) as a covariate in Step 4's logistic
+  model.
+  - Day length / net shortwave radiation — increases through the season and is
+  the literature's own proposed mechanism (Guo & He 2026) for reduced cold
+  content; it's a competing explanation that could produce the same correlation
+  without T2M intensity itself "mattering less." Worth noting explicitly as an
+  unaddressed confound if radiation data isn't available to control for
+  directly.
+
+  Why run both the duration and intensity versions: they're two 1-D projections
+  of the same underlying duration-vs-intensity exceedance surface per event, so
+  they're not fully independent — but a KW/Spearman result on one doesn't
+  mechanically guarantee the other. If duration declines but intensity doesn't
+  (or vice versa), that tells you something about the shape of what's loosening
+  in April, which is more precise than the current "duration or intensity"
+  either/or phrasing.
+
+  Want me to implement this as a new cell/notebook
+  (CA_snowmelt_intensity_vs_duration_test.ipynb or added to the existing
+  local-heatwave notebook), or just leave it as a design for now?
+
+✻ Crunched for 1m 16s
+
+❯ implement this as a new cell/notebook                                         
+  CA_snowmelt_intensity_vs_duration_test.ipynb                                  
+
+  Read 4 files, listed 1 directory, ran 5 shell commands (ctrl+o to expand)
+
+● Now I have everything needed. Let me build the notebook.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(scratch_build_intensity_notebook.py)
+  ⎿  Wrote 351 lines to scratch_build_intensity_notebook.py
+     """One-off script to assemble
+     CA_snowmelt_intensity_vs_duration_test.ipynb.
+     Not part of the analysis itself -- deleted after the notebook is built
+     and executed.
+     """
+     import json
+
+     def md(src):
+         return {"cell_type": "markdown", "metadata": {}, "source":
+     src.splitlines(keepends=True)}
+     … +484 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now let's execute it with the kernel that has the needed packages.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● It actually succeeded (exit=0) — the earlier "error" was just tail's flag
+  parsing in this sandboxed shell, not the jupyter command. Let me check the log
+  and the notebook's outputs.
+
+  Read 1 file (ctrl+o to expand)
+
+● Good, it ran cleanly. Let me extract the outputs to check the actual results.
+
+  Ran 5 shell commands (ctrl+o to expand)
+
+● Write(scratch_fix_diag_cell.py)
+  ⎿  Wrote 24 lines to scratch_fix_diag_cell.py
+     import json
+
+     nb = json.load(open('CA_snowmelt_intensity_vs_duration_test.ipynb'))
+     cells = nb['cells']
+
+     fixed_md = """### Diagnostic: is floor/ceiling censoring itself
+     seasonal?
+
+     A melt event hitting the `FLOOR_PCT` sentinel (no heat-wave episode
+     overlapped it even
+     … +23 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now let me write the final conclusion with real numbers, using the same
+  script-file approach to avoid shell-quoting issues.
+
+● Write(scratch_write_conclusion.py)
+  ⎿  Wrote 93 lines to scratch_write_conclusion.py
+     import json
+
+     nb = json.load(open('CA_snowmelt_intensity_vs_duration_test.ipynb'))
+     cells = nb['cells']
+
+     conclusion = """## 8. Conclusion
+
+     **Yes -- a less-intense, fixed-duration warm spell does suffice later
+     in the season, at
+     the headline setting, completing the other half of "shorter duration
+     … +142 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now let's re-execute the full notebook (to pick up the new diagnostic cell's
+  output) and verify everything runs cleanly end-to-end.
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Everything reproduced cleanly and matches my conclusion write-up exactly. Let
+  me verify the plot rendered and do final cleanup of scratch files.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The plot rendered correctly, and I've cleaned up the scratch build scripts.
+  CA_snowmelt_intensity_vs_duration_test.ipynb is done and fully executed.
+
+  Headline result: the mirror-image test comes back significant and — contrary
+  to how these things usually go — cleaner than the original duration test:
+
+  ┌─────────────────────────────────────────┬───────┬────────┬──────────────┐
+  │                                         │  rho  │   p    │    90% CI    │
+  ├─────────────────────────────────────────┼───────┼────────┼──────────────┤
+  │ Duration-fixed (companion notebook)     │ -0.35 │ 0.026  │ [-0.57,      │
+  │                                         │       │        │ -0.09]       │
+  ├─────────────────────────────────────────┼───────┼────────┼──────────────┤
+  │ Intensity-fixed, D=5 (this notebook,    │ -0.50 │ 0.0009 │ [-0.70,      │
+  │ headline)                               │       │        │ -0.25]       │
+  └─────────────────────────────────────────┴───────┴────────┴──────────────┘
+
+  So the full original claim now has direct support for both halves: later in
+  the season, melt-triggering warm spells can be both shorter (established) and
+  less intense (now established too), consistent with Guo & He's
+  reduced-cold-content mechanism.
+
+  Two things worth flagging that I built into the conclusion rather than
+  glossing over:
+  - Sensitivity is real, not flat. D=3 isn't significant (p=0.17), D=5 is clean,
+  D=7 looks dramatic (rho=-0.72) but a diagnostic I added (Section 3b) shows
+  every single "floor hit" (no match even at the loosest 50th-percentile
+  threshold) at D=5 and D=7 is an April event — meaning the D=7 number is partly
+  a censoring artifact concentrated entirely in the tail of the season, not a
+  purely stronger effect. I'd report D=5 as the number to cite, not D=7.
+  - The two metrics aren't independent — duration-required and
+  intensity-required correlate with each other at rho=0.75, which makes sense
+  (two slices of the same per-event exceedance surface) but means this isn't a
+  fully separate confirmation, just a legitimate second angle.
+
+  Caveats I left unresolved (noted explicitly in the notebook rather than
+  silently assumed away): antecedent SWE amount and solar radiation/day length
+  aren't controlled, so this remains correlational evidence for the cold-content
+  story, not causal proof.
+
+✻ Churned for 10m 12s
+
+※ recap: We're fact-checking your March 2026 CA heat wave findings and building follow-up analyses. Just finished and ran a new notebook testing whether weaker (not just shorter) warm spells trigger April snowmelt, confirmed yes, now awaiting your review of the results. (disable recaps in /config)
+
+❯ can you qualify claim 4's jet statement to exclude jet structure              
+     (which is the most anomalous ever recorded) while still correctly ruling   
+  out jet                                                                       
+      speed and AR strength.                                                    
+                                                                                
+
+● Here's a qualified version of claim 4:
+
+  ▎ We have not yet identified a unique causal explanation of the March 2026 
+  ▎ event. It does not seem to be associated with an atmospheric river that is 
+  ▎ particularly strong — IVT was unremarkable across every magnitude test (not 
+  ▎ even the strongest among its own four WY2026 episodes, ~75th percentile of 
+  ▎ the 36-year record, zero correlation with resulting ridge intensity). The 
+  ▎ upstream jet was not anomalously fast — domain-mean 300 hPa jet speed was 
+  ▎ the weakest of the four WY2026 episodes and only the 31st percentile of the 
+  ▎ historical distribution. However, jet structure is a different story: a 
+  ▎ double-core (waveguide) diagnostic found March's upstream flow at the 100th 
+  ▎ percentile of the 36-year record — the most double-jet-like configuration 
+  ▎ ever observed in this analysis, robust across five different 
+  ▎ longitude-window choices — so "no highly anomalous upstream jet" is true 
+  ▎ only for jet speed and should not be read as ruling out jet structure as 
+  ▎ well.
+
+  If you want it tighter, the one-line version:
+
+  ▎ Not associated with a particularly strong AR, and not involving an 
+  ▎ anomalously fast upstream jet — though jet structure (a record 
+  ▎ double-jet/waveguide configuration, 100th percentile in 36 years) remains an
+  ▎ open, unconfirmed lead, not yet ruled out.
+
+  I'd use the longer version in the body of whatever write-up this feeds
+  (methods/results), and the short version if it's a bullet-point summary — the
+  short version keeps the correction visible without the supporting numbers
+  crowding the sentence.
+
+✻ Baked for 11s
+
+❯ update the jet structure finding into the actual README or notes file         
+
+  Searched for 2 patterns, read 1 file, listed 1 directory (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 32 lines
+      798  the QRA wave-amplitude result (see above) remain the stronger 
+            open leads for explaining March's                            
+      799  record persistence specifically -- not AR-ridging strength.   
+      800                                                                
+      801 +**Bottom line on the mechanism thread overall, as of          
+          +2026-11-16.** No single explanation for                       
+      802 +March 2026's 19-day record has been confirmed. What can be    
+          +stated with confidence: the episode                           
+      803 +is **not** associated with a particularly strong atmospheric  
+          +river (IVT magnitude null on every                            
+      804 +test in `CA_ridging_persistence_ivt_seasonality.ipynb`/`CA_ri 
+          +dging_persistence_ivt_pathway_timing.ipynb`,                  
+      805 +box-robust; March's own onset IVT sits at the 74th-77th       
+          +percentile, unremarkable and less extreme                     
+      806 +than WY2026's own weaker January episode), and **not**        
+          +associated with an anomalously *fast*                         
+      807 +upstream jet (domain-mean 300 hPa jet speed at the 31st       
+          +percentile in                                                 
+      808 +`CA_ridging_persistence_drivers_upstream.ipynb`, the weakest  
+          +of WY2026's own four episodes --                              
+      809 +if anything on the slow side, and opposite the                
+          +population-level relationship where a *stronger*              
+      810 +jet predicts *longer* persistence).                           
+      811 +                                                              
+      812 +**This should not be read as "no anomalous upstream jet"      
+          +without qualification, however: jet                           
+      813 +*structure* is the single most extreme diagnostic found       
+          +anywhere in this thread.**                                    
+      814 +`CA_ridging_persistence_quasi_resonance.ipynb`'s double-core  
+          +(waveguide) ratio puts March at the                           
+      815 +**100th percentile** of the 36-year record -- the most        
+          +double-jet-like configuration ever                            
+      816 +observed in this project's data -- and this holds up under a  
+          +5-window robustness sweep (94th-                              
+      817 +100th percentile in 4 of 5 variants), unlike most other       
+          +box/window-dependent diagnostics in this                      
+      818 +thread. The population-level relationship between that ratio  
+          +and duration is itself not settled                            
+      819 +(originally read as significant and backwards -- more         
+          +double-jet structure predicting *shorter*                     
+      820 +persistence -- but that relationship turned out to be a       
+          +window-placement knife-edge and no                            
+      821 +longer clears significance at any of the 5 tested windows),   
+          +so March's own extreme structure is                           
+      822 +a robust fact in search of a confirmed mechanism, not yet a   
+          +validated explanation on its own.                             
+      823 +                                                              
+      824 +**Practical implication for how this project's findings       
+          +should be stated externally:** "no                            
+      825 +anomalously strong AR, no anomalously fast upstream jet" is   
+          +accurate and well-supported; "no                              
+      826 +highly anomalous upstream jet," unqualified, is not -- jet    
+          +*structure* is the most anomalous                             
+      827 +single diagnostic in the entire mechanism thread. The two     
+          +strongest open leads for explaining                           
+      828 +March specifically remain                                     
+          +`CA_ridging_persistence_gap_trough_depth.ipynb`'s             
+          +record-shallow                                                
+      829 +preceding trough (the one mechanism where March's own case    
+          +confirms, not contradicts, a                                  
+      830 +population relationship, though n=19 and doesn't survive      
+          +Bonferroni) and this jet-waveguide                            
+      831 +structure finding -- both flagged as unconfirmed leads, not   
+          +settled causes.                                               
+      832 +                                                              
+      833  ## Method A vs. Method C: cross-cutting comparison            
+      834                                                                
+      835  Both the atmospheric and snow sides define a headline "Method 
+            A" (explicit threshold +                                     
+
+● Let me also check proj_note.ipynb since the README explicitly says it's "the
+  most detailed record" and the project logs dated findings there — worth adding
+  a matching entry for consistency.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Done. I updated both places the README points to:
+
+  README.md — added a new "Bottom line on the mechanism thread overall"
+  synthesis paragraph at the end of the ## Mechanism section (right after the
+  existing AR-ridging sweet-spot bottom line, before ## Method A vs. Method C).
+  It states explicitly:
+  - No anomalously strong AR ✓ (well-supported, box-robust)
+  - No anomalously fast upstream jet ✓ (31st percentile, weakest of WY2026's
+  four episodes)
+  - But jet structure (QRA's double-core/waveguide ratio) is the single most
+  extreme diagnostic in the entire mechanism thread — 100th percentile, robust
+  across a 5-window sweep — and flags that "no highly anomalous upstream jet"
+  unqualified is not accurate
+  - Names the two strongest remaining open leads (gap-trough-depth,
+  jet-waveguide structure)
+
+  proj_note.ipynb — appended a new dated entry ("Nov 16") recording that this
+  gap was caught by external review, what was checked to confirm it, the fix
+  made to the README, and a general lesson for future summaries (check a "not
+  anomalous" claim against every relevant measure of that field, not just the
+  one that happened to be tested first).
+
+  No new analysis was run — this was a documentation/synthesis correction, since
+  the underlying jet-structure finding was already established in the QRA
+  notebook and already in the README's per-notebook detail, just never stated as
+  its own top-level point.
+
+✻ Cogitated for 1m 30s
+
+❯ explain " Names the two strongest remaining open leads (gap-trough-depth,     
+  jet-waveguide structure)"                                                     
+
+● That line refers to the two mechanisms that, out of roughly a dozen tested,
+  are the only ones where March 2026's own case is actually consistent with (not
+  contradicted by) a real statistical pattern — making them the most promising
+  unresolved candidates for explaining the 19-day record persistence.
+
+  1. Gap-trough depth (CA_ridging_persistence_gap_trough_depth.ipynb)
+
+  The idea: between ridging episodes, does the circulation ever relax back to a
+  genuine trough, or does it stay shallow/primed? A shallower trough in the gap
+  before an episode predicts a longer following episode (Z500: rho=0.51,
+  p=0.025, n=19 — doesn't survive Bonferroni correction, so suggestive rather
+  than confirmed).
+
+  Why it's promising for March specifically: the gap immediately preceding the
+  March episode (Mar 2–10) was the shallowest of WY2026's own three gaps
+  (95th-percentile shallow) — and it was immediately followed by the 19-day
+  record. This is the first mechanism in the whole thread where March's own case
+  lines up with the hypothesis instead of being an outlier against it (every
+  other tested mechanism — jet speed, WAF convergence, antecedent snowpack — had
+  March contradicting its own population relationship).
+
+  2. Jet-waveguide structure (CA_ridging_persistence_quasi_resonance.ipynb)
+
+  The idea: quasi-resonant amplification (QRA) — a wave gets trapped by a
+  double-jet waveguide and amplifies in place rather than propagating normally.
+  Measured via a "double-core ratio" of the upstream jet.
+
+  Why it's promising: March's ratio sits at the 100th percentile of the 36-year
+  record — the most double-jet-like configuration ever seen in this project's
+  data — and that holds up across 5 different longitude-window choices
+  (94th–100th percentile in 4 of 5), unlike most other box-dependent diagnostics
+  in this project, which tend to flip sign under small changes in box
+  placement.
+
+  Why "leads" and not "answers": neither is confirmed. The gap-trough
+  relationship is n=19 and doesn't clear a multiple-comparisons bar. The
+  jet-structure finding is a robust fact about March (it really is the most
+  double-jet-like episode on record), but the population-level relationship
+  between that ratio and episode duration is itself unsettled — an earlier
+  reading that found it significant (and pointing the wrong direction, structure
+  predicting shorter persistence) turned out to be a box-placement artifact
+  that doesn't survive a robustness sweep. So you have two real, data-supported
+  observations about March, each still missing the second half of the argument
+  (a confirmed, generalizable relationship connecting the observation to the
+  outcome) that would turn "lead" into "explanation."
+
+✻ Crunched for 11s
+
+❯ 1. A prolonged March Z500/T700 anomaly may combine strong dynamical forcing   
+  over a long period and increased solar radiation to bring the snowpack to the 
+  melting point and beyond. April does not need such strong dynamics and        
+  February does not have sufficient incoming solar radiation. Yes, this is sort 
+  of a sweet spot hypothesis, but not involving IVT upstream.                   
+  2. The March 2026 event was anomalous because of the large-amplitude          
+  trough/ridge on the subtropical jet. Look at the latitude of the trough       
+  upstream of the West Coast in CA_2026_upstream_mechanism_composite.ipynb. The 
+  trough extends south of 20N. Trajectories into this anticyclone are coming    
+  all the way from the deep tropics. This does not mean that moisture is the    
+  reason; but the intensity of the ridging, and its warmth, may be related      
+  directly to the deep tropical connection. I believe this is why potential     
+  temperature on the dynamic tropopause is so extreme for this case.            
+   ? thoughts ?                                                                 
+
+● Let me verify a couple of factual points against the actual code/data before
+  giving a confident take — specifically the domain extent of the upstream
+  fetches and whether PV/theta data exists beyond 2026.
+
+  Read 3 files, ran 4 shell commands (ctrl+o to expand)
+● Good — I pulled up the actual composite plots already in
+  CA_2026_upstream_mechanism_composite.ipynb rather than just reasoning in the
+  abstract. Both hypotheses hold up well against what's there, and neither is
+  already tested by anything in the project. Here's my assessment of each.
+
+  1. Solar radiation × dynamics "sweet spot" (not AR-based)
+
+  This is a genuinely different hypothesis from the AR-ridging sweet spot the
+  project already tested and rejected — and importantly, it isn't contradicted
+  by that rejection. The rejected version claimed upstream AR/IVT magnitude
+  peaks in March; it doesn't (IVT rises monotonically Jan→Apr, no hump,
+  box-robust). Your version never invokes IVT at all — it's about insolation
+  crossing a seasonal threshold while dynamical forcing requirements decline,
+  which is a separate axis entirely.
+
+  It also fits cleanly with what's already established rather than requiring new
+  discovery: the intensity/duration-of-anomaly-needed-to-trigger-melt declines
+  monotonically Feb→Mar→Apr (my CA_snowmelt_intensity_vs_duration_test.ipynb:
+  required intensity 92.5th→90th→84th percentile; the companion duration test:
+  8.5→5.0→3.0 days). Right now the project attributes that decline entirely to
+  Guo & He's snowpack cold-content mechanism — an internal snowpack-state
+  explanation that doesn't actually require solar radiation to be doing
+  anything. Your hypothesis reframes part of that same gradient as an external
+  forcing-side effect: February can produce an anomaly as extreme as March's
+  (single days do reach 2σ+ in February per the historical record), but there
+  may not be enough incoming shortwave yet to convert that anomaly into melt,
+  independent of snowpack state.
+
+  Gap in the project: solar radiation has never been fetched or tested — it's
+  been flagged only as an unaddressed confound (explicitly in two of my caveat
+  sections) and never operationalized. Testing it is straightforward and needs
+  no judgment calls about trough geometry: fetch ERA5 ssrd (or net surface
+  shortwave) over the Sierra box for 1990-2026, build a day-of-year climatology
+  of available insolation, and run a joint model — melt_match ~ 
+  dynamical_anomaly_intensity + climatological_insolation + interaction — across
+  Feb/Mar/Apr. If your hypothesis is right, the interaction term should be
+  doing real work: a given dynamical anomaly should be far more likely to
+  trigger melt once insolation clears some seasonal threshold, separate from and
+  on top of the cold-content effect. This is a clean, no-fetch-complications
+  extension of the notebook I just built.
+
+  2. Deep-tropical connection via equatorward trough extent
+
+  I checked this against the composite plots already generated in
+  CA_2026_upstream_mechanism_composite.ipynb rather than taking it on priors.
+  Looking at the Z300 full-episode composite (Section 1) and the onset-window
+  Z300+IVT composite (Section 3): March's upstream trough axis (~190–210E) does
+  visibly kink equatorward, with the 300 hPa height/jet contours bending down
+  toward the 20–25N range in a way that's more pronounced than the Jan and Late
+  Feb episodes. The fetched domain only goes to 15N, so "south of 20N" is
+  resolvable, not clipped at the edge — good, your observation isn't an artifact
+  of a cut-off domain.
+
+  This is a genuinely new diagnostic axis — nothing already tested measures it.
+  The project has tested trough-to-ridge amplitude in the 40–55N band (found
+  March weakest of the four), NW-Pacific box-mean ridging (repeatedly retracted
+  as box-placement artifacts), WAF convergence (null), the double-jet waveguide
+  ratio (structure, not latitude), and IVT magnitude (null, in fact the point of
+  your caveat — you're explicitly not reviving the moisture argument). None of
+  those is "how far equatorward does the trough reach" or "what air-mass source
+  feeds the ridge." Your mechanism — deep-tropical high-theta/low-PV air
+  advected poleward into the building ridge, raising DT theta directly,
+  independent of how much moisture rides along with it — is conceptually
+  distinct from the moisture-transport tests already run, which is exactly why
+  it survives IVT coming back null everywhere else in this project. It would
+  also directly explain the one finding that's been sitting unexplained since
+  the DT notebook: "March shows the broadest, smoothest northward warm tongue
+  (theta ~330–340K)... a cleaner, more direct version of the amplified-ridge
+  signature" — DT theta that warm is itself suggestive of subtropical/tropical
+  air-mass origin, not just adiabatic compression under an ordinary midlatitude
+  ridge.
+
+  What's testable now vs. what needs new data: the equatorward-extent part can
+  be tested with real statistical power today — upstream_pacific_<year>.nc
+  already covers the full 1990–2026 record down to 15N, so a "southernmost
+  latitude the trough axis reaches" metric could be computed for all 48
+  historical episodes, not just WY2026's four, the same way the project upgraded
+  every other n=4 diagnostic to a full-record test. The DT-theta half is still
+  stuck at n=1 — upstream_pv_theta_*.nc only exists for 2026 — so linking "how
+  far south the trough reaches" to "how extreme DT theta gets" historically
+  would need the same kind of fetch extension already done for upstream_pacific
+  (previously costed in the README at roughly 11GB+63GB and a few hours of
+  compute for a similar extension). A genuine back-trajectory calculation
+  (Davis's own Figs. 9–12) is still explicitly flagged as out of scope.
+
+  I'd rank these as the two best candidate mechanisms raised in this whole
+  thread, and they're compatible with each other and with the two existing open
+  leads (shallow preceding trough, double-jet waveguide structure) rather than
+  competing with them. Want me to build out either as a proper notebook — I'd
+  suggest starting with the equatorward-trough-extent test against the full
+  48-event record, since the data already exists and it's a direct, well-scoped
+  quantitative test?
+
+✻ Churned for 4m 14s
+
+❯ Yes, build the equatorward-trough-extent test against the full 48-event       
+  record.                                                                       
+
+  Read 2 files, ran 2 shell commands (ctrl+o to expand)
+
+● Now I have everything needed. Let me build the notebook, reusing the project's
+  established trough-finding method and extending it with the new meridional
+  (equatorward-extent) diagnostic.
+
+● Write(scratch_build_trough_latitude_notebook.py)
+  ⎿  Wrote 508 lines to scratch_build_trough_latitude_notebook.py
+     """One-off script to assemble
+     CA_ridging_persistence_trough_latitude.ipynb.
+     Not part of the analysis itself -- deleted after the notebook is built
+     and executed.
+     """
+     import json
+
+     def md(src):
+         return {"cell_type": "markdown", "metadata": {}, "source":
+     src.splitlines(keepends=True)}
+     … +704 lines (ctrl+o to expand)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● It ran cleanly on the first try. Let's pull the outputs to see what it
+  actually found.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good — honest, mixed results, much like the rest of this project's mechanism
+  thread. Before writing the conclusion, let me check one more thing: whether
+  the 23% floor-hit rate is itself informative (if long/intense episodes
+  disproportionately hit the domain floor, that's evidence for the hypothesis
+  even though the exact extent is unmeasurable).
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Now let's write the conclusion with real numbers and re-execute the full
+  notebook once to confirm everything is consistent end-to-end.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Clean end-to-end run, no errors. Cleaned up the scratch build script.
+  CA_ridging_persistence_trough_latitude.ipynb is done.
+
+  Bottom line: the hypothesis doesn't hold up as tested, and it's an honest 
+  null, not a weak one.
+
+  - It's a genuinely new, independent signal — essentially uncorrelated
+  (rho≈0.03–0.08) with the already-established "troughy NW Pacific" predictor
+  cluster, so this isn't just re-measuring something the project already found.
+  - But no relationship survives correction. Of 4 pre-registered tests
+  (duration/intensity × Z500/T700), the one nominally significant result (Z500
+  peak intensity, p=0.032) points the wrong direction — a trough staying more
+  confined to midlatitudes associates with slightly higher intensity, not lower.
+  - Duration correlations flip sign across the 5-band sensitivity sweep — the
+  same box/band-placement knife-edge this project has hit repeatedly elsewhere.
+  The intensity correlation stays positive (wrong-direction) across all 5 bands,
+  at least making it a stable description, just not a significant or supportive
+  one.
+  - The 23% floor-censoring (trough reaches beyond the fetched domain's 15N 
+  edge) isn't hiding a masked effect — I checked this directly; floor-hit events
+  are if anything slightly weaker, not stronger.
+  - March 2026 isn't even the standout among its own four WY2026 episodes — its
+  equatorward extent (21.8N) is moderately elevated (60th percentile
+  historically) but the short, unremarkable Late Feb episode reaches at least as
+  far south (hits the domain floor entirely).
+
+  One important scope caveat carried over honestly into the conclusion: this
+  tests the hypothesis's most measurable full-record proxy (CA-box Z500/T700
+  intensity/duration), not the user's more specific causal chain (deep-tropical
+  air → high DT theta → warmer ridge) — that link is still stuck at n=1 because
+  PV/theta data only exists for 2026, unlike Z300 which now covers the full
+  record. Extending that fetch is the clearest next step if the
+  DT-theta-specific version of this idea is worth pursuing further.
+
+  Want me to fold this result into the README's mechanism-thread bottom line,
+  the way I did for the jet-structure finding?
+
+✻ Worked for 10m 39s
+
+❯ Yes, update the README with this result too.                                  
+
+  Read 1 file (ctrl+o to expand)
+
+● Good, I'll insert the new entry right after the QRA entry (line 609) and
+  before gap-trough-depth.
+
+● Update(README.md)
+  ⎿  Added 42 lines
+      607    QRA-consistent evidence anywhere in the mechanism thread,   
+           short of a confirmed                                          
+      608    explanation.** A genuine global-wavenumber test remains the 
+            clearest way to settle                                       
+      609    the regional-proxy question definitively.                   
+      610 +- **`CA_ridging_persistence_trough_latitude.ipynb`** --       
+          +*motivation:* an externally-proposed                          
+      611 +  hypothesis, distinct from the AR/IVT-magnitude angle        
+          +already rejected above: maybe March's                         
+      612 +  ridge was intense and warm not because of moisture          
+          +transport, but because its upstream                           
+      613 +  trough reached unusually far into the subtropics/tropics,   
+          +importing warm, low-PV air whose                              
+      614 +  poleward advection directly built a more amplified, warmer  
+          +ridge (and would explain why                                  
+      615 +  `CA_2026_dynamic_tropopause_diagnosis.ipynb` finds March's  
+          +potential temperature on the                                  
+      616 +  dynamic tropopause so extreme). Visual inspection of        
+      617 +  `CA_2026_upstream_mechanism_composite.ipynb`'s own Z300/IVT 
+          + composites motivated a                                       
+      618 +  quantitative test: March's trough axis does visibly dip     
+          +further equatorward than the Jan                              
+      619 +  and Late Feb episodes', and the fetched domain reaches 15N, 
+          + so the claim is resolvable, not                              
+      620 +  a domain-edge artifact. Builds a new metric -- at each      
+          +event's onset-window trough longitude                         
+      621 +  (found via the already-validated, cos(lat)-weighted 45-55N  
+          +band-mean method from                                         
+      622 +  `CA_2026_upstream_mechanism_composite.ipynb` Section 7),    
+          +the latitude where the meridional                             
+      623 +  Z300 anomaly profile first turns from trough (negative) to  
+          +ridge/background (positive) --                                
+      624 +  against the full 48-event (Z500) / 47-event (T700) record,  
+          +using a new frozen 1990-2025                                  
+      625 +  gridded Z300 climatology (no gridded Z300 climatology       
+          +existed before this notebook). No new                         
+      626 +  fetch. **Status: finished, null -- but a                    
+          +confirmed-independent, not redundant, new                     
+      627 +  diagnostic axis, and March is not a standout on it.** The   
+          +metric is essentially uncorrelated                            
+      628 +  with the strongest member of the already-established        
+          +"troughy NW Pacific" predictor cluster                        
+      629 +  (`CA_ridging_persistence_drivers_upstream.ipynb`'s          
+          +precursor NW-Pac Z300: Z500 rho=-0.03                         
+      630 +  p=0.83, T700 rho=0.08 p=0.59) -- genuinely new information, 
+          + not a sixth view of the same                                 
+      631 +  signal. But none of 4 pre-registered tests                  
+          +(duration/peak-intensity x Z500/T700) clears a                
+      632 +  Bonferroni bar, and the one nominally-significant result    
+          +(Z500 peak intensity, rho=+0.31,                              
+      633 +  p=0.032) points the **wrong** direction -- a trough staying 
+          + *more* confined to midlatitudes                              
+      634 +  associates with slightly *higher*, not lower, intensity. A  
+          +5-band sensitivity sweep finds the                            
+      635 +  duration correlations flip sign with band choice (the same  
+          +box/band-placement knife-edge                                 
+      636 +  found repeatedly elsewhere in this thread), while the       
+          +intensity correlations stay positive                          
+      637 +  (wrong-direction) in every band tested, at least making     
+          +that one result a stable description,                         
+      638 +  not a significant or supportive one. 22 of 95 events (23%)  
+          +have a trough anomaly that never                              
+      639 +  turns positive before the domain's 15N edge -- checked      
+          +directly whether this censoring hides                         
+      640 +  a masked relationship (floor-hit events could be the very   
+          +deepest-reaching, most intense                                
+      641 +  cases the metric can't actually measure): it does not --    
+          +floor-hit events are if anything                              
+      642 +  slightly *less* intense (Z500 Mann-Whitney p=0.027), not    
+          +more. **March 2026 itself is not                              
+      643 +  even the standout among its own four WY2026 episodes**: its 
+          + equatorward extent (21.8N) is                                
+      644 +  moderately elevated (60th percentile of the 48-event        
+          +historical distribution) but the short,                       
+      645 +  unremarkable 7-day Late Feb episode reaches at least as far 
+          + south, hitting the domain floor                              
+      646 +  entirely. Explicitly does not test the hypothesis's most    
+          +specific causal claim (equatorward                            
+      647 +  reach -> DT-theta extremity directly) at full-record power  
+          +-- gridded PV/theta data                                      
+      648 +  (`upstream_pv_theta_<year>.nc`) still only exists for 2026, 
+          + unlike the Z300 field used here,                             
+      649 +  which already covers 1990-2026 -- flagged as the clear next 
+          + step (a fetch extension of                                   
+      650 +  similar scope to the one already done for                   
+          +`upstream_pacific`) if that specific link is worth            
+      651 +  pursuing further.                                           
+      652  - **`CA_ridging_persistence_gap_trough_depth.ipynb`** --      
+           *motivation:* a specific                                      
+      653    refinement of a proposed hypothesis ("repeated ridge        
+           development plus insufficient                                 
+      654    intervening trough passage matters more than                
+           individual-ridge intensity") whose                            
+
+● Now let me update the mechanism-thread "Bottom line" synthesis paragraph to
+  reflect this new (null) result.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 20 lines, removed 2 lines
+      863  longer clears significance at any of the 5 tested windows),   
+           so March's own extreme structure is                           
+      864  a robust fact in search of a confirmed mechanism, not yet a   
+           validated explanation on its own.                             
+      865                                                                
+      866 +**A second externally-proposed hypothesis -- that the         
+          +upstream trough's unusually deep                              
+      867 +equatorward reach, not moisture transport, is what made       
+          +March's ridge so intense and warm --                          
+      868 +was also tested at full-record power and also did not find    
+          +support.**                                                    
+      869 +`CA_ridging_persistence_trough_latitude.ipynb` is a genuinely 
+          + independent diagnostic (its                                  
+      870 +equatorward-extent metric is essentially uncorrelated with    
+          +the already-established "troughy                              
+      871 +NW Pacific" predictor cluster, rho=-0.03/0.08), but none of 4 
+          + pre-registered tests against the                             
+      872 +48-event record clears a Bonferroni bar, the one              
+          +nominally-significant result points the wrong                 
+      873 +direction (a trough staying *more* confined to midlatitudes   
+          +associates with slightly *higher*,                            
+      874 +not lower, intensity), and March 2026 is not even the         
+          +standout among its own four WY2026                            
+      875 +episodes on this measure (the short, unremarkable Late Feb    
+          +episode reaches at least as far                               
+      876 +south). This closes out one more candidate explanation for    
+          +the *intensity/duration* half of the                          
+      877 +question, though it does not directly test the hypothesis's   
+          +more specific claim -- that the                               
+      878 +same equatorward reach explains the extreme potential         
+          +temperature found on the dynamic                              
+      879 +tropopause -- which remains untestable at full-record power   
+          +until the PV/theta fetch is                                   
+      880 +extended beyond its current 2026-only coverage.               
+      881 +                                                              
+      882  **Practical implication for how this project's findings       
+           should be stated externally:** "no                            
+      883  anomalously strong AR, no anomalously fast upstream jet" is   
+           accurate and well-supported; "no                              
+      884  highly anomalous upstream jet," unqualified, is not -- jet    
+           *structure* is the most anomalous                             
+      885  single diagnostic in the entire mechanism thread. The two     
+           strongest open leads for explaining                           
+      886  March specifically remain                                     
+           `CA_ridging_persistence_gap_trough_depth.ipynb`'s             
+           record-shallow                                                
+      887  preceding trough (the one mechanism where March's own case    
+           confirms, not contradicts, a                                  
+      888 -population relationship, though n=19 and doesn't survive      
+          -Bonferroni) and this jet-waveguide                            
+      889 -structure finding -- both flagged as unconfirmed leads, not   
+          -settled causes.                                               
+      888 +population relationship, though n=19 and doesn't survive      
+          +Bonferroni) and the jet-waveguide                             
+      889 +structure finding -- both flagged as unconfirmed leads, not   
+          +settled causes. The upstream trough's                         
+      890 +equatorward reach, tested above, can now be set aside as a    
+          +driver of CA-box intensity/duration,                          
+      891 +though its possible link to DT-theta extremity specifically   
+          +remains open and untested.                                    
+      892                                                                
+      893  ## Method A vs. Method C: cross-cutting comparison            
+      894                                                                
+
+● Done. The README now has two additions:
+
+  1. A new per-notebook entry for CA_ridging_persistence_trough_latitude.ipynb
+  (inserted after the QRA entry, in the established style) — full write-up with
+  the motivation, method, and all the numbers: the independence check vs. the
+  existing predictor cluster, the 4 null/wrong-direction tests, the
+  band-sensitivity sign-flip, the floor-censoring check, and March's
+  non-standout ranking.
+  2. An update to the mechanism-thread "Bottom line" — a new paragraph noting
+  this second externally-proposed hypothesis was also tested at full-record
+  power and also didn't hold up, plus a tweak to the closing "practical
+  implication" paragraph so it now explicitly states the equatorward-reach idea
+  can be set aside as a driver of intensity/duration, while flagging that its
+  more specific DT-theta link is still untested (blocked on the same PV/theta
+  fetch-extension gap noted in the notebook's own conclusion).
+
+  Both edits are consistent with the project's existing style — dense,
+  numbers-first, explicit about what's settled vs. still open, and clear about
+  what would be needed to test the remaining untested piece.
+
+✻ Baked for 1m 4s
+
+❯ git add README.md CA_ridging_persistence_trough_latitude.ipynb                
+
+  Ran 1 shell command (ctrl+o to expand)
+● Staged both files:
+
+  - A  CA_ridging_persistence_trough_latitude.ipynb (new)
+  - M  README.md
+
+  Note CA_snowmelt_intensity_vs_duration_test.ipynb from earlier in this session
+  is still untracked — let me know if you want that staged too, or want a
+  commit made now.
+
+✻ Sautéed for 5s
+
+❯ yes, stage that one too and commit                                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All three are staged. Now committing.
+
+  Committed 96fa892 (ctrl+o to expand)
+
+● Committed as 96fa892. That commit is clean — just the two new notebooks and
+  the README update, nothing else pulled in.
+
+  The remaining modified notebooks (pre-existing changes from before this
+  session) and the untracked .txt session-log files were left alone, as they
+  were at the start — let me know if you'd like those addressed too.
+
+✻ Sautéed for 11s
+
+❯ diff those remaining notebooks before deciding what to do                     
+
+  Ran 10 shell commands (ctrl+o to expand)
+
+● Here's what the diffs actually show, grouped by what's really going on:
+
+  1. No real change — CA_ridging_persistence_central_pacific_template.ipynb
+  The only diff is a kernel-version metadata string ("version": "3.11.15" →
+  "3.10.13"). Zero content change.
+
+  2. Fully re-executed, conclusions unchanged — 5 files:
+  CA_2026_upstream_mechanism_composite.ipynb,
+  CA_2026_dynamic_tropopause_diagnosis.ipynb,
+  CA_z500_t700_blocking_events_detrend_3day.ipynb,
+  CA_ridging_persistence_ivt_pathway_timing.ipynb,
+  CA_ridging_persistence_ivt_seasonality.ipynb.
+
+  Each gained the same PROJ_DATA pin boilerplate already standard everywhere
+  else in this project, then was genuinely re-run (execution_count sequence
+  preserved end-to-end). The only output differences are floating-point-level
+  noise — e.g. Z300 composite means off by fractions of a meter out of
+  ~9000-9500m (upstream_mechanism_composite), one pandas print-formatting space,
+  a new pandas FutureWarning about concat with empty columns (newer pandas
+  version), cosmetic xarray-repr CSS differences. I checked every headline
+  number these notebooks actually report in prose — e.g. "Late Feb ranks above
+  March in 27/27 box choices" — and none of them changed. This is just
+  re-execution drift, not new analysis.
+
+  3. Edited but never re-run — 3 files, left in an inconsistent state:
+  CA_z500_t700_methodA_vs_methodB.ipynb,
+  CA_z500_t700_blocking_events_mindur_comparison.ipynb, plot_ca_box_map.ipynb.
+
+  Same PROJ_DATA line was added to one cell, but that cell's execution_count is
+  now None and (for the fourth file below) its output was wiped — meaning it was
+  edited via script, not actually run, while the rest of each notebook still
+  shows outputs from the old pre-edit run. Harmless in substance (nothing
+  downstream depends on that cell's own printed output) but the notebook file is
+  currently self-inconsistent.
+
+  4. Same issue, plus a lost print line — 
+  CA_z500_t700_methodC_5daymean_std.ipynb. Identical story to bucket 3, except
+  this one's edited cell also lost its output entirely (print(f'CLIM_WINDOW=... 
+  ROLL_WINDOW=...') → blank).
+
+  My recommendation: buckets 1–2 (6 files) are safe to commit as-is — nothing to
+  decide. Buckets 3–4 (4 files) would be cleaner to actually re-execute first,
+  so every notebook is in a consistent, fully-run state rather than one with a
+  dangling never-run cell — I can do that the same way I did for the two
+  notebooks I built this session (jupyter execute --inplace).
+
+● User answered Claude's questions:
+  ⎿  · How do you want to handle the 4 files that were edited (PROJ_DATA line 
+     added) but never re-executed? → Re-execute all 4, then commit everything
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Good, cartopy is available. Let me re-execute the four affected notebooks.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All four executed cleanly. Let me verify there are no errors and that
+  execution counts are now consistent throughout each file.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All four are clean and fully executed now. Let me do a final sanity check that
+  headline conclusions are still unchanged (same spot-check approach as
+  before), then commit everything.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Confirmed — same event counts (226, 95), same conclusions; the only
+  differences are the intended PROJ-warning silencing and harmless
+  environment-version noise (pandas FutureWarning appearing/disappearing, xarray
+  repr HTML). Safe to commit all 10.
+
+  Committed cdfe9c9 (ctrl+o to expand)
+
+● Committed as cdfe9c9. Working tree is now clean except for the untracked .txt
+  session-log files, which were there at the start of this conversation and
+  untouched throughout. Let me know if you'd like those addressed (e.g.,
+  gitignored, moved, or left as-is).
+
+✻ Cooked for 4m 46s
+
+❯ build  1. Solar radiation × dynamics "sweet spot" (not AR-based) test ?       
+  Ran 4 shell commands (ctrl+o to expand)
+
+● Write(get_ssrd_sierra.py)
+  ⎿  Wrote 123 lines to get_ssrd_sierra.py
+     #!/usr/bin/env python3
+     # Ming Ge / Claude, Nov 2026
+     #
+     # Extract daily-total surface solar radiation downwards (SSRD, J/m^2),
+     Sierra-box
+     # cosine-latitude-weighted average, for January-April of a single
+     year, from the
+     # ERA5 accumulated surface-forecast archive.
+     #
+     # Built to test a "solar radiation x dynamics sweet spot" hypothesis
+     … +148 lines (ctrl+o to expand)
+
+  Listed 1 directory, ran 8 shell commands (ctrl+o to expand)
+
+● Update(get_ssrd_sierra.py)
+  ⎿  Added 22 lines, removed 7 lines
+      44  MONTHS = [1, 2, 3, 4]                                          
+      45                                                                 
+      46                                                                 
+      47 -def load_fhr12(year, month, varcode, varname):                 
+      48 -    """Load forecast_hour=12 (12-hour accumulation total) over 
+         - the Sierra box for                                            
+      49 -    every forecast_initial_time (06Z and 18Z) in a given       
+         -year-month."""                                                 
+      47 +def load_half_day_total(year, month, varcode, varname):        
+      48 +    """Load the full 12-hour total (sum of all 12              
+         +forecast_hour steps) over the                                  
+      49 +    Sierra box for                                             
+         +every forecast_initial_time (06Z and 18Z) in a given           
+         +year-month.                                                    
+      50 +                                                               
+      51 +    IMPORTANT, found while building this script: despite the   
+         +"accumu" stream name                                           
+      52 +    and get_precip_sf_ca.py's convention of reading only       
+         +forecast_hour=12,                                              
+      53 +    this archive's forecast_hour axis is NOT                   
+         +cumulative-from-init for SSRD -- each                          
+      54 +    step holds that specific hour's own (de-accumulated)       
+         +total, not a running sum.                                      
+      55 +    Confirmed three ways: (1) a single grid point's            
+         +hour-by-hour SSRD profile                                      
+      56 +    across one 12-hour window rises then falls back to exactly 
+         + 0 by the window's                                             
+      57 +    end, which a non-decreasing running total cannot do; (2)   
+         +the file's own                                                 
+      58 +    `maximum_value` attribute (4.68e6 J/m^2, i.e. ~1300 W/m^2  
+         +average over 1 hour)                                           
+      59 +    matches a single clear-sky hour's peak irradiance, not a   
+         +plausible 12-hour                                              
+      60 +    total (which would need to be at least 12x larger); (3)    
+         +LSP (precipitation)                                            
+      61 +    shows the same rise-then-fall, non-monotonic pattern in    
+         +the same archive,                                              
+      62 +    suggesting get_precip_sf_ca.py's existing                  
+         +forecast_hour=12-only convention                               
+      63 +    may undercount daily precip/snowfall totals by a similar   
+         +factor -- flagged                                              
+      64 +    separately, not fixed here (out of scope for this script). 
+      65 +    """                                                        
+      66      pattern = os.path.join(dir_era5, f'{year}{month:02d}',     
+          f'e5.oper.fc.sfc.accumu.{varcode}.ll025sc.*.nc')               
+      67      flnms = sorted(glob.glob(pattern))                         
+      68      if not flnms:                                              
+     ...
+      56      for f in flnms:                                            
+      57          with xr.open_dataset(f) as ds:                         
+      58              da = ds[varname].sel(                              
+      59 -                forecast_hour=12,                              
+      59                  latitude=slice(LAT_N, LAT_S),                  
+      60                  longitude=slice(LON_W, LON_E),                 
+      61 -            ).load()                                           
+      61 +            ).sum(dim='forecast_hour').load()                  
+      62              das.append(da)                                     
+      63      return xr.concat(das,                                      
+          dim='forecast_initial_time').sortby('forecast_initial_time')   
+      64                                                                 
+      65                                                                 
+      66  def daily_total_box_mean(year, varcode, varname, out_name):    
+      67 -    """Sum the 06Z and 18Z 12-hour accumulations               
+         - for each calendar day, across all                             
+      67 +    """Sum the 06Z and 18Z 12-hour totals                      
+         + for each calendar day, across all                             
+      68      of Jan-Apr for one year, cosine-latitude-weighted box      
+          mean. Returns a (time,)                                        
+      69      DataArray in the field's native accumulated units, one     
+          value per complete                                             
+      70      calendar day."""                                           
+      71 -    month_das = [load_fhr12                                    
+         -(year, m, varcode, varname) for m in MONTHS]                   
+      71 +    month_das = [load_half_day_total                           
+         +(year, m, varcode, varname) for m in MONTHS]                   
+      72      month_das = [d for d in month_das if d is not None]        
+      73      da = xr.concat(month_das,                                  
+          dim='forecast_initial_time').sortby('forecast_initial_time')   
+      74                                                                 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I need to pause and flag something significant I found while building this.
+
+  The solar-radiation fetch works, but surfaced a likely bug in the existing, 
+  already-validated precipitation/snowfall extraction (get_precip_sf_ca.py), 
+  used throughout this project.
+
+  I initially wrote the SSRD fetch by copying get_precip_sf_ca.py's convention
+  exactly: read forecast_hour=12 from each 06Z/18Z forecast init and treat it as
+  "the 12-hour accumulated total." For SSRD this gave absurdly low values
+  (~125-275 kWh/m²/day equivalent... actually ~10-15 W/m² 24-hr average in
+  January, roughly 8-10x too low for Sierra California). I checked why directly
+  against the raw archive and confirmed, three independent ways, that this 
+  archive's forecast_hour steps are NOT cumulative-from-init — each step holds 
+  only that specific hour's own value, not a running total:
+
+  1. A single grid point's hour-by-hour SSRD profile rises through the morning
+  then falls back to exactly 0 by hour 12 — a true non-decreasing running total
+  physically cannot do this.
+  2. The file's own maximum_value metadata (4.68×10⁶ J/m², ≈1300 W/m² over one
+  hour) matches a single clear-sky hour's peak, not a plausible 12-hour total
+  (which would need to be ≥12x larger).
+  3. The precipitation field (LSP) in the same archive shows the identical 
+  rise-then-fall, non-monotonic pattern — the same signature.
+
+  Fixed my own script to sum all 12 forecast-hour steps per init instead of
+  reading only hour=12; after the fix, Sierra SSRD averages ~126 W/m² in January
+  and ~276 W/m² in April — physically sensible and a believable seasonal rise.
+  Before the fix it was off by roughly an order of magnitude.
+
+  The concern: get_precip_sf_ca.py — used for every precip/snowfall "percent of
+  normal" check in the blocking-event notebooks — reads only forecast_hour=12
+  from each init, exactly the pattern that was wrong for SSRD. If precip has the
+  same per-step (not cumulative) convention, those daily totals may be
+  capturing only the last hour of each 12-hour window, not the full day — a real
+  risk to numbers already published in multiple notebook conclusions, though
+  since it's used as a ratio to its own identically-computed climatological
+  baseline, the directional conclusions (e.g. "precip collapses to ~5% of normal
+  during ridging events") are more likely to survive than the absolute
+  magnitudes are.
+
+  I have not touched get_precip_sf_ca.py or re-run anything that depends on it —
+  this is squarely outside what was asked. I'm flagging it now because it's a
+  significant, independent discovery that affects other parts of this project.
+
+● User answered Claude's questions:
+  ⎿  · How do you want to handle the likely precip/snowfall extraction bug? → 
+     Verify and fix now, then continue
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Confirmed conclusively — mean(hour12)/mean(sum of all 12 hours) ≈ 0.077,
+  almost exactly 1/12, and 16% of hour-to-hour steps show real decreases (up to
+  5mm in a single step) that a true running total cannot produce. The
+  precip/snowfall extraction has been capturing roughly 1/12th of the true daily
+  total. Let me fix it and find everything downstream that depends on it.
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● Update(get_precip_sf_ca.py)
+  ⎿  Added 19 lines, removed 4 lines
+      39                                                                 
+      40                                                                 
+      41  def load_fhr12(year, month, varcode, varname):                 
+      42 -    """Load forecast_hour=12 (12-hour accumulation total) over 
+         - the CA box for                                                
+      43 -    every forecast_initial_time (06Z and 18Z) in a given       
+         -year-month."""                                                 
+      42 +    """Load the full 12-hour total (sum of all 12              
+         +forecast_hour steps) over the CA                               
+      43 +    box for                                                    
+         +every forecast_initial_time (06Z and 18Z) in a given           
+         +year-month.                                                    
+      44 +                                                               
+      45 +    [Fixed 2026-11-16] Previously read only forecast_hour=12   
+         +and treated it as "the                                         
+      46 +    12-hour accumulation total" -- wrong. This archive's       
+         +forecast_hour axis is NOT                                      
+      47 +    cumulative-from-init for these accumu-stream fields: each  
+         +step holds only that                                           
+      48 +    specific hour's own (de-accumulated) value. Confirmed      
+         +directly: across a CA-box                                      
+      49 +    month of LSP, 16% of hour-to-hour steps show a real        
+         +decrease (up to -5mm in a                                      
+      50 +    single step, impossible for a true non-decreasing running  
+         +total), and                                                    
+      51 +    mean(hour12)/mean(sum of all 12 hours) = 0.077, almost     
+         +exactly 1/12 -- hour12                                         
+      52 +    was capturing roughly one hour's share of the day, not the 
+         + whole day. Every                                              
+      53 +    `precip_sf_ca_<year>.nc` file built before this fix        
+         +undercounted daily                                             
+      54 +    precipitation/snowfall by a similar factor; see            
+         +get_ssrd_sierra.py's docstring                                 
+      55 +    for the independent confirmation that caught this (via     
+         +SSRD's physically                                              
+      56 +    impossible rise-then-fall-to-zero profile within a single  
+         +forecast window) and                                           
+      57 +    the README/proj_note.ipynb for which downstream notebook   
+         +conclusions were                                               
+      58 +    re-checked against the fix.                                
+      59 +    """                                                        
+      60      pattern = os.path.join(dir_era5, f'{year}{month:02d}',     
+          f'e5.oper.fc.sfc.accumu.{varcode}.ll025sc.*.nc')               
+      61      flnms = sorted(glob.glob(pattern))                         
+      62      if not flnms:                                              
+     ...
+      50      for f in flnms:                                            
+      51          with xr.open_dataset(f) as ds:                         
+      52              da = ds[varname].sel(                              
+      53 -                forecast_hour=12,                              
+      53                  latitude=slice(LAT_N, LAT_S),                  
+      54                  longitude=slice(LON_W, LON_E),                 
+      55 -            ).load()                                           
+      55 +            ).sum(dim='forecast_hour').load()                  
+      56              das.append(da)                                     
+      57      return xr.concat(das,                                      
+          dim='forecast_initial_time').sortby('forecast_initial_time')   
+      58                                                                 
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(get_precip_sf_ca.py)
+  ⎿  Added 11 lines, removed 8 lines
+       6  # bounding box, for January-May of a single year, from the     
+          ERA5 accumulated                                               
+       7  # surface-forecast archive.                                    
+       8  #                                                              
+       9 -# ERA5 forecast-accumulated fields reset every 12 hours (inits 
+         -at 06Z/18Z,                                                    
+      10 -# each accumulating hourly for 12 steps). A calendar "day"     
+         -here is therefore                                              
+      11 -# a 06Z-to-06Z(next day) window: value at forecast_hour=12 of  
+         -the 06Z init                                                   
+      12 -# (06Z-18Z) plus forecast_hour=12 of the 18Z init (18Z-06Z     
+         -next day). This is                                             
+      13 -# the standard ECMWF accumulation-stitching convention for     
+         -this production                                                
+      14 -# stream, not an arbitrary choice -- see get_precip_sf_ca test 
+         - validation                                                    
+      15 -# (box-mean precip drops to ~0 exactly during the              
+         -independently-detected                                         
+      16 -# Jan 8-11 1990 Z500 ridging event).                           
+       9 +# ERA5 forecast-accumulated fields reset every 12 hours (inits 
+         +at 06Z/18Z). A                                                 
+      10 +# calendar "day" here is a 06Z-to-06Z(next day) window: the    
+         +full 12-hour total of                                          
+      11 +# the 06Z init (06Z-18Z) plus the full 12-hour total of the    
+         +18Z init (18Z-06Z next                                         
+      12 +# day). [Fixed 2026-11-16] The 12-hour total is the SUM of all 
+         + 12 forecast_hour                                              
+      13 +# steps, not just forecast_hour=12 -- this archive's           
+         +forecast_hour axis holds each                                  
+      14 +# step's own de-accumulated value, not a running total from    
+         +the forecast init (see                                         
+      15 +# load_fhr12's docstring for how this was confirmed). The      
+         +original                                                       
+      16 +# forecast_hour=12-only validation (box-mean precip ~0 during  
+         +the independently-                                             
+      17 +# detected Jan 8-11 1990 Z500 ridging event) didn't catch      
+         +this, because a dry                                            
+      18 +# stretch reads as ~0 under either interpretation -- it wasn't 
+         + a discriminating                                              
+      19 +# test.                                                        
+      20  #                                                              
+      21  # Usage:  python get_precip_sf_ca.py <year>                    
+      22  #                                                              
+  Ran 4 shell commands (ctrl+o to expand)
+
+● While the re-fetches run in the background (~15 min for solar, ~55 min for
+  precip), let me pull up the exact dry/wet rain-on-snow classification code in
+  CA_snowmelt_events_detrend_5day.ipynb to understand what needs re-checking.
+
+  Searched for 1 pattern, read 1 file, listed 1 directory (ctrl+o to expand)
+
+● Both fetches are progressing (6/37 SSRD, 5/37 precip done so far). I'll wait
+  for them to complete rather than poll further.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Both data fetches (solar radiation and the corrected precipitation/snowfall
+  re-extraction) are running in the background — this will take a while (~15 min
+  for solar, ~55 min for precip). I'll let you know as soon as they're done and
+  then move on to re-checking the affected notebooks and building the
+  solar-radiation test.
+
+✻ Worked for 15m 34s
+
+※ recap: We're fact-checking and extending the AR/CA snowpack project's findings; while re-fetching corrected solar-radiation and precipitation data in the background, next I'll re-check the notebooks that depend on precipitation data, then build the solar-radiation vs dynamics test. (disable recaps in /config)
+
+● Background command "cd /glade/u/home/mingge/ERA5/AR_CA_PROJ
+cat &gt; /tmp/fetch_ssrd.sh &lt;&lt; 'EOF'
+#!/bin/bash
+for y in $(seq 1991 2026); do
+  echo "=== ssrd $y ==="
+  /glade/work/mingge/conda-envs/claude_test/bin/python3 get_ssrd_sierra.py $y
+done
+echo "SSRD_FETCH_DONE"
+EOF
+chmod +x /tmp/fetch_ssrd.sh
+/tmp/fetch_ssrd.sh &gt; /tmp/fetch_ssrd.log 2&gt;&amp;1" completed (exit code 0)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All 37 years of SSRD are fetched and clean (no NaNs, sane range: ~2.6-30
+  MJ/m²/day). Now waiting on the precip re-fetch to finish.
+
+  Listed 1 directory (ctrl+o to expand)
+
+● 22 of 37 precip years done — still running. I'll wait for the completion
+  notification.
+
+✻ Cooked for 12s
+
+❯ wait for it to finish, then re-run the three affected notebooks               
+
+● Understood — waiting for the background precip fetch (blqli9mbo) to finish
+  before re-executing the three affected notebooks.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Still waiting on the precip fetch (blqli9mbo) to complete — I'll resume
+  automatically once the completion notification arrives.
+
+✻ Sautéed for 6s
