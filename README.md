@@ -785,6 +785,51 @@ Section 8's own numbers.
   explicitly as a lead worth a larger/more rigorous follow-up
   (n=19 is small, doesn't survive correction, T700 doesn't confirm), not a settled
   explanation -- but the most promising candidate this mechanism thread has produced.
+- **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
+  methodological refinement of the gap-depth result above, proposed to resolve an
+  ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
+  physically different situations -- a genuinely persistent background regime (the
+  large-scale circulation keeps a ridge-like spatial structure throughout the gap,
+  just below threshold) or a sequence of individually ordinary ridges separated by a
+  real but mild trough (a structurally different pattern, just not very deep).
+  Distinguishing them needs the **full spatial pattern**, not a box average. Builds a
+  new predictor, `pattern_corr_z300`/`pattern_corr_jet`: the cos(lat)-weighted spatial
+  correlation between each gap's own Z300/jet anomaly map (relative to a new gridded
+  1990-2025 climatology, no new fetch -- Z300/U300/V300 already in
+  `upstream_pacific_<year>.nc`) and the onset-window anomaly map of the episode that
+  follows it. High correlation = the gap looks like a weaker version of the same
+  standing pattern that reappears as the next ridge; low/negative = a structurally
+  different pattern passed through. Computed for all 19 fit-period gaps plus WY2026's
+  three. **Two honest substitutions stated up front:** Z300 stands in for Z500 (this
+  project's only wide-domain geopotential field, same convention as every other
+  upstream composite notebook); and the gridded climatology is *not* detrended
+  (grid-point-wise Theil-Sen over ~88,000 points was judged too large a compute cost
+  for this check) -- a sanity check found this leaves a real, non-negligible
+  +92.5 m uniform warm bias in 2026's raw Jan-Apr-mean anomaly, consistent with a
+  genuine secular Z300 trend this notebook doesn't remove, though the pattern-
+  correlation metric itself explicitly demeans each map before correlating, which
+  should substantially (not perfectly) cancel a spatially-uniform bias out of the
+  ranking results below. **Status: finished -- population-level support is suggestive
+  only (same status as the original gap-depth finding), but the WY2026 case-level
+  result is new, specific, and shows the three gaps are not alike.** `pattern_corr_jet`
+  is nominally significant (rho=0.481, p=0.037, n=19) but not Bonferroni-robust;
+  `pattern_corr_z300` is weaker (rho=0.355, p=0.136) and substantially collinear with
+  the existing `gap_min_sanom` (rho=0.663, p=0.002) -- a refinement of the same signal,
+  not an independent confirmation. **The WY2026-specific finding is the clearest result
+  in this entry:** the gap immediately preceding March (Mar 2-10) has
+  `pattern_corr_z300` = 0.74, the single highest value of any gap-to-episode
+  transition in the 36-year, 19-gap record (100th percentile) -- its entire upstream
+  spatial pattern, not just its CA-box mean, already resembled the ridge that
+  followed it more than any historical gap ever has. The gap before the short,
+  non-record Late Feb episode (Feb 6-22) is the clean within-season counter-example:
+  a genuinely deep box-mean trough (-2.05 sigma, the deepest of WY2026's own three)
+  paired with an unremarkable pattern correlation (0.41, 58th percentile) -- the
+  structurally-different, real-reset case. **WY2026 itself contains both behaviors**,
+  not one uniformly "stuck" season -- the specific transition into the record March
+  episode shows persistent-regime characteristics the season's other two transitions
+  don't share as strongly, strengthening (not merely restating) the existing
+  gap-trough-depth lead specifically for March. See the notebook's own conclusion for
+  the full WY2026 comparison table and caveats.
 - **`CA_ridging_persistence_compound_conjunction.ipynb`** -- *motivation:* three
   separate notebooks (QRA jet-waveguide structure, this gap-trough-depth result, and
   `CA_ridging_persistence_dt_theta.ipynb`) each found March 2026 to be a genuine
