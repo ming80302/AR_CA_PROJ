@@ -1,0 +1,27 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Nov 2026
+### Extract CA-box SSHF/SLHF/SWVL1 (Jan-Apr) for one year per array index --
+### full-record fetch (1990-2025) to test a within-episode land-atmosphere
+### feedback hypothesis for ridging persistence. See get_land_atm_ca.py's
+### header and README's "Mechanism" section for motivation; a single test
+### year (2026) ran interactively first (~90s, physically sensible values)
+### before committing to the full array.
+
+#PBS -N get_land_atm_ca
+#PBS -A P66770001
+#PBS -l select=1:ncpus=4
+#PBS -l walltime=01:00:00
+#PBS -q casper
+#PBS -J 1990-2025
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/get_land_atm_ca_^array_index^.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+exe=/glade/u/home/mingge/ERA5/AR_CA_PROJ/get_land_atm_ca.py
+python $exe $PBS_ARRAY_INDEX

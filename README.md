@@ -542,6 +542,41 @@ Section 8's own numbers.
   same PDO/ENSO background state already implicated elsewhere rather than a causal
   effect of snow abundance itself. Sets aside this specific (depletion-priming) form
   of land-atmosphere feedback as an explanation for March.
+- **`CA_ridging_persistence_land_atm_flux.ipynb`** -- *motivation:* the notebook above
+  tests *inter*-episode priming (does one episode's snowmelt prime the *next* one);
+  this tests the more classic *within*-episode version directly -- does a ridging
+  episode's own surface drying (less evapotranspiration, more sensible heating)
+  progressively reinforce its own persistence? -- using actual ERA5 surface energy
+  flux (SSHF, SLHF) and top-layer soil moisture (SWVL1) over this project's own CA
+  box (`get_land_atm_ca.py`, `job_array_get_land_atm_ca.pbs`, 1990-2026, no prior
+  fetch covered these fields over this box), not the Sierra snow network. Three
+  predictor families per field (mean-during-episode and full-episode trend, both
+  mechanically ambiguous about causality direction since a longer episode has more
+  days to accumulate a trend in; and a first-5-day leading trend, the one design
+  that isn't mechanically contaminated this way) x 3 fields x 2 event variables = 18
+  pre-registered tests. **Status: finished -- not supported, and internally
+  inconsistent where it looked promising.** None of the 18 clears a Bonferroni bar
+  (0.0028); the 4 that clear an uncorrected 0.05 contradict each other rather than
+  building one story -- SSHF and SLHF trend-based results both run positive for
+  T700 (rho=0.41 p=0.0046 and rho=0.34 p=0.019), but a real soil-drying feedback
+  should show them moving in *opposite* directions (SLHF weakening alongside SSHF
+  *strengthening*, not both drifting the same way), and the one mean-based result
+  (Z500 slhf_sanom_mean, rho=-0.32, p=0.024) runs backwards from the hypothesis
+  entirely (wetter, not drier, episodes last longer). Soil moisture itself -- the
+  most direct test of "did the land actually dry out" -- shows no relationship to
+  duration in any of its three forms for either variable (p=0.16-0.57 throughout).
+  The one first-5-day leading-indicator result that clears 0.05 (T700 SSHF,
+  rho=0.29, p=0.046) is the one pointing the wrong direction. **March 2026 itself is
+  unremarkable on essentially every flux metric, except one: its own mean soil-
+  moisture anomaly during the 19-day episode is the single driest of any Method A
+  event in the 36-year, 48-event record (0th percentile)** -- a real, striking fact,
+  joining DT-theta extremity, jet-waveguide structure, and gap-trough depth as a
+  population-level extreme about March specifically with no validated causal
+  relationship attached to it. Net: two independent tests of land-atmosphere
+  feedback, by two different methods (Sierra SWE network vs. direct ERA5 CA-box
+  flux/soil-moisture fields), both fail to find a reinforcing relationship -- this
+  class of explanation can be set aside with reasonable confidence, even though
+  March's land surface really was parched during the record episode.
 - **`CA_ridging_persistence_quasi_resonance.ipynb`** -- *motivation:* tests quasi-
   resonant amplification (QRA; Petoukhov et al. 2013, Coumou et al. 2014) -- a
   specific, formal mechanism distinct from two prior null results that sound similar:
@@ -1069,17 +1104,22 @@ correctly rule out.
 
 **Practical implication for how this project's findings should be stated externally:** "no
 anomalously strong AR, no anomalously fast upstream jet, no population-level support for the
-trough-equatorward-reach-to-DT-theta hypothesis, and no evidence that March's extreme
-diagnostics compounded each other's effect" are all accurate and well-supported; "no highly
-anomalous upstream jet" and "no extreme dynamic-tropopause signature," both unqualified, are
-not -- jet *structure* and DT-*theta* are the two most anomalous single diagnostics in the
-entire mechanism thread, each a record in its own right, neither yet linked to a confirmed
-population-level cause, and neither shown to interact with the other or with gap-trough depth.
-The three strongest open leads for explaining March specifically remain
+trough-equatorward-reach-to-DT-theta hypothesis, no evidence that March's extreme diagnostics
+compounded each other's effect, and no support for either an inter-episode (Sierra-snowpack-
+priming) or within-episode (direct ERA5 surface-flux) land-atmosphere feedback" are all accurate
+and well-supported; "no highly anomalous upstream jet" and "no extreme dynamic-tropopause
+signature," both unqualified, are not -- jet *structure* and DT-*theta* are the two most
+anomalous single diagnostics in the entire mechanism thread, each a record in its own right
+(though jet structure's own population-level relationship is now a confirmed, Bonferroni-robust
+*backwards* one as of the 2026-11-25 full-circle re-test, not an open lead -- see that notebook's
+entry above), neither shown to interact with the other or with gap-trough depth. The strongest
+open lead for explaining March specifically remains
 `CA_ridging_persistence_gap_trough_depth.ipynb`'s record-shallow preceding trough (the one
 mechanism where March's own case confirms, not contradicts, a population relationship, though
-n=19 and doesn't survive Bonferroni), the jet-waveguide structure finding, and the DT-theta
-record -- each still an independent, unconfirmed lead, not a settled cause, and not (per the
+n=19 and doesn't survive Bonferroni); DT-theta's record extremity is a real, striking fact about
+March but, like March's own record-dry soil moisture during the episode, still lacks any
+confirmed population-level relationship to duration -- each still an independent, unconfirmed
+lead, not a settled cause, and not (per the
 test above) parts of one combined story. The upstream trough's equatorward reach, as
 operationalized in this project, can now be set aside entirely as a driver of either CA-box
 intensity/duration or DT-theta extremity.
@@ -1234,6 +1274,7 @@ summary:
 | `get_mjo_enso_pdo_indices.py` | NOAA PSL (public, no ERA5/station data) | `oni_index.csv`, `pdo_index.csv`, `omi_index.csv` -- ENSO/PDO/MJO background-state indices, for `CA_ridging_persistence_background_state.ipynb` |
 | `get_upstream_wavenumber_test.py` | ERA5 pressure levels | `upstream_wavenumber_test_2026.nc` -- single-year size/cost check (Z300/U300/V300, full 0-360E circle) ahead of the full-record fetch below; confirmed the ~15 GB estimate to within 5% (416.8 MB for one year) |
 | `get_upstream_wavenumber.py` | ERA5 pressure levels | `upstream_wavenumber_<year>.nc` (Z300, U300, V300 over a full longitude circle, 15-65N), for `CA_ridging_persistence_quasi_resonance.ipynb` Section 7's genuine zonal wavenumber decomposition -- replaces the 140-250E regional-sector proxy used in that notebook's Sections 2-5b |
+| `get_land_atm_ca.py` | ERA5 accumulated surface-forecast (SSHF, SLHF) + surface analysis (SWVL1) | `land_atm_ca_<year>.nc` (CA-box daily sensible/latent heat flux and top-layer soil moisture, 1990-2026), for `CA_ridging_persistence_land_atm_flux.ipynb`'s within-episode land-atmosphere feedback test |
 
 `job_array_get_z500_t700_ca.pbs` / `job_array_get_precip_sf_ca.pbs` run the two ERA5
 fetch scripts as PBS job arrays (one task per water year) on Casper.
