@@ -577,6 +577,34 @@ Section 8's own numbers.
   flux/soil-moisture fields), both fail to find a reinforcing relationship -- this
   class of explanation can be set aside with reasonable confidence, even though
   March's land surface really was parched during the record episode.
+- **`CA_ridging_persistence_strat_polar.ipynb`** -- *motivation:* stratospheric
+  polar-vortex disruptions (sudden stratospheric warmings, weak-vortex states) are a
+  well-established driver of persistent tropospheric blocking for weeks afterward in
+  the broader literature, and this dimension had never been examined anywhere in
+  this project -- despite `CA_ridging_persistence_dt_theta.ipynb` finding March
+  2026's DT-theta value to be the single most anomalous diagnostic in the entire
+  mechanism thread, exactly the kind of signature stratosphere-troposphere coupling
+  could plausibly produce. Fetches daily U_60N (classic major-SSW index) and
+  60-90N polar-cap geopotential height, at 10 hPa and 50 hPa, spanning Dec(year-1)-
+  Apr(year) so a precursor test has real pre-January lead time
+  (`get_strat_polar.py`, `job_array_get_strat_polar.pbs`, 1990-2026, no prior fetch
+  covered this). Tests precursor (two lag windows, 5-20 and 20-45 days before
+  onset), contemporaneous, and a binary SSW-composite version -- 24 continuous
+  tests plus the composite check. **Status: finished -- not supported, the
+  cleanest null of any mechanism test in this project.** None of the 24 continuous
+  tests clears even an uncorrected 0.05 bar (lowest p=0.17); the binary SSW
+  composite is equally flat (p=0.61-0.94). One real caveat on the SSW catalog: it's
+  a simple easterly-wind-crossing detector with no minimum-separation rule, so it
+  conflates true SSWs with the climatological spring final-warming transition --
+  but that imprecision would dilute a true signal toward null, not manufacture a
+  spurious one, so the clean null stands. **March 2026 itself is unremarkable on
+  every measure tested** (12th-85th percentile range, nothing extreme) -- the
+  first mechanism test where March doesn't even present a striking anomaly in
+  search of a cause. One literal fact reported with its caveat attached: an
+  easterly transition occurred 7 days before March's onset (closer than for any
+  other WY2026 episode), but early March sits squarely in the climatological
+  final-warming window where this catalog's false-positive rate is highest -- read
+  as an ordinary seasonal transition, not an anomalous precursor event.
 - **`CA_ridging_persistence_quasi_resonance.ipynb`** -- *motivation:* tests quasi-
   resonant amplification (QRA; Petoukhov et al. 2013, Coumou et al. 2014) -- a
   specific, formal mechanism distinct from two prior null results that sound similar:
@@ -1198,8 +1226,9 @@ correctly rule out.
 **Practical implication for how this project's findings should be stated externally:** "no
 anomalously strong AR, no anomalously fast upstream jet, no population-level support for the
 trough-equatorward-reach-to-DT-theta hypothesis, no evidence that March's extreme diagnostics
-compounded each other's effect, and no support for either an inter-episode (Sierra-snowpack-
-priming) or within-episode (direct ERA5 surface-flux) land-atmosphere feedback" are all accurate
+compounded each other's effect, no support for either an inter-episode (Sierra-snowpack-
+priming) or within-episode (direct ERA5 surface-flux) land-atmosphere feedback, and no support
+for a stratosphere-troposphere coupling / polar-vortex-state explanation" are all accurate
 and well-supported; "no highly anomalous upstream jet" and "no extreme dynamic-tropopause
 signature," both unqualified, are not -- jet *structure* and DT-*theta* are the two most
 anomalous single diagnostics in the entire mechanism thread, each a record in its own right
@@ -1368,6 +1397,7 @@ summary:
 | `get_upstream_wavenumber_test.py` | ERA5 pressure levels | `upstream_wavenumber_test_2026.nc` -- single-year size/cost check (Z300/U300/V300, full 0-360E circle) ahead of the full-record fetch below; confirmed the ~15 GB estimate to within 5% (416.8 MB for one year) |
 | `get_upstream_wavenumber.py` | ERA5 pressure levels | `upstream_wavenumber_<year>.nc` (Z300, U300, V300 over a full longitude circle, 15-65N), for `CA_ridging_persistence_quasi_resonance.ipynb` Section 7's genuine zonal wavenumber decomposition -- replaces the 140-250E regional-sector proxy used in that notebook's Sections 2-5b |
 | `get_land_atm_ca.py` | ERA5 accumulated surface-forecast (SSHF, SLHF) + surface analysis (SWVL1) | `land_atm_ca_<year>.nc` (CA-box daily sensible/latent heat flux and top-layer soil moisture, 1990-2026), for `CA_ridging_persistence_land_atm_flux.ipynb`'s within-episode land-atmosphere feedback test |
+| `get_strat_polar.py` | ERA5 pressure levels (10, 50 hPa) | `strat_polar_<year>.nc` (daily U_60N and 60-90N polar-cap Z, Dec(year-1)-Apr(year), 1990-2026), for `CA_ridging_persistence_strat_polar.ipynb`'s stratosphere-troposphere coupling test |
 
 `job_array_get_z500_t700_ca.pbs` / `job_array_get_precip_sf_ca.pbs` run the two ERA5
 fetch scripts as PBS job arrays (one task per water year) on Casper.

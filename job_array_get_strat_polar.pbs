@@ -1,0 +1,28 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Nov 2026
+### Extract polar-vortex/stratosphere-troposphere-coupling indices (U at 60N,
+### polar-cap Z, 10/50 hPa, Dec(year-1)-Apr(year)) for one label-year per array
+### index -- full-record fetch (1990-2026) to test whether polar vortex state
+### precedes and helps explain California ridging persistence. A single test
+### year (2026) ran interactively first (~8 min, physically sensible values,
+### including a visible final-warming transition into April) before
+### committing to the full array.
+
+#PBS -N get_strat_polar
+#PBS -A P66770001
+#PBS -l select=1:ncpus=8
+#PBS -l walltime=02:00:00
+#PBS -q casper
+#PBS -J 1990-2026
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/get_strat_polar_^array_index^.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+exe=/glade/u/home/mingge/ERA5/AR_CA_PROJ/get_strat_polar.py
+python $exe $PBS_ARRAY_INDEX
