@@ -607,6 +607,33 @@ Section 8's own numbers.
   QRA-consistent evidence anywhere in the mechanism thread, short of a confirmed
   explanation.** A genuine global-wavenumber test remains the clearest way to settle
   the regional-proxy question definitively.
+  **[Superseded, 2026-11-25] That genuine global-wavenumber test now exists (Section
+  7), and it reverses this conclusion rather than confirming it.** A full-circle
+  (0-360E) Z300/U300 fetch (`get_upstream_wavenumber.py`, `job_array_get_upstream_wavenumber.pbs`,
+  ~15 GB for the full 1990-2026 record, size-checked first against a single test
+  year before committing to the full fetch) replaced Section 2's regional lstsq
+  proxy with a true per-day FFT decomposition (every zonal wavenumber's amplitude
+  and phase from one orthogonal transform, no assumed-wavenumber window artifact
+  possible) and replaced the `JET_LON`-boxed jet ratio with a genuinely box-free
+  full-circle version. Both of the regional proxy's QRA-consistent findings do not
+  survive: the amplitude-duration relationship collapses at the headline wavenumber
+  (Z500 rho=0.26 -> **-0.01**, T700 rho=0.28 -> **0.16**, neither nominally
+  significant) and is *less* sign-stable across k=4-8 than the regional version,
+  not more; and March's own |phase speed| moves from the regional proxy's
+  headline-making **4th percentile** (near-record stillness) to an unremarkable
+  **65th percentile** once the real wavenumber-6 component is isolated. The jet
+  double-core ratio's "window-placement knife-edge" (Section 5b) is also resolved,
+  but against QRA: the box-free result is *stronger* than every windowed variant
+  Section 5b tested (Z500 rho=-0.39, p=0.0063, clears a Bonferroni bar across the
+  six headline full-circle tests; T700 rho=-0.33, p=0.022), and March's own
+  double-jet signature drops from a record 100th percentile to a still-elevated but
+  unremarkable 77th. Net effect: quasi-resonant amplification moves back onto this
+  project's list of mechanisms that fail to explain March 2026's persistence,
+  with one relationship (jet structure vs. duration) now a confirmed, strengthened
+  *backwards* result rather than a fragile knife-edge in either direction. See the
+  notebook's Section 7 for the full comparison table and caveats (QRA remains
+  contested theory regardless of this result; the fetch is a genuine longitude
+  circle but still only 15-65N in latitude).
 - **`CA_ridging_persistence_trough_latitude.ipynb`** -- *motivation:* an externally-proposed
   hypothesis, distinct from the AR/IVT-magnitude angle already rejected above: maybe March's
   ridge was intense and warm not because of moisture transport, but because its upstream
@@ -944,11 +971,14 @@ vs. a historical null) and a single n=1 observation that March's own moisture-to
 synchronous versus 3-9 days for its WY2026 siblings -- neither is evidence for the sweet-spot
 hypothesis as stated, and both are flagged in their source notebooks as exactly what they are (a
 pattern-level curiosity and one data point) rather than oversold. If this mechanism thread is
-revisited, `CA_ridging_persistence_gap_trough_depth.ipynb`'s shallow-pre-March-trough finding and
-the QRA wave-amplitude result (see above) remain the stronger open leads for explaining March's
-record persistence specifically -- not AR-ridging strength.
+revisited, `CA_ridging_persistence_gap_trough_depth.ipynb`'s shallow-pre-March-trough finding
+remains the stronger open lead for explaining March's record persistence specifically -- not
+AR-ridging strength. (The QRA wave-amplitude result once listed alongside it here no longer
+qualifies: see the **[Superseded, 2026-11-25]** note below -- the genuine full-circle test found
+that relationship collapses to null at the headline wavenumber and is sign-unstable across
+k=4-8.)
 
-**Bottom line on the mechanism thread overall, as of 2026-11-16.** No single explanation for
+**Bottom line on the mechanism thread overall, as of 2026-11-25.** No single explanation for
 March 2026's 19-day record has been confirmed. What can be stated with confidence: the episode
 is **not** associated with a particularly strong atmospheric river (IVT magnitude null on every
 test in `CA_ridging_persistence_ivt_seasonality.ipynb`/`CA_ridging_persistence_ivt_pathway_timing.ipynb`,
@@ -970,6 +1000,21 @@ thread. The population-level relationship between that ratio and duration is its
 persistence -- but that relationship turned out to be a window-placement knife-edge and no
 longer clears significance at any of the 5 tested windows), so March's own extreme structure is
 a robust fact in search of a confirmed mechanism, not yet a validated explanation on its own.
+**[Superseded, 2026-11-25]** The window-placement knife-edge and "not settled" framing above
+described the regional-proxy version of this diagnostic. A genuine full-circle (box-free)
+re-test (`CA_ridging_persistence_quasi_resonance.ipynb` Section 7) now settles both halves of
+this paragraph, in the opposite direction from "not yet validated": the population-level
+backwards relationship is real and strengthens once the window choice is removed entirely
+(Z500 rho=-0.39, p=0.0063, Bonferroni-robust; T700 rho=-0.33, p=0.022), and March's own
+double-jet signature, while still genuinely elevated, is an unremarkable 77th percentile on the
+true full-circle basis, not the regional proxy's record-setting 100th. The amplitude and
+phase-speed halves of the same genuine test also reverse Section 6's optimistic reading (March's
+|phase speed| moves from a headline 4th percentile, i.e. near-record stillness, to an
+unremarkable 65th) -- see the README entry above and the notebook's own Section 7 conclusion
+for the full comparison. Net: jet structure is still real and still the most extreme single
+diagnostic in this thread, but it is no longer "a robust fact in search of a confirmed
+mechanism" -- it now has a confirmed, if unwelcome (backwards), population-level relationship,
+and is not a case FOR quasi-resonant amplification explaining March's persistence.
 
 **A second externally-proposed hypothesis -- that the upstream trough's unusually deep
 equatorward reach, not moisture transport, is what made March's ridge so intense and warm --
@@ -1187,9 +1232,14 @@ summary:
 | `get_upstream_pv_theta.py` | ERA5 pressure levels | `upstream_pv_theta_<year>.nc` (PV, T, U, V on an 11-level 500-50 hPa bracket), for locating the dynamic tropopause |
 | `get_t2m_sierra.py` | ERA5 surface | `t2m_sierra_<year>.nc` (Sierra-box 2m temperature, 1990-2026), for the Guo-and-He-style local-heatwave comparison (`CA_t2m_local_heatwave_vs_snowmelt.ipynb`) |
 | `get_mjo_enso_pdo_indices.py` | NOAA PSL (public, no ERA5/station data) | `oni_index.csv`, `pdo_index.csv`, `omi_index.csv` -- ENSO/PDO/MJO background-state indices, for `CA_ridging_persistence_background_state.ipynb` |
+| `get_upstream_wavenumber_test.py` | ERA5 pressure levels | `upstream_wavenumber_test_2026.nc` -- single-year size/cost check (Z300/U300/V300, full 0-360E circle) ahead of the full-record fetch below; confirmed the ~15 GB estimate to within 5% (416.8 MB for one year) |
+| `get_upstream_wavenumber.py` | ERA5 pressure levels | `upstream_wavenumber_<year>.nc` (Z300, U300, V300 over a full longitude circle, 15-65N), for `CA_ridging_persistence_quasi_resonance.ipynb` Section 7's genuine zonal wavenumber decomposition -- replaces the 140-250E regional-sector proxy used in that notebook's Sections 2-5b |
 
 `job_array_get_z500_t700_ca.pbs` / `job_array_get_precip_sf_ca.pbs` run the two ERA5
 fetch scripts as PBS job arrays (one task per water year) on Casper.
+`job_array_get_upstream_wavenumber.pbs` runs `get_upstream_wavenumber.py` the same way for the
+full 1990-2025 record (36 years, ~15 GB total, confirmed on a real run); 2026 was fetched once
+separately, predating the array.
 
 ## Running the notebooks
 
