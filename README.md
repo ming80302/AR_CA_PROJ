@@ -904,6 +904,54 @@ Section 8's own numbers.
   the gap-trough-depth and central-Pacific-template findings should continue to be
   treated as two separate, individually-suggestive leads, not components of one
   mechanism -- this specifically rules out one being explained by the other.
+- **`CA_ridging_persistence_kona_low_subsidence.ipynb`** -- *motivation:* an
+  externally-proposed compound hypothesis -- upstream diabatic heating from a central-
+  Pacific "Kona low" and its warm conveyor belt amplified March's ridge, which then
+  produced persistent subsidence and exceptional mid-tropospheric warming over CA --
+  bundles two claims this project had never tested in any form: a literal **closed
+  surface low** near Hawaii (distinct from `CA_ridging_persistence_central_pacific_template.ipynb`'s
+  Z300/IVT *pattern-shape* tests and `CA_ridging_persistence_drivers_upstream.ipynb`'s
+  NW-Pacific Z300 *ridging* precursor, both a different field and/or a different
+  region), and **subsidence** itself, which no diagnostic anywhere in this project had
+  addressed. Builds two new predictors from fields already present in
+  `upstream_pacific_<year>.nc` (no new fetch): `precursor_kona_msl` (MSL box-mean,
+  15-25N/195-215E near Hawaii, 5-day pre-onset, same precursor-window convention as
+  the NW-Pacific Z300 test) and `episode_tcc_ca` (CA-box total cloud cover during the
+  episode, a subsidence proxy -- suppressed cloud under sustained descent). **Status:
+  finished -- null at the population level, unremarkable for March specifically on
+  both new measures, and a sequence test adds a direct disconfirmation of the
+  hypothesis's own proposed causal order.** All 8 pre-registered tests (duration and
+  peak intensity x Z500/T700 x 2 predictors) are null (rho=-0.14 to +0.15,
+  p=0.30-0.94, n=45-48) -- neither a deeper precursor low nor a cloud-suppressed
+  episode predicts how long or how intense a CA ridging/warm episode gets. March's own
+  case is unremarkable on the precursor measure (-0.88 sigma, 25.5th percentile --
+  real but weaker than the short, non-record Late Feb episode's -1.21 sigma, 14.9th
+  percentile, WY2026's deepest) and directly contradicts the subsidence claim on the
+  cloud-cover measure: March's episode-mean CA-box TCC anomaly sits at an
+  unremarkable 48th percentile (essentially the historical median, not suppressed),
+  while the short Late Feb episode is the *cloudiest* in the entire 48-event record
+  (98th percentile) despite also being a genuine detected ridging episode -- the
+  opposite of what a subsidence-driven mechanism predicts for the record-duration
+  case. **The sharpest result is a sequence test applying the hypothesis's own
+  stated falsification criterion** ("if the ridge was already exceptionally strong
+  before the Kona low developed, the Kona low is unlikely to be the primary
+  trigger"): the Kona-low-box MSL anomaly's deepest point in the Feb 15-Mar 29 window
+  (-3.92 sigma) falls on **March 14, three days *after* the March episode's own
+  onset (March 11)** -- in the 5-day precursor window itself, CA Z500 was already at
+  0.99 sigma (effectively at the ridging threshold) by March 8, while the Kona-low
+  box sat at only -0.55 sigma, nowhere near its eventual depth. By the hypothesis's
+  own test, this is a direct disconfirmation for March 2026 specifically: the ridge
+  built first, the central-Pacific low deepened after. Real caveats: this tests
+  physically-motivated proxies (closed-low MSL, cloud suppression), not diabatic
+  heating/the warm conveyor belt directly, which would need precipitation or
+  latent-heat data over the central Pacific not fetched here; the sequence test is
+  n=1, the same epistemic status as other single-episode findings in this project,
+  not a population-level lead-lag test (`CA_ridging_persistence_ivt_pathway_timing.ipynb`
+  already ran that for moisture generally and also found no stable positive lead-lag);
+  and this notebook doesn't address the hypothesis's other two claims -- mid-
+  tropospheric warming (T700's own established record) and antecedent snowpack
+  conditioning, already tested in `CA_ridging_persistence_antecedent_snowpack.ipynb`
+  (see its entry above).
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
