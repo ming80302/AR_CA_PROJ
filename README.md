@@ -596,7 +596,16 @@ Section 8's own numbers.
   further north (~55-65N) specifically by March, poleward of the tested 40-50N Blob box (whose
   own series stays positive throughout) and not yet quantified. Net: SST-based background state
   joins PDO itself as real but non-discriminating between March and Late Feb -- reinforcing,
-  not resolving, this thread's central open question.
+  not resolving, this thread's central open question. **[Added 2026-11-26] Split-half stability
+  check: the EOF is real but only moderately stable across the 36-year record, not a fixed
+  pattern.** PC1's variance share drifts across halves (27.3% in 1990-2007 vs. 23.9% in
+  2008-2025, both near the full-record 22.2%) and its spatial loading correlates at only
+  rho=0.57 between the two independently-derived 18-year halves (after sign alignment) --
+  consistent with the motivating North et al. (1982) concern that ~22% variance explained sits
+  close enough to the next modes for sampling to reshape the pattern. Tempers, without
+  overturning, the `pc1_proxy` findings and their precursor-window replication below: both
+  reflect a real relationship to *a* leading, reasonably-but-not-perfectly-consistent North
+  Pacific SST mode, not one pattern proven stable over the full record.
 - **`CA_ridging_persistence_sst_precursor.ipynb`** -- *motivation:* the notebook above (like
   `CA_ridging_persistence_background_state.ipynb`'s ONI/PDO/MJO) tested SST as an **event-window
   mean** -- fine for ONI/PDO (too slow to be moved by one episode) and already separately
