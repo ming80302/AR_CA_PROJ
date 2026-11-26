@@ -519,6 +519,43 @@ Section 8's own numbers.
   even this relationship fails to explain 2026's own record-breaking clustering. Across
   eight notebooks and roughly a dozen hypotheses, this sharpens *what* needs explaining
   (season-long regeneration, not single-episode decay) without yet explaining it.
+- **`CA_ridging_persistence_joint_season_significance.ipynb`** -- *motivation:* the
+  notebook above reports 2026 at the 100th percentile of 36 fit-period seasons on
+  episode count, total episode-days, and gap tightness *individually* -- but those three
+  quantities are mechanically coupled (more episodes in a fixed-length season tends to
+  mean more total days and tighter gaps), so three separate "100th percentile"
+  statements don't establish how rare the *joint* combination actually is; naively
+  multiplying three marginal rates together would assume an independence that plainly
+  doesn't hold. Builds a moving-block bootstrap on the pooled 1990-2025 daily Z500/T700
+  CA-box standardized-anomaly series (blocks drawn with replacement, never crossing a
+  year boundary, so every block is a real contiguous stretch that actually occurred),
+  concatenated into synthetic 120-day pseudo-seasons and run through this project's own
+  `lib.find_events` detector -- the same procedure that generates the real episodes,
+  so synthetic and real event statistics are produced identically. Block length swept
+  (5/10/15/20 days) as a robustness check, 200,000 draws per configuration. No new
+  fetch. **Status: finished -- genuinely rare, but roughly 150-270x less astonishing
+  than an independence assumption would suggest, because the rarity reduces almost
+  entirely to one binding constraint.** The joint exceedance probability (n_episodes>=4
+  AND total_episode_days>=43 AND min_gap<=9, all at once) ranges from 0.000025 (90% CI
+  [0.000012, 0.000051], L=5) to 0.000275 (CI [0.000220, 0.000343], L=20) -- a genuine
+  ~10x block-length sensitivity reported as a range rather than resolved to one number
+  -- but at every block length tested, this is 150-270x *more common* than the product
+  of the three marginal rates alone would predict (which implies ~1e-6 to 1e-7),
+  confirming strong real dependence among the margins. `total_episode_days>=43` alone
+  has almost exactly the same marginal rate as the full joint condition (e.g. 0.00011
+  vs. 0.00010 at L=10) -- a season that racks up 43+ total episode-days has, in this
+  null, already essentially guaranteed 4+ episodes and a sub-9-day minimum gap as a
+  near-automatic mechanical consequence of a fixed ~120-day season; `n_episodes>=4`
+  *alone* is not especially rare (1.7-2.4%, roughly 1-in-45-60 seasons). T700
+  corroborates at the same order of magnitude (p=0.00012, CI [0.000086, 0.000168],
+  L=10). **Refines, not contradicts, the season-clustering framing above**: 2026 is
+  still a genuine outlier, more extreme than a "best of 36" rank alone could show (this
+  null has no 1/36 floor) -- but the joint occurrence should be read as one
+  record-breaking total-persistence season whose count and gap tightness follow nearly
+  automatically from that same persistence, not as three independent record-breaking
+  coincidences stacking up. Explicitly out of scope: this null tests chance alone
+  given the record's own autocorrelation, not chance conditional on 2026's own
+  (near-neutral) ENSO state, a different, narrower question already addressed above.
 - **`CA_ridging_persistence_antecedent_snowpack.ipynb`** -- *motivation:* a
   genuinely project-native hypothesis connecting the clustering finding to a land-
   atmosphere feedback running the opposite direction from everything else tested:
