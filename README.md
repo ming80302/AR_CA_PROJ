@@ -530,6 +530,34 @@ Section 8's own numbers.
   own series stays positive throughout) and not yet quantified. Net: SST-based background state
   joins PDO itself as real but non-discriminating between March and Late Feb -- reinforcing,
   not resolving, this thread's central open question.
+- **`CA_ridging_persistence_late_feb_vs_march.ipynb`** -- *motivation:* every notebook above
+  compares March against either the full 47-48 event population or the blunt 1-vs-3 WY2026 set --
+  none directly compares March, day by day, against its single most informative foil: **Late Feb**,
+  embedded in the exact same persistent regime (`CA_ridging_persistence_dt_pressure_evolution.ipynb`)
+  with an SST/PDO-proxy background (`CA_ridging_persistence_sst_patterns.ipynb`) that was, if
+  anything, *more* favorable than March's own (PC1 27.6 vs. 25.3) -- yet one lasted 7 days and the
+  other 19. Builds six daily circulation fields (Z500/T700 CA-box sanom, 300hPa PV, dynamic-
+  tropopause pressure, jet double-core ratio, box-free trough-ridge amplitude) for both episodes,
+  aligned by day-since-onset, zero new fetch. **Status: finished -- the earliest clean,
+  outcome-associated divergence is in DT-pressure (PV-based blocking), not in intensity or wave
+  amplitude, and historical analogs sharpen rather than resolve the puzzle.** March's trough-ridge
+  amplitude is lower than Late Feb's from day 0 onward (a persistent offset, never a fork) and
+  Z500/T700 intensity briefly *favors* Late Feb around days 3-4 -- March was not the more
+  impressive ridge early on by either measure. The two episodes' DT-pressure track closely through
+  day 3, then clearly bifurcate: **Late Feb's relaxes sharply (159 to 225 hPa, days 4-6) right as
+  it approaches its own termination, while March's continues to deepen over the same days (211 to
+  147 hPa)** -- the one field whose early trajectory actually maps onto the eventual outcome, not
+  just a persistent difference. Termination dynamics confirm it directly: Late Feb's last
+  in-episode days plus first gap days show DT-pressure climbing steadily (167 to 303 hPa, a clean
+  fast relaxation/genuine trough passage), while March at the equivalent lag stays low and volatile
+  (178 to 147 to 208 hPa), no comparable relaxation event. **Historical analogs sharpen the open
+  question rather than close it**: the 8 fit-period episodes with a comparably favorable SST/PDO
+  proxy (PC1 15-35) all terminated within 5-9 days (median 6.5) -- none anywhere close to 19 --
+  showing a favorable background appears to cap typical duration at roughly 5-9 days historically,
+  and whatever let March specifically break through that ceiling is captured by none of intensity,
+  amplitude, or SST background, only by the DT-pressure divergence found here. Explicitly a single
+  paired case study (n=1) plus an 8-event cross-check, not a population test of the DT-pressure-
+  divergence mechanism itself -- flagged as the natural next step if this lead is pursued further.
 - **`CA_ridging_persistence_season_clustering.ipynb`** -- *motivation:* every notebook
   above treats the *episode* as the unit of analysis -- what made March's 19 days long.
   A different framing: WY2026 had four Z500 episodes packed into a 79-day span with
@@ -1502,7 +1530,22 @@ though (same caveat as the others) the population-level version of this diagnost
 marginal (p=0.028 for one of 16 tests, not Bonferroni-robust) and the Late Feb episode embedded in
 that very same persistent regime still only lasted 7 days, so a persistent background regime is
 evidently necessary-sounding but not sufficient to explain March's specific 19-day duration on its
-own. DT-theta's record extremity is a real, striking fact about
+own. **[Added 2026-11-25] `CA_ridging_persistence_late_feb_vs_march.ipynb` takes the direct
+next step the "necessary, not sufficient" framing above implies -- a day-by-day paired
+comparison of March against Late Feb specifically, rather than against the population or the
+full WY2026 set -- and finds the clearest candidate yet for an early, outcome-associated
+discriminator.** Both episodes' DT-pressure track together through day 3, then bifurcate: Late
+Feb's relaxes sharply (159 to 225 hPa, days 4-6) right as it approaches its own 7-day
+termination, while March's keeps deepening over the same days (211 to 147 hPa) -- a genuine
+fork, not just a persistent offset (trough-ridge amplitude and Z500/T700 intensity both differ
+between the two episodes early on too, but in a fixed, non-diverging way, or even briefly
+favoring Late Feb). A historical cross-check sharpens rather than resolves the puzzle further:
+8 fit-period episodes with a comparably favorable SST/PDO-proxy background all terminated
+within 5-9 days, none anywhere close to 19 -- a favorable background appears to cap typical
+duration around a week historically, and the DT-pressure divergence is the one thing found so
+far that separates March's early trajectory from both Late Feb and its closest historical
+analogs. Explicitly a single paired case study, not yet tested at population power. DT-theta's
+record extremity is a real, striking fact about
 March but, like March's own record-dry soil moisture during the episode, still lacks any
 confirmed population-level relationship to duration -- each still an independent, unconfirmed
 lead, not a settled cause, and not (per the
