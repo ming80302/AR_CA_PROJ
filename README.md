@@ -591,6 +591,29 @@ Section 8's own numbers.
   power; does not yet explain *why* some episodes' tropopause keeps deepening past the first week
   while others relax -- the best-validated answer this thread has produced to "what is different,
   early, about episodes that turn out to persist," not a complete mechanism.
+- **`CA_ridging_persistence_dt_pressure_mechanism.ipynb`** -- *motivation:* the direct *why*
+  question the two notebooks above left open. Tests one specific, falsifiable mechanism: upstream
+  wave *reinforcement* -- a trough not re-fed by a renewed disturbance should decay within about a
+  week (Late Feb), while one that keeps getting fed from further upstream can stay deep much longer
+  (March). Reuses this project's own validated whole-field lag-1 phase-speed scan
+  (`CA_2026_dynamic_tropopause_diagnosis.ipynb` Section 5, also reused unchanged by
+  `CA_ridging_persistence_season_hovmoller.ipynb`), applied separately to days 0-3 vs. days 3-9
+  since onset -- the exact window the paired comparison identified as the fork -- rather than to a
+  whole episode as one block. No new fetch. **Status: finished -- refuted for the specific
+  March/Late Feb pair; a weak, same-direction, non-Bonferroni-robust hint survives population-wide.**
+  March's days-3-9 upstream pattern propagates eastward at +3.0 m/s -- not stationary or retrograde,
+  indistinguishable from an ordinary moving wave -- and Late Feb's days-3-9 window scores the
+  **identical** +3.0 m/s. There is no propagation-character fork between the two episodes during the
+  exact window their DT-pressure trajectories diverge; both sit at the identical 36th percentile of
+  the fit-period subwindow-speed distribution. Population-wide, all four pre-registered tests
+  (Z500/T700 x duration/dt_press_early_slope) are same-signed and consistent with the hypothesis
+  (slower propagation -> more deepening, rho=0.31-0.36) but only nominally significant (p=0.013-0.035)
+  and none clear a 4-test Bonferroni bar. Net: this closes out upstream wave reinforcement as *the*
+  explanation for the March/Late Feb fork specifically (both episodes look identical on this
+  diagnostic), leaving `dt_press_early_slope` the best-validated *description*, still without a
+  confirmed *causal* answer, of what differs between persistent and non-persistent episodes. Only one
+  band/window was tested (this project's established 40-55N/150-250E choice), not swept for
+  robustness, unlike most other diagnostics in this thread.
 - **`CA_ridging_persistence_season_clustering.ipynb`** -- *motivation:* every notebook
   above treats the *episode* as the unit of analysis -- what made March's 19 days long.
   A different framing: WY2026 had four Z500 episodes packed into a 79-day span with
@@ -1472,7 +1495,16 @@ robust, both Z500 and T700) predicts duration** -- confirmed at full record powe
 between March and Late Feb specifically. March's own early trajectory is itself a 36-year
 record on this measure (0th percentile, most-deepening). This describes *what* was different,
 robustly; it does not yet explain *why* the tropopause kept deepening for March and not for
-Late Feb, which sat in the identical persistent background regime -- that remains open. Beyond
+Late Feb, which sat in the identical persistent background regime -- that remains open.
+**[Added 2026-11-26] One specific candidate answer -- upstream wave reinforcement -- has since
+been tested and refuted for this exact pair.** `CA_ridging_persistence_dt_pressure_mechanism.ipynb`
+found March's and Late Feb's upstream propagation speed during the fork window (days 3-9) to be
+**identical** (+3.0 m/s, both at the 36th percentile of the historical distribution) -- whatever
+let March's tropopause keep deepening while Late Feb's relaxed, it was not a difference in whether
+the upstream pattern was being actively re-fed versus simply passing through. A weak, same-signed,
+non-Bonferroni-robust population-wide hint (slower propagation somewhere in the record associates
+with more deepening, rho=0.31-0.36) survives as a loose thread, but specifically fails to
+distinguish the one pair that motivated the test. Beyond
 this lead, what can be stated with confidence: the episode
 is **not** associated with a particularly strong atmospheric river (IVT magnitude null on every
 test in `CA_ridging_persistence_ivt_seasonality.ipynb`/`CA_ridging_persistence_ivt_pathway_timing.ipynb`,

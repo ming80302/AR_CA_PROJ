@@ -1,0 +1,35 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Nov 2026
+### Generic one-off PBS job to execute a single notebook in this repo via
+### nbclient, on a real compute allocation rather than the login/dav node
+### (several earlier notebook executions in this project died with a silent
+### kernel OOM run interactively -- see get_trajectory_fields.py/
+### CA_ridging_persistence_back_trajectory.ipynb's history).
+###
+### Usage: qsub -v NB=some_notebook.ipynb job_execute_notebook.pbs
+
+#PBS -N execute_notebook
+#PBS -A P66770001
+#PBS -l select=1:ncpus=4:mem=100GB
+#PBS -l walltime=01:00:00
+#PBS -q casper
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/execute_notebook.log
+
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+cd /glade/u/home/mingge/ERA5/AR_CA_PROJ
+python3 -c "
+import nbformat as nbf
+from nbclient import NotebookClient
+
+NB_PATH = '${NB}'
+nb = nbf.read(NB_PATH, as_version=4)
+client = NotebookClient(nb, timeout=2400, kernel_name='python3', resources={'metadata': {'path': '.'}})
+client.execute()
+nbf.write(nb, NB_PATH)
+print('executed and saved OK:', NB_PATH)
+"
