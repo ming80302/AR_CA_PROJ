@@ -270,12 +270,30 @@ Section 8's own numbers.
   for this comparison. In its place, a box-free phase-following diagnostic (each
   episode's actual 45-55N-band trough and downstream-ridge longitude, tracked
   directly, no box) was stress-tested across 5 latitude bands (35-50N to 50-60N) and 5
-  smoothing-window settings -- unlike the box-mean statistic, its result never flipped:
+  smoothing-window settings -- unlike the box-mean statistic, its result (almost)
+  never flipped:
   **March's onset-window trough-to-ridge amplitude is the weakest of all four
-  episodes, in every variant tested**, the opposite of what the omega-block hypothesis
+  episodes, in 4 of 5 latitude bands and every smoothing window tested at the
+  originally-highlighted 45-55N band**, the opposite of what the omega-block hypothesis
   predicts. Consistent with, not a resolution of, Davis's own admission that "the link
   between simultaneous blocking events is unclear" -- but now a validated negative
   result (weakest, not merely non-discriminating) rather than a box-placement artifact.
+  **[Fixed 2026-11-26]** This section's box/band means (the NW Pacific box, the
+  phase-following band profile, the box-edge sweeps, and the amplitude-sensitivity
+  sweep) were unweighted `.mean()` calls -- the same `cos(latitude)` bug this project
+  had already found and fixed twice elsewhere in this same notebook (Section 6),
+  missed here because this section was added as a separate follow-up; this entry
+  previously (and incorrectly) described the box-free diagnostic as already
+  cos(lat)-weighted, which is now actually true. Re-run with weighting applied
+  throughout: most numbers moved by less than 1% and the headline finding at the
+  45-55N band is unchanged, but the fifth band (45-60N) now shows **Late Feb**, not
+  March, as weakest (1 m vs. 60 m) -- traced to the trough-finder picking a different,
+  shallower local minimum once the band profile is correctly weighted (a tie-break
+  sensitivity in that one wide band, not a reversal of the underlying physical
+  signal; the real trough the unweighted version found is still there and still
+  deeper). The honest robustness statement is "4 of 5 bands, with the fifth traced to
+  an algorithmic edge case," not the unqualified "every variant" the pre-fix numbers
+  happened to support.
 - **`CA_2026_dynamic_tropopause_diagnosis.ipynb`** -- follow-up using the dynamic
   tropopause (2-PVU surface) instead of a fixed pressure level, after reading the
   source analysis this project is partly built on (`March_2026_Western-US-Heat
@@ -384,11 +402,17 @@ Section 8's own numbers.
   cases. Five predictors x two variables = 10 pre-registered tests. **Status: finished
   -- the first real (non-null) signal in this investigation, with an important caveat.**
   Four of the five predictors turn out to be highly intercorrelated (Spearman |rho| up
-  to 0.83) -- not independent confirmations, but one underlying "jet/trough state"
-  measured four ways. For T700 it's robust even under a rough Bonferroni correction:
-  precursor NW-Pac Z300 rho=-0.50 (p=0.0005), event-mean domain jet speed rho=0.43
-  (p=0.0024) -- a *stronger* jet / *troughier* (not ridgier) NW-Pacific precursor
-  predicts *longer* persistence. Z500 shows the same direction but weaker (p=0.07-0.15).
+  to 0.89) -- not independent confirmations, but one underlying "jet/trough state"
+  measured four ways. **[Fixed 2026-11-26]** All five predictors were originally computed
+  with an unweighted `.mean()` over boxes spanning 10-20 degrees of latitude -- the same
+  `cos(latitude)` bug this project had already fixed twice elsewhere (the WAF notebooks,
+  `CA_2026_upstream_mechanism_composite.ipynb`). Re-run with weighting applied: for T700,
+  only **one** of the two predictors originally reported as Bonferroni-robust still is --
+  precursor NW-Pac Z300 rho=-0.48 (p=0.0008, essentially unchanged). Event-mean domain jet
+  speed weakened from rho=0.43 (p=0.0024, Bonferroni-robust) to rho=0.39 (p=0.0062, no
+  longer clears the bar) -- the opposite direction from Z500's same predictor, which
+  *strengthened* from null (p=0.066) to nominally significant (rho=0.32, p=0.028). Z500's
+  precursor Z300 is essentially unchanged (p=0.15, still not significant).
   Local CA-box Z300 (the one independent predictor) stays null, consistent with every
   intensity-vs-duration test elsewhere in this project. Two things keep this honest
   rather than a clean win: the sign is opposite both Davis's precursor-ridging framing
@@ -477,7 +501,10 @@ Section 8's own numbers.
   this project (`get_mjo_enso_pdo_indices.py` fetches public NOAA ONI/PDO/OMI indices).
   **Status: finished -- the strongest statistical result in the mechanism thread, and
   the first one that can't be checked against March at all.** PDO event-mean rho=0.46
-  (p=0.0009, n=48) clears a 6-test Bonferroni bar (p<0.0083) with room to spare -- a
+  (p=0.0009, n=48) clears an 8-test Bonferroni bar (p<0.00625, **[Fixed 2026-11-26]**
+  corrected from a stated 6 tests/p<0.0083 -- this section actually runs 3 Spearman
+  tests x 2 variables plus 2 Mann-Whitney MJO active/inactive splits, 8 total; PDO
+  clears either bar with room to spare, so no conclusion changes) with room to spare -- a
   warm PDO phase predicts longer Z500 ridging persistence specifically (T700: rho=0.17,
   not significant) -- physically plausible given the literature's association of
   warm-PDO/El-Nino-like regimes with persistent West Coast ridging (e.g. 2013-2015's
@@ -507,13 +534,17 @@ Section 8's own numbers.
   the fetched domain doesn't reach the true Nino3.4 box). **Status: finished -- the EOF proxy
   closes the PDO/2026 data gap and replicates PDO's Bonferroni-robust relationship, but like
   every background-state finding in this thread, doesn't discriminate March from Late Feb.** The
-  EOF (22.3% variance explained) correlates strongly with real PDO over the 1990-2025 overlap
+  EOF (22.2% variance explained) correlates strongly with real PDO over the 1990-2025 overlap
   (|rho|=0.75), validating it as a genuine PDO analog computable from ERA5 alone -- and it
-  replicates PDO's own relationship to Z500 duration (rho=0.421, p=0.003, clears a 16-test
-  Bonferroni bar). Projected onto 2026 (which real PDO cannot be), March sits at the **69th
+  replicates PDO's own relationship to Z500 duration (rho=0.425, p=0.003, clears a 16-test
+  Bonferroni bar). **[Fixed 2026-11-26]** The domain-mean SST removal step (approximating PDO's
+  "remove the global-mean signal" convention) was unweighted, inconsistent with the EOF's own
+  cos(lat) weighting two lines later; now area-weighted too. Every number in this entry moved by
+  less than 0.01 in rho and less than 0.3 points on the PC1 scale -- no qualitative conclusion
+  changes, numbers below are post-fix. Projected onto 2026 (which real PDO cannot be), March sits at the **69th
   percentile** -- modestly elevated, far short of the 90s-100th-percentile records found
-  elsewhere in this thread. But WY2026's own four episodes on this index (Jan -14.0, Late
-  Jan/Feb +18.2, **Late Feb +27.6**, March +25.3) show Late Feb -- the short, 7-day episode --
+  elsewhere in this thread. But WY2026's own four episodes on this index (Jan -14.02, Late
+  Jan/Feb +18.09, **Late Feb +27.45**, March +25.28) show Late Feb -- the short, 7-day episode --
   scoring marginally *higher* than March: a favorable background state was present for both of
   the season's second-half episodes, not a discriminator between them. The southern-edge
   tropical-forcing proxy validates against both real ONI (rho=0.37) and PDO (rho=0.52) but is
@@ -947,26 +978,47 @@ Section 8's own numbers.
   against the full 48-event (Z500) / 47-event (T700) record, using a new frozen 1990-2025
   gridded Z300 climatology (no gridded Z300 climatology existed before this notebook). No new
   fetch. **Status: finished, null -- but a confirmed-independent, not redundant, new
-  diagnostic axis, and March is not a standout on it.** The metric is essentially uncorrelated
+  diagnostic axis; March's own status on it is now an open question, not a settled
+  "not a standout."**
+  **[Fixed 2026-11-26]** `equatorward_extent()`'s core-latitude search was a plain
+  `argmin` restricted to a fixed 20-60N window with no check for whether the true minimum
+  lay outside it (the south-side case already flagged this correctly via `hit_floor`; the
+  north side didn't). Widened to the true fetched-domain edge (65N) with a new
+  `hit_north_ceiling` flag. **This did not just catch an edge case -- it revealed that
+  March 2026's own equatorward-extent value is a coin flip, not a stable number.** March's
+  meridional Z300 profile has two comparably-deep troughs (one near 29N, one at the
+  domain's 65N edge); across this notebook's own 5-band trough-finding sweep, March lands
+  on the southern trough (core 29N, hits the 15N floor -- the single most extreme value
+  possible) in 2 of 5 bands and the northern one (core 65N, crossing ~52N -- 4th
+  percentile, unremarkable) in the other 3. Pre-fix, the old 60N cap silently forced
+  every band onto the southern trough regardless, manufacturing a false stability. Read
+  plainly: for this specific event, whether the metric says "most extreme equatorward
+  reach on record" or "unremarkably shallow" depends on an unrelated band-choice
+  parameter -- genuinely unresolved, not a settled null. A second, independent instance
+  of the same `cos(latitude)` weighting bug (a duplicated, unweighted recomputation of
+  `precursor_nwpac_z300` for the Section 6 collinearity check) was fixed at the same time.
+  The metric is essentially uncorrelated
   with the strongest member of the already-established "troughy NW Pacific" predictor cluster
-  (`CA_ridging_persistence_drivers_upstream.ipynb`'s precursor NW-Pac Z300: Z500 rho=-0.03
-  p=0.83, T700 rho=0.08 p=0.59) -- genuinely new information, not a sixth view of the same
-  signal. But none of 4 pre-registered tests (duration/peak-intensity x Z500/T700) clears a
-  Bonferroni bar, and the one nominally-significant result (Z500 peak intensity, rho=+0.31,
-  p=0.032) points the **wrong** direction -- a trough staying *more* confined to midlatitudes
+  (`CA_ridging_persistence_drivers_upstream.ipynb`'s precursor NW-Pac Z300: Z500 rho=0.07
+  p=0.64, T700 rho=0.20 p=0.20, post-fix) -- genuinely new information, not a sixth view of
+  the same signal. But none of 4 pre-registered tests (duration/peak-intensity x Z500/T700)
+  clears a
+  Bonferroni bar, and the one nominally-closest-to-significant result (Z500 peak intensity,
+  rho=+0.26, p=0.069, post-fix) points the **wrong** direction -- a trough staying *more*
+  confined to midlatitudes
   associates with slightly *higher*, not lower, intensity. A 5-band sensitivity sweep finds the
   duration correlations flip sign with band choice (the same box/band-placement knife-edge
-  found repeatedly elsewhere in this thread), while the intensity correlations stay positive
+  found repeatedly elsewhere in this thread -- now confirmed to apply to this notebook's own
+  headline March 2026 case, not just the population-level test), while the intensity
+  correlations stay positive
   (wrong-direction) in every band tested, at least making that one result a stable description,
-  not a significant or supportive one. 22 of 95 events (23%) have a trough anomaly that never
+  not a significant or supportive one. 20 of 95 events (21%, post-fix; was 22/23%) have a
+  trough anomaly that never
   turns positive before the domain's 15N edge -- checked directly whether this censoring hides
   a masked relationship (floor-hit events could be the very deepest-reaching, most intense
   cases the metric can't actually measure): it does not -- floor-hit events are if anything
-  slightly *less* intense (Z500 Mann-Whitney p=0.027), not more. **March 2026 itself is not
-  even the standout among its own four WY2026 episodes**: its equatorward extent (21.8N) is
-  moderately elevated (60th percentile of the 48-event historical distribution) but the short,
-  unremarkable 7-day Late Feb episode reaches at least as far south, hitting the domain floor
-  entirely. Explicitly does not test the hypothesis's most specific causal claim (equatorward
+  slightly *less* intense, though less clearly post-fix (Z500 Mann-Whitney p=0.091, was
+  p=0.027), not more. Explicitly does not test the hypothesis's most specific causal claim (equatorward
   reach -> DT-theta extremity directly) at full-record power -- gridded PV/theta data
   (`upstream_pv_theta_<year>.nc`) still only exists for 2026, unlike the Z300 field used here,
   which already covers 1990-2026 -- flagged as the clear next step (a fetch extension of
@@ -983,27 +1035,39 @@ Section 8's own numbers.
   (calendar-day climatology, Theil-Sen-detrended, 2026 scored out-of-sample), and
   tests both links in the chain directly against the full 95-event (48 Z500/47 T700)
   record -- reusing `CA_ridging_persistence_trough_latitude.ipynb`'s trough-latitude
-  metrics verbatim. **Status: finished -- neither link in the chain is supported at
+  metrics (independently reimplemented, not imported -- see the fix note below).
+  **Status: finished -- neither link in the chain is supported at
   the population level, but March 2026's own DT-theta value is an outright record,
   more extreme in relative terms than its own already-record Z500/T700 anomalies.**
-  Trough reach vs. DT-theta extremity: all 4 pre-registered tests null (p=0.13-0.78),
+  **[Fixed 2026-11-26]** This notebook had its own independent copy of the same
+  unflagged search-window-boundary bug just fixed in
+  `CA_ridging_persistence_trough_latitude.ipynb` -- a third instance of that bug
+  (the second was a duplicated unweighted box mean in the same companion notebook).
+  Numbers below are post-fix.
+  Trough reach vs. DT-theta extremity: all 4 pre-registered tests null (p=0.27-0.51),
   sign not even consistent across variables (Z500 weakly negative as hypothesized,
-  rho=-0.07 to -0.04; T700 positive, wrong direction, rho=+0.16 to +0.22). DT-theta
+  rho=-0.13 to -0.10; T700 positive, wrong direction, rho=+0.10 to +0.16). DT-theta
   extremity vs. ridge duration/intensity (the "its warmth may be related directly"
-  half): also null, all 4 tests (p=0.25-0.96). **But March 2026's `peak_dt_theta_sanom`
+  half): also null, all 4 tests (p=0.25-0.96, unaffected by the fix -- this half never
+  used the trough-latitude metric). **But March 2026's `peak_dt_theta_sanom`
   = 5.31, against a 1990-2025 historical median of 1.66 and max of 4.53** -- a new
   record beating the old one by 0.78 standardized-anomaly units, a larger relative
   margin than Z500 (beat its own record by 0.43 sigma) or T700 (by 0.70 sigma) cleared
   theirs, making DT theta the single most anomalous diagnostic found anywhere in this
   project's mechanism thread, ahead even of the QRA jet-waveguide ratio's
-  100th-percentile reading. March is also the unambiguous standout among its own four
+  100th-percentile reading -- entirely unaffected by the fix, since this specific
+  number never used the trough-latitude metric. March is also the unambiguous standout among its own four
   WY2026 episodes on this measure (5.31 vs. 1.26-3.53 for the other three), confirming
   quantitatively what `CA_2026_dynamic_tropopause_diagnosis.ipynb` could previously
-  only describe visually (n=4, no historical comparison). The interesting wrinkle:
-  March's equatorward trough reach was only moderately elevated (60th percentile,
-  companion notebook) while its DT-theta is a flat-out record (100th percentile) --
-  together this suggests whatever drives March's DT-theta extremity is not simply "how
-  far south the trough reached," at least not as operationalized here. Joins the
+  only describe visually (n=4, no historical comparison). **The "interesting wrinkle"
+  originally drawn here -- March's trough reach only moderately elevated (60th
+  percentile) against its flat-out DT-theta record (100th percentile) -- can no longer
+  be stated that way**: the fix found March's own equatorward-extent value is not a
+  stable number at all, flipping between the 0th and 4th percentile depending on an
+  unrelated trough-finding band choice (see the companion notebook's conclusion for the
+  full account). The population-level null result above does not depend on this one
+  event's own value, so "trough reach doesn't explain DT-theta extremity" still holds,
+  just without the specific March comparison this entry previously leaned on. Joins the
   jet-waveguide structure and gap-trough-depth results as a third case in this thread
   where March is a genuine, measured extreme on a diagnostic without a confirmed
   population-level relationship explaining it. Caveats carried into the conclusion
@@ -1607,13 +1671,17 @@ equatorward reach, not moisture transport, is what made March's ridge so intense
 was also tested at full-record power and also did not find support.**
 `CA_ridging_persistence_trough_latitude.ipynb` is a genuinely independent diagnostic (its
 equatorward-extent metric is essentially uncorrelated with the already-established "troughy
-NW Pacific" predictor cluster, rho=-0.03/0.08), but none of 4 pre-registered tests against the
-48-event record clears a Bonferroni bar, the one nominally-significant result points the wrong
+NW Pacific" predictor cluster, rho=0.07/0.20 post-**[Fixed 2026-11-26]**), but none of 4
+pre-registered tests against the
+48-event record clears a Bonferroni bar, and the one nominally-closest-to-significant result points the wrong
 direction (a trough staying *more* confined to midlatitudes associates with slightly *higher*,
-not lower, intensity), and March 2026 is not even the standout among its own four WY2026
-episodes on this measure (the short, unremarkable Late Feb episode reaches at least as far
-south). This closes out one more candidate explanation for the *intensity/duration* half of the
-question. The hypothesis's more specific claim -- that the same equatorward reach explains the
+not lower, intensity). **March 2026's own status on this measure is now genuinely unresolved,
+not "not a standout"**: a boundary-artifact fix revealed March's own value flips between the
+most extreme possible reading and one of the least extreme, depending on an unrelated
+trough-finding band choice (see that notebook's entry above for the full account) -- a coin
+flip, not a settled description either way. This closes out one more candidate explanation for the *intensity/duration* half of the
+question, while leaving March's individual case on this specific diagnostic more uncertain than
+previously stated. The hypothesis's more specific claim -- that the same equatorward reach explains the
 extreme potential temperature found on the dynamic tropopause -- has since been tested directly
 at full-record power too (`CA_ridging_persistence_dt_theta.ipynb`, after extending the PV/theta
 fetch to 1990-2026) and is **also** not supported: trough reach does not predict DT-theta

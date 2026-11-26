@@ -45,8 +45,14 @@ SIERRA_LON_W, SIERRA_LON_E = 239.0, 243.5
 LON_W = SIERRA_LON_W - 360.0
 LON_E = SIERRA_LON_E - 360.0
 
+# water years 1990-2026 = calendar range 1989-10-01 (start of WY1990) through
+# 2026-07-31 (end of WY2026's melt season) -- matches get_snotel_box.py's convention.
+# [Fixed 2026-11-26] was '2026-05-31', the same stale value get_snotel_box.py's own
+# END_DATE was fixed from (commit 42d0e8f) -- that fix never propagated to this sibling
+# script, silently truncating two months of post-melt recovery data for the southern
+# Sierra (CDEC) network specifically. Deferred: re-fetch not yet run.
 BEGIN_DATE = '1989-10-01'
-END_DATE = '2026-05-31'
+END_DATE = '2026-07-31'
 
 SENSOR_NUM = 3  # SNOW, WATER CONTENT
 DUR_CODES = ['D', 'M']  # daily (automated sensors) and monthly (manual snow courses)

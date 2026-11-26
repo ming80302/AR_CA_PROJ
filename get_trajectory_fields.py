@@ -105,7 +105,21 @@ def extract_var(varcode, grid, varname, out_name):
     full = full.rename(out_name)
     full.attrs.update(units=full.attrs.get('units', ''))
     print(f'{out_name}: {len(day_strs)} day-files, shape {full.shape}')
-    return full
+    return full, day_strs
+
+
+def check_day_strs_match(named_day_strs):
+    """named_day_strs: dict of varname -> day_strs list, each from a separate
+    per-variable RDA file tree (U/V/W/T/Q are stored as entirely separate archives,
+    so one can be missing a day the others have, even over this short a date range).
+    Without this check, xr.merge's default outer join would silently insert NaN for
+    the missing variable on that day instead of flagging it."""
+    all_days = set().union(*(set(d) for d in named_day_strs.values()))
+    for varname, days in named_day_strs.items():
+        missing = sorted(all_days - set(days))
+        if missing:
+            print(f'WARNING: {varname} is missing {len(missing)} day(s) the other '
+                  f'variable(s) have: {missing[:5]}{"..." if len(missing) > 5 else ""}')
 
 
 def main():
@@ -114,13 +128,15 @@ def main():
         print(flnm_o, 'already exists, skipping')
         return
 
-    out = {}
+    out, out_days = {}, {}
     for varcode, grid, varname, out_name, units, desc in VARS:
         print(f'extracting {out_name} ({desc}) ...')
-        da = extract_var(varcode, grid, varname, out_name)
+        da, days = extract_var(varcode, grid, varname, out_name)
         da.attrs.update(units=units, description=desc)
         out[out_name] = da
+        out_days[out_name] = days
 
+    check_day_strs_match(out_days)
     ds_out = xr.merge(list(out.values()))
     ds_out.attrs['script'] = 'get_trajectory_fields.py'
     ds_out.attrs['box'] = f'lat {LAT_S}-{LAT_N}, lon {LON_W}-{LON_E} (Pacific-North America, extended south)'

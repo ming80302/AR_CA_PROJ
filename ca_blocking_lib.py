@@ -547,12 +547,28 @@ def boot_ci_proportion(bool_array, n_boot=3000, ci=95, rng=None):
     lo_pct, hi_pct = (100 - ci) / 2, 100 - (100 - ci) / 2
     return np.percentile(boot, [lo_pct, hi_pct]) * 100
 
-def bootstrap_climatology_std(time_index, vals, window=5, n_boot=200, ci=90, random_state=0):
+def bootstrap_climatology_std(time_index, vals, window=5, n_boot=200, ci=90, random_state=0,
+                               detrend=False, trend_method='theilsen'):
     """Year-block bootstrap confidence interval for the calendar-day-averaged
     climatological standard deviation. Resamples the set of years with replacement;
     since `climatology_dict` only keys on (month, day), a repeated year can be
     represented by simply repeating its rows via fancy indexing -- no special
     handling needed to keep the pooling logic correct under resampling.
+
+    detrend=False (default) pools raw, non-detrended `vals` per replicate -- a simpler,
+    still-valid estimator, but a DIFFERENT quantity than a headline point estimate built
+    from `standardize_with_trend`'s detrended clim_std (which removes a fitted year-trend
+    before computing std; for a trending variable, the raw std is inflated by however much
+    of the pooled variance is secular drift rather than year-to-year variability -- see
+    `standardize_with_trend`'s own docstring). [Added 2026-11-26] Pass detrend=True to
+    bootstrap the SAME detrended estimator a point estimate was built from, so the two are
+    directly comparable; each replicate re-fits its own year-trend via
+    `standardize_with_trend` before computing clim_std, rather than reusing one trend fit
+    across all replicates. Caveat: `fit_year_trend`'s annual-mean groupby collapses a
+    resampled year's duplicate rows back to one point before fitting the trend, so a
+    year drawn multiple times contributes only once to the trend fit specifically (though
+    still fully to the climatology/std pooling) -- a known, likely-minor understatement of
+    bootstrap uncertainty in the trend component, not fixed here.
 
     Returns (bootstrap_replicates, (ci_lo, ci_hi)).
     """
@@ -566,8 +582,14 @@ def bootstrap_climatology_std(time_index, vals, window=5, n_boot=200, ci=90, ran
     for b in range(n_boot):
         draw = rng.choice(uniq_years, size=len(uniq_years), replace=True)
         idx = np.concatenate([year_row_idx[y] for y in draw])
-        _, clim_std_b = climatology_dict(time_index[idx], vals[idx], window=window, compute_std=True)
-        boot_stats[b] = np.mean(list(clim_std_b.values()))
+        t_b, v_b = time_index[idx], vals[idx]
+        if detrend:
+            _, diag_b = standardize_with_trend(t_b, v_b, window=window, trend_method=trend_method,
+                                                verbose=False)
+            boot_stats[b] = np.mean(diag_b['clim_std'])
+        else:
+            _, clim_std_b = climatology_dict(t_b, v_b, window=window, compute_std=True)
+            boot_stats[b] = np.mean(list(clim_std_b.values()))
 
     lo = np.percentile(boot_stats, (100 - ci) / 2)
     hi = np.percentile(boot_stats, 100 - (100 - ci) / 2)
@@ -696,6 +718,22 @@ def _self_test():
     # bootstrap_climatology_std: CI should bracket the point estimate and be ordered
     boot, (lo, hi) = bootstrap_climatology_std(time_index, vals, window=5, n_boot=50, random_state=1)
     assert lo <= np.median(boot) <= hi
+
+    # bootstrap_climatology_std(detrend=True) [Added 2026-11-26]: on the same trending
+    # series standardize_with_trend's own self-test already uses above, the detrended
+    # bootstrap's median should land close to the already-verified point estimate
+    # (trend_vals' detrended clim_std ~= 5.0, per the self-test print above) and well
+    # below the non-detrended bootstrap's median on the same trend-contaminated data --
+    # otherwise detrend=True isn't actually removing the trend per replicate.
+    boot_raw, _ = bootstrap_climatology_std(trend_dates, trend_vals, window=5, n_boot=50, random_state=1)
+    boot_dt, (lo_dt, hi_dt) = bootstrap_climatology_std(trend_dates, trend_vals, window=5, n_boot=50,
+                                                         random_state=1, detrend=True)
+    assert lo_dt <= np.median(boot_dt) <= hi_dt
+    assert np.median(boot_dt) < np.median(boot_raw), (
+        'detrend=True should give a materially smaller clim_std than the raw bootstrap '
+        'on a strongly-trending series -- otherwise the per-replicate detrending is not working'
+    )
+    assert np.median(boot_dt) < 10, f'detrended bootstrap median should be near the ~5.0 true value, got {np.median(boot_dt):.2f}'
 
     # percentile_climatology: 99th percentile should be >= 90th for every calendar day
     pct = percentile_climatology(time_index, vals, window=5, percentiles=(90, 99))

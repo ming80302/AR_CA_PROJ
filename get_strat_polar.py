@@ -86,6 +86,22 @@ def polar_cap_mean(da, lat_lo=60.0, lat_hi=90.0):
     return sub.weighted(weights).mean(dim=('latitude', 'longitude'))
 
 
+def check_day_strs_match(named_day_strs):
+    """named_day_strs: dict of varname -> day_strs list, each from a separate
+    per-variable RDA file tree (Z and U are stored as entirely separate archives,
+    so one can be missing a day the other has -- a real possibility across a
+    36-year pull, e.g. a partial outage or late-arriving reprocessed day). Without
+    this check, assigning one variable's time coordinate to another (or an xr.merge
+    outer join) would silently mislabel/NaN-fill the missing variable on that day
+    instead of flagging it."""
+    all_days = set().union(*(set(d) for d in named_day_strs.values()))
+    for varname, days in named_day_strs.items():
+        missing = sorted(all_days - set(days))
+        if missing:
+            print(f'WARNING: {varname} is missing {len(missing)} day(s) the other '
+                  f'variable(s) have: {missing[:5]}{"..." if len(missing) > 5 else ""}')
+
+
 def main():
     year = int(sys.argv[1])
     flnm_o = os.path.join(dir_o, f'strat_polar_{year}.nc')
@@ -97,7 +113,7 @@ def main():
     ym_pairs = [(year - 1, 12)] + [(year, m) for m in [1, 2, 3, 4]]
 
     var_specs = [('128_129_z', 'sc', 'Z'), ('128_131_u', 'uv', 'U')]
-    all_das, all_strs = {v: [] for _, _, v in var_specs}, None
+    all_das, all_strs = {v: [] for _, _, v in var_specs}, {v: [] for _, _, v in var_specs}
     for varcode, grid, varname in var_specs:
         das, strs = [], []
         for cal_year, month in ym_pairs:
@@ -106,13 +122,23 @@ def main():
             das.extend(d)
             strs.extend(s)
         all_das[varname] = das
-        if all_strs is None:
-            all_strs = strs
+        all_strs[varname] = strs
 
-    time_index = pd.to_datetime(all_strs, format='%Y%m%d')
+    # [Fixed 2026-11-26] previously built one shared `time_index` from Z's day list alone
+    # and assigned it positionally to BOTH Z and U -- if the two separate per-variable RDA
+    # archives were missing the same NUMBER of days but on DIFFERENT dates (plausible across
+    # a 36-year pull), this would silently mislabel every U-derived series with the wrong
+    # calendar dates, with no error raised (same bug class check_day_strs_match exists to
+    # catch elsewhere in this project, e.g. get_z500_t700_ca.py/get_upstream_pv_theta.py).
+    # Each variable now gets its own time index built from its own day list, and the two are
+    # combined via an outer-join xr.merge (aligns by actual date, not by position) after an
+    # explicit mismatch check.
+    check_day_strs_match(all_strs)
+    z_time = pd.to_datetime(all_strs['Z'], format='%Y%m%d')
+    u_time = pd.to_datetime(all_strs['U'], format='%Y%m%d')
 
-    z_all = xr.concat(all_das['Z'], dim='time').assign_coords(time=time_index).sortby('time') / G
-    u_all = xr.concat(all_das['U'], dim='time').assign_coords(time=time_index).sortby('time')
+    z_all = (xr.concat(all_das['Z'], dim='time').assign_coords(time=z_time).sortby('time') / G)
+    u_all = xr.concat(all_das['U'], dim='time').assign_coords(time=u_time).sortby('time')
 
     out = xr.Dataset()
     for lev in LEVELS:

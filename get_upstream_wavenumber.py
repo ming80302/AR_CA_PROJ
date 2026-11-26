@@ -72,7 +72,22 @@ def extract_pl_var(year, varcode, grid, varname, level, out_name):
 
     time_index = pd.to_datetime(day_strs, format='%Y%m%d')
     out = xr.concat(day_das, dim='time').assign_coords(time=time_index).sortby('time')
-    return out.rename(out_name)
+    return out.rename(out_name), day_strs
+
+
+def check_day_strs_match(named_day_strs):
+    """named_day_strs: dict of varname -> day_strs list, each from a separate
+    per-variable RDA file tree (Z/U/V are stored as entirely separate archives,
+    so one can be missing a day the others have -- a real possibility across a
+    36-year pull, e.g. a partial outage or late-arriving reprocessed day). Without
+    this check, xr.merge's default outer join would silently insert NaN for the
+    missing variable on that day instead of flagging it."""
+    all_days = set().union(*(set(d) for d in named_day_strs.values()))
+    for varname, days in named_day_strs.items():
+        missing = sorted(all_days - set(days))
+        if missing:
+            print(f'WARNING: {varname} is missing {len(missing)} day(s) the other '
+                  f'variable(s) have: {missing[:5]}{"..." if len(missing) > 5 else ""}')
 
 
 def main():
@@ -83,15 +98,17 @@ def main():
         return
 
     print(f'{year}: extracting Z300 over the full-longitude-circle domain ...')
-    z300 = extract_pl_var(year, '128_129_z', 'sc', 'Z', 300.0, 'z300') / G
+    z300, z300_days = extract_pl_var(year, '128_129_z', 'sc', 'Z', 300.0, 'z300')
+    z300 = z300 / G
     z300.attrs.update(units='m', description='daily-mean 300 hPa geopotential height')
 
     print(f'{year}: extracting U300/V300 ...')
-    u300 = extract_pl_var(year, '128_131_u', 'uv', 'U', 300.0, 'u300')
+    u300, u300_days = extract_pl_var(year, '128_131_u', 'uv', 'U', 300.0, 'u300')
     u300.attrs.update(units='m/s', description='daily-mean 300 hPa zonal wind')
-    v300 = extract_pl_var(year, '128_132_v', 'uv', 'V', 300.0, 'v300')
+    v300, v300_days = extract_pl_var(year, '128_132_v', 'uv', 'V', 300.0, 'v300')
     v300.attrs.update(units='m/s', description='daily-mean 300 hPa meridional wind')
 
+    check_day_strs_match({'z300': z300_days, 'u300': u300_days, 'v300': v300_days})
     ds_out = xr.merge([z300, u300, v300])
     ds_out.attrs['script'] = 'get_upstream_wavenumber.py'
     ds_out.attrs['box'] = f'lat {LAT_S}-{LAT_N}, lon {LON_W}-{LON_E} (full-circle, for wavenumber decomposition)'

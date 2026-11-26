@@ -83,7 +83,7 @@ def extract_pl_var(year, varcode, grid, varname, level, out_name):
 
     time_index = pd.to_datetime(day_strs, format='%Y%m%d')
     out = xr.concat(day_das, dim='time').assign_coords(time=time_index).sortby('time')
-    return out.rename(out_name)
+    return out.rename(out_name), day_strs
 
 
 def extract_monthly_var(dir_product, product_tag, year, varcode, varname, out_name):
@@ -105,7 +105,23 @@ def extract_monthly_var(dir_product, product_tag, year, varcode, varname, out_na
             ).load()
         month_das.append(da.resample(time='1D').mean())
     out = xr.concat(month_das, dim='time').sortby('time')
-    return out.rename(out_name)
+    day_strs = [d.strftime('%Y%m%d') for d in pd.to_datetime(out.time.values)]
+    return out.rename(out_name), day_strs
+
+
+def check_day_strs_match(named_day_strs):
+    """named_day_strs: dict of varname -> day_strs list, each from a separate
+    per-variable RDA file tree (every field here is pulled from its own archive,
+    so one can be missing a day the others have -- a real possibility across a
+    36-year pull, e.g. a partial outage or late-arriving reprocessed day). Without
+    this check, xr.merge's default outer join would silently insert NaN for the
+    missing variable on that day instead of flagging it."""
+    all_days = set().union(*(set(d) for d in named_day_strs.values()))
+    for varname, days in named_day_strs.items():
+        missing = sorted(all_days - set(days))
+        if missing:
+            print(f'WARNING: {varname} is missing {len(missing)} day(s) the other '
+                  f'variable(s) have: {missing[:5]}{"..." if len(missing) > 5 else ""}')
 
 
 def main():
@@ -116,31 +132,36 @@ def main():
         return
 
     print(f'{year}: extracting Z300 over the Pacific-N America domain ...')
-    z300 = extract_pl_var(year, '128_129_z', 'sc', 'Z', 300.0, 'z300') / G
+    z300, z300_days = extract_pl_var(year, '128_129_z', 'sc', 'Z', 300.0, 'z300')
+    z300 = z300 / G
     z300.attrs.update(units='m', description='daily-mean 300 hPa geopotential height')
 
     print(f'{year}: extracting U300/V300 ...')
-    u300 = extract_pl_var(year, '128_131_u', 'uv', 'U', 300.0, 'u300')
+    u300, u300_days = extract_pl_var(year, '128_131_u', 'uv', 'U', 300.0, 'u300')
     u300.attrs.update(units='m/s', description='daily-mean 300 hPa zonal wind')
-    v300 = extract_pl_var(year, '128_132_v', 'uv', 'V', 300.0, 'v300')
+    v300, v300_days = extract_pl_var(year, '128_132_v', 'uv', 'V', 300.0, 'v300')
     v300.attrs.update(units='m/s', description='daily-mean 300 hPa meridional wind')
 
     print(f'{year}: extracting surface MSLP, SST, cloud cover ...')
-    msl = extract_monthly_var(dir_sfc, 'e5.oper.an.sfc', year, '128_151_msl', 'MSL', 'msl') / 100.0
+    msl, msl_days = extract_monthly_var(dir_sfc, 'e5.oper.an.sfc', year, '128_151_msl', 'MSL', 'msl')
+    msl = msl / 100.0
     msl.attrs.update(units='hPa', description='daily-mean mean sea level pressure')
-    sst = extract_monthly_var(dir_sfc, 'e5.oper.an.sfc', year, '128_034_sstk', 'SSTK', 'sst') - 273.15
+    sst, sst_days = extract_monthly_var(dir_sfc, 'e5.oper.an.sfc', year, '128_034_sstk', 'SSTK', 'sst')
+    sst = sst - 273.15
     sst.attrs.update(units='degC', description='daily-mean sea surface temperature (NaN over land)')
-    tcc = extract_monthly_var(dir_sfc, 'e5.oper.an.sfc', year, '128_164_tcc', 'TCC', 'tcc')
+    tcc, tcc_days = extract_monthly_var(dir_sfc, 'e5.oper.an.sfc', year, '128_164_tcc', 'TCC', 'tcc')
     tcc.attrs.update(units='0-1', description='daily-mean total cloud cover fraction')
 
     print(f'{year}: extracting IVT components ...')
-    viwve = extract_monthly_var(dir_vinteg, 'e5.oper.an.vinteg', year, '162_071_viwve', 'VIWVE', 'viwve')
+    viwve, viwve_days = extract_monthly_var(dir_vinteg, 'e5.oper.an.vinteg', year, '162_071_viwve', 'VIWVE', 'viwve')
     viwve.attrs.update(units='kg m**-1 s**-1',
                         description='daily-mean vertical integral of eastward water vapour flux')
-    viwvn = extract_monthly_var(dir_vinteg, 'e5.oper.an.vinteg', year, '162_072_viwvn', 'VIWVN', 'viwvn')
+    viwvn, viwvn_days = extract_monthly_var(dir_vinteg, 'e5.oper.an.vinteg', year, '162_072_viwvn', 'VIWVN', 'viwvn')
     viwvn.attrs.update(units='kg m**-1 s**-1',
                         description='daily-mean vertical integral of northward water vapour flux')
 
+    check_day_strs_match({'z300': z300_days, 'u300': u300_days, 'v300': v300_days, 'msl': msl_days,
+                           'sst': sst_days, 'tcc': tcc_days, 'viwve': viwve_days, 'viwvn': viwvn_days})
     ds_out = xr.merge([z300, u300, v300, msl, sst, tcc, viwve, viwvn])
     ds_out.attrs['script'] = 'get_upstream_pacific.py'
     ds_out.attrs['box'] = f'lat {LAT_S}-{LAT_N}, lon {LON_W}-{LON_E} (Pacific-North America)'
