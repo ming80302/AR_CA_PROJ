@@ -968,6 +968,42 @@ Section 8's own numbers.
   *same* persistent regime as March yet only lasted 7 days -- "a persistent background regime
   existed" is evidently necessary-sounding but not sufficient on its own; what specifically let
   March run for 19 days rather than relaxing like Late Feb did remains open.
+- **`CA_ridging_persistence_dt_theta_decomposition.ipynb`** -- *motivation:*
+  `CA_ridging_persistence_dt_theta.ipynb`'s `peak_dt_theta_sanom`=5.31 (a 36-year record) is a
+  single scalar -- the maximum of the CA-box DT-theta anomaly *over the whole 19-day episode* --
+  and says nothing about which day produced it or where the warm air actually sat. This notebook
+  decomposes it both ways: a continuous day-by-day CA-box DT-theta series (not just the
+  event-window maximum) compared to Z500/T700's own daily series, and a day-by-day track of the
+  domain-wide theta-on-DT maximum's location and distance from the CA box. No new fetch (reruns
+  the same DT-crossing search as the two notebooks above, needed to reproduce the calendar-day
+  climatology for a continuous 2026 series rather than just the published single-event peak).
+  **Status: finished -- the record followed both ridge onset and the ridge's own peak intensity,
+  and reflects a genuine but short-lived poleward warm-air intrusion, not a feature anchored over
+  CA throughout.** The 5.31 peak occurs on **March 24** -- day 13 of the 19-day episode -- five
+  days after both Z500's and T700's own peak-intensity day (March 19); in the five days before
+  onset DT-theta was only modestly elevated (0.7-1.6 sigma), ruling out a precursor signal for
+  this diagnostic specifically. For roughly the episode's first two-thirds DT-theta tracks
+  Z500/T700 reasonably closely (even running slightly ahead around March 16-17), then spikes
+  sharply to 5.31 in a single day while Z500/T700 are already past their own peaks and gently
+  declining, and collapses back to that same declining trend the very next day -- a transient
+  pulse superimposed on an already-mature, slightly-waning ridge, not a sustained plateau or part
+  of the smooth Z500/T700 co-evolution; it settles to unremarkable values within days after the
+  episode ends. Spatially, the domain-wide theta-on-DT maximum sits far from California almost
+  the entire season (typically 2,000-9,000 km away, usually in the deep subtropics) but swings to
+  within 200-635 km of the CA box on exactly March 21 and 24 -- the map sequence shows a narrow,
+  filamentary tongue of >370K air reaching poleward directly into the CA box on March 24, visibly
+  distinct from the onset, pre-onset, and episode-end maps, where the warmest subtropical air
+  stays confined south of ~30-35N. Since the spike arrives well after both onset and peak
+  intensity and dissipates within a day, this diagnostic's record value cannot be mechanistically
+  responsible for starting or intensifying the ridge -- whatever did that had already acted by
+  March 19 -- but it is a striking, independently-confirmed instance of exactly the kind of
+  deep-tropical-air intrusion Davis (2026) describes, precisely dated for the first time (day 13,
+  not onset) rather than inferred from an event-window maximum. **A clarification, not a
+  contradiction, of the published 4.53 historical-max reference:** the unrestricted 1990-2025
+  daily DT-theta series (not limited to flagged ridging-event windows) reaches as high as 5.07 on
+  at least one non-event day -- a different, broader quantity than the published 4.53 (the max of
+  each *event's own* peak), not a correction to it, but a hint that DT-theta spikes independently
+  of detected Z500 ridging more often than the event-based framing alone would suggest.
 - **`CA_ridging_persistence_compound_conjunction.ipynb`** -- *motivation:* three
   separate notebooks (QRA jet-waveguide structure, this gap-trough-depth result, and
   `CA_ridging_persistence_dt_theta.ipynb`) each found March 2026 to be a genuine
@@ -1319,7 +1355,20 @@ blocked regime back to roughly Feb 5-10, 2026 -- five weeks before March's onset
 the Late Feb episode itself as one phase of the same regime rather than a fresh, independent
 trigger -- the most specific version yet of the gap-reset family of leads (see the paragraph
 below). The compound-conjunction test above was run on the original three diagnostics only and
-has not been re-run with this fourth one added.
+has not been re-run with this fourth one added. **[Added 2026-11-25] DT-theta's own 5.31 record,
+now precisely dated:** `CA_ridging_persistence_dt_theta_decomposition.ipynb` decomposes that
+scalar temporally and spatially and finds it occurs on **March 24** -- day 13 of 19, five days
+*after* both Z500's and T700's own peak-intensity day (March 19) -- a sharp, single-day pulse
+superimposed on an already-mature, slightly-declining ridge, not a precursor and not simply
+co-evolving with Z500/T700 (DT-theta was only modestly elevated, 0.7-1.6 sigma, in the five days
+before onset). Spatially it corresponds to a genuine but short-lived poleward warm-air intrusion
+-- the domain-wide theta-on-DT maximum, normally 2,000-9,000 km from California in the deep
+subtropics, swings to within 200-635 km of the CA box on exactly March 21 and 24, visible as a
+narrow filamentary tongue of >370K air on the March 24 map that is absent on the onset,
+pre-onset, and episode-end maps. Since it arrives after both onset and peak intensity, this
+diagnostic's record value cannot itself be what started or intensified the ridge -- it is a
+striking, independently-confirmed, precisely-dated instance of deep-tropical-air intrusion, not
+evidence that an anomalously warm airmass sat over California for the episode's duration.
 
 **A natural next question -- since no single diagnostic explains March, does a *compound* of
 several explain it instead? -- was tested directly, not just narrated, and it does not hold
