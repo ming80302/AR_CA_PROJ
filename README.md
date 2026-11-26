@@ -490,6 +490,8 @@ Section 8's own numbers.
   active/inactive split, p=0.32-0.67), and March's own mean OMI amplitude (1.02,
   range 0.91-1.07, 63% of days "active") is a weak but not clearly inactive signal --
   a direct, mild correction to the qualitative claim that motivated this check.
+  (MJO *phase*, as opposed to amplitude, is tested separately and also not
+  supported -- see `CA_ridging_persistence_mjo_phase.ipynb` below.)
 - **`CA_ridging_persistence_season_clustering.ipynb`** -- *motivation:* every notebook
   above treats the *episode* as the unit of analysis -- what made March's 19 days long.
   A different framing: WY2026 had four Z500 episodes packed into a 79-day span with
@@ -605,6 +607,32 @@ Section 8's own numbers.
   other WY2026 episode), but early March sits squarely in the climatological
   final-warming window where this catalog's false-positive rate is highest -- read
   as an ordinary seasonal transition, not an anomalous precursor event.
+- **`CA_ridging_persistence_mjo_phase.ipynb`** -- *motivation:*
+  `CA_ridging_persistence_background_state.ipynb` tested MJO *amplitude*
+  (active/inactive) and found no relationship; it never tested *phase* -- the
+  standard 8-sector classification the literature more commonly links to West
+  Coast circulation -- nor did it directly operationalize Davis's specific claim
+  that March's MJO was "inactive" as a continuous, testable quantity. No new
+  fetch (`omi_index.csv` already has daily PC1/PC2; phase is the standard
+  `atan2(PC2, PC1)` transform). **Status: finished -- not supported, joining MJO
+  amplitude on this project's null list.** Contemporaneous dominant phase has no
+  relationship with duration for either variable (Z500 H=2.61, p=0.760; T700
+  H=3.78, p=0.581, Kruskal-Wallis). The precursor-window version is nominally
+  significant for Z500 alone (H=15.10, p=0.020) but does not replicate for T700
+  (H=6.79, p=0.560) -- with 7-9 thin bins (several n=1-4) carved from 47-48
+  events across four composite tests total, a single-variable hit against an
+  uncorrected 0.05 bar reads as noise, not a genuine phase effect. The direct,
+  continuous test of Davis's actual claim -- consecutive inactive days
+  immediately before onset vs. duration -- is flat for both variables (Z500
+  rho=0.053, p=0.721; T700 rho=0.194, p=0.191), with T700's weak signal running
+  *opposite* the hypothesized direction. **March 2026 itself directly
+  contradicts the inactive-MJO narrative**: all four WY2026 episodes had an
+  *active* 20-1-day precursor window (March: 19/20 days active, dominant phase
+  8 -- the same phase as WY2026's shortest episode), and March's own
+  consecutive-inactive-days-before-onset is 1, the 58th percentile of the
+  48-event record -- unremarkable, not a standout low value. Far from enabling
+  March's record persistence, the month leading into it was one of the more
+  MJO-active stretches of WY2026.
 - **`CA_ridging_persistence_quasi_resonance.ipynb`** -- *motivation:* tests quasi-
   resonant amplification (QRA; Petoukhov et al. 2013, Coumou et al. 2014) -- a
   specific, formal mechanism distinct from two prior null results that sound similar:
@@ -1227,9 +1255,11 @@ correctly rule out.
 anomalously strong AR, no anomalously fast upstream jet, no population-level support for the
 trough-equatorward-reach-to-DT-theta hypothesis, no evidence that March's extreme diagnostics
 compounded each other's effect, no support for either an inter-episode (Sierra-snowpack-
-priming) or within-episode (direct ERA5 surface-flux) land-atmosphere feedback, and no support
-for a stratosphere-troposphere coupling / polar-vortex-state explanation" are all accurate
-and well-supported; "no highly anomalous upstream jet" and "no extreme dynamic-tropopause
+priming) or within-episode (direct ERA5 surface-flux) land-atmosphere feedback, no support
+for a stratosphere-troposphere coupling / polar-vortex-state explanation, and no support for
+an MJO-phase or inactive-MJO explanation (March's own pre-onset MJO was active, not inactive,
+directly contradicting rather than merely failing to confirm that specific claim)" are all
+accurate and well-supported; "no highly anomalous upstream jet" and "no extreme dynamic-tropopause
 signature," both unqualified, are not -- jet *structure* and DT-*theta* are the two most
 anomalous single diagnostics in the entire mechanism thread, each a record in its own right
 (though jet structure's own population-level relationship is now a confirmed, Bonferroni-robust
