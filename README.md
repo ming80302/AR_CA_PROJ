@@ -390,7 +390,22 @@ Section 8's own numbers.
   of its pre-March speed, confirmed as a real signal (not noise) by a sharply-peaked
   correlation curve despite a third the sample size. **Section 5's retraction is now
   itself retracted**, though "measurably slower" is short of the original "textbook
-  blocking" framing's implication of a near-total stop. Net result: across both
+  blocking" framing's implication of a near-total stop. **[Added 2026-11-26] A
+  circular-shift permutation null (exhaustive, not a generic Monte Carlo
+  approximation -- every non-adjacent day-pairing available, 17 for the 19-day March
+  window) complicates this without reversing it.** March's near-zero best-fit speed
+  is at least as close to zero in 12% of its own null draws (empirical p=0.12,
+  MARGINAL against a p=0.10 bar) -- a short, smooth, autocorrelated daily series will
+  often fit best near c=0 regardless of which days get paired, and this check cannot
+  rule that failure mode out here. Both periods' peak *correlation* values do clear
+  their own null decisively (p=0.00 each), so the wave has one well-defined speed per
+  period, not noise -- what's unconfirmed is specifically whether March's value
+  landing so close to zero is itself distinguishable from chance. Net: "measurably
+  slower" is suggestive, not independently confirmed by this specific check -- a
+  second reason for caution alongside the band/resolution sensitivity above, not a
+  reversal. Not yet extended to `CA_ridging_persistence_season_hovmoller.ipynb`'s own
+  phase-speed-vs-duration population test, which rests on the same short-window
+  estimation method. Net result: across both
   upstream notebooks, jet speed and NW Pacific box-mean ridging still don't
   discriminate March from the other three episodes, and the companion notebook's
   box-free diagnostic finds March's upstream wave *amplitude* was the weakest of the
