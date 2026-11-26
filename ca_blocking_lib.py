@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import xarray as xr
-from scipy.stats import linregress, theilslopes
+from scipy.stats import linregress, theilslopes, chi2
 
 
 # ---------------------------------------------------------------------------
@@ -597,6 +597,62 @@ def bootstrap_climatology_std(time_index, vals, window=5, n_boot=200, ci=90, ran
 
 
 # ---------------------------------------------------------------------------
+# Circular statistics (e.g. MJO phase angle vs. a linear outcome)
+# ---------------------------------------------------------------------------
+
+def circular_mean_angle(angles_rad, weights=None):
+    """Mean direction of a set of angles (radians), via the resultant vector --
+    NOT a plain arithmetic mean, which is meaningless/wraps incorrectly for a
+    circular quantity (e.g. mean of 350deg and 10deg should be 0deg, not 180deg).
+    Returns NaN if the input is empty.
+    """
+    angles_rad = np.asarray(angles_rad, dtype=float)
+    if angles_rad.size == 0:
+        return np.nan
+    if weights is None:
+        weights = np.ones_like(angles_rad)
+    weights = np.asarray(weights, dtype=float)
+    c = np.sum(weights * np.cos(angles_rad))
+    s = np.sum(weights * np.sin(angles_rad))
+    return np.arctan2(s, c)
+
+
+def circular_linear_corr(angles_rad, x):
+    """Circular-linear correlation (Mardia 1976 / Jammalamadaka & SenGupta 2001)
+    between a circular variable (radians) and a linear variable `x`.
+
+    Avoids the power loss of discretizing a circular predictor (e.g. MJO phase)
+    into bins for an ANOVA/Kruskal-Wallis test -- uses every event's actual phase
+    angle directly, at the cost of assuming a roughly unimodal (not multimodal)
+    relationship between angle and outcome, same caveat as an ordinary linear
+    correlation assumes monotonicity.
+
+    Returns (R2, p_value, n) where `n*R2` is approximately chi-square(2) under
+    the null of no association (Mardia 1976); NaNs in either input are dropped
+    pairwise first. R2 in [0, 1], not signed (a circular variable has no single
+    "direction" the way a linear one does).
+    """
+    angles_rad = np.asarray(angles_rad, dtype=float)
+    x = np.asarray(x, dtype=float)
+    mask = ~(np.isnan(angles_rad) | np.isnan(x))
+    angles_rad, x = angles_rad[mask], x[mask]
+    n = len(x)
+    if n < 4:
+        return np.nan, np.nan, n
+    c, s = np.cos(angles_rad), np.sin(angles_rad)
+    r_xc = np.corrcoef(x, c)[0, 1]
+    r_xs = np.corrcoef(x, s)[0, 1]
+    r_cs = np.corrcoef(c, s)[0, 1]
+    denom = 1 - r_cs ** 2
+    if denom <= 0:
+        return np.nan, np.nan, n
+    r2 = (r_xc ** 2 + r_xs ** 2 - 2 * r_xc * r_xs * r_cs) / denom
+    r2 = float(np.clip(r2, 0, 1))
+    p = float(chi2.sf(n * r2, df=2))
+    return r2, p, n
+
+
+# ---------------------------------------------------------------------------
 # Lightweight self-tests (run with `python ca_blocking_lib.py`, no pytest needed)
 # ---------------------------------------------------------------------------
 
@@ -836,6 +892,39 @@ def _self_test():
     # boot_ci_proportion: CI of an all-True array should be exactly [100, 100]
     lo_p, hi_p = boot_ci_proportion(np.ones(20, dtype=bool), n_boot=100, rng=rng)
     assert lo_p == hi_p == 100.0
+
+    # circular_mean_angle: wraparound case -- angles straddling the +/-pi seam
+    # should average to near 0, not near +/-pi (a naive arithmetic mean would wrap)
+    wrap_angles = np.radians([-10, 10])
+    assert abs(circular_mean_angle(wrap_angles)) < 1e-6
+
+    # circular_linear_corr: a strong, planted circular-linear relationship
+    # (x tracks cos(theta) almost exactly) should be detected with high R2 and a
+    # tiny p-value; pure noise (x independent of theta) should not
+    n_cl = 300
+    theta = rng.uniform(-np.pi, np.pi, n_cl)
+    x_signal = np.cos(theta) + rng.normal(0, 0.05, n_cl)
+    r2_signal, p_signal, n_signal = circular_linear_corr(theta, x_signal)
+    assert n_signal == n_cl
+    assert r2_signal > 0.9, f'expected a strong planted relationship, got R2={r2_signal}'
+    assert p_signal < 1e-6
+
+    x_noise = rng.normal(0, 1, n_cl)
+    r2_noise, p_noise, _ = circular_linear_corr(theta, x_noise)
+    # R2 is the robust check here -- p alone is a 5%-false-positive-rate statistic
+    # and WILL occasionally dip under 0.05 for genuine noise, by design
+    assert r2_noise < 0.05, f'expected near-zero R2 for independent noise, got {r2_noise}'
+
+    # circular_linear_corr: NaNs should be dropped pairwise, not propagate/crash
+    theta_nan = np.concatenate([theta, [np.nan]])
+    x_nan = np.concatenate([x_signal, [1.0]])
+    r2_dropna, _, n_dropna = circular_linear_corr(theta_nan, x_nan)
+    assert n_dropna == n_cl
+    assert abs(r2_dropna - r2_signal) < 1e-9
+
+    # circular_linear_corr: too few points should return NaNs, not raise
+    r2_tiny, p_tiny, n_tiny = circular_linear_corr(np.radians([0, 90, 180]), [1, 2, 3])
+    assert n_tiny == 3 and np.isnan(r2_tiny) and np.isnan(p_tiny)
 
     print('ca_blocking_lib: all self-tests passed')
 

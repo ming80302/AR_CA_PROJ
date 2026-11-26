@@ -78,14 +78,32 @@ tests on snowmelt-timing notebooks (`CA_t2m_local_heatwave_vs_snowmelt.ipynb`,
 drawn from the same year share a seasonal background state and are not independent
 draws, so reported p-values there are likely anticonservative.
 
-**Specific, notebook-level findings worth flagging:**
-- `CA_t2m_local_heatwave_vs_snowmelt.ipynb`: the stated criterion for picking the
-  headline 90th-pct/2-day threshold setting doesn't actually select the grid cell
-  closest to that criterion -- it selects the one most favorable to the paper's own
-  "local T2M beats synoptic" thesis. Worth a second look before leaning on that number.
-- `CA_ridging_persistence_mjo_phase.ipynb`: MJO phase is a circular quantity binned
-  into 8 categories (some n=1-4) for Kruskal-Wallis -- a self-inflicted power loss; a
-  circular-linear test would use the same ~48-event sample far more efficiently.
+**Specific, notebook-level findings worth flagging (six implemented 2026-11-26, rest
+still open):**
+- **[Fixed 2026-11-26]** `CA_t2m_local_heatwave_vs_snowmelt.ipynb`: the stated
+  criterion for picking the headline 90th-pct/2-day threshold setting didn't actually
+  select the grid cell closest to that criterion -- 90th-pct/3-day (7.6% footprint)
+  is the real density match to Method A's 8%, not the 9.2%-footprint setting used as
+  headline. Section 3/5 now state this plainly; the 2-day setting is kept as headline
+  (it's independently the loosest setting in the cited literature range), but the
+  "apples-to-apples on density" framing is retracted.
+- **[Fixed 2026-11-26]** `CA_ridging_persistence_mjo_phase.ipynb`: added a
+  circular-linear correlation test (Section 4b, `lib.circular_linear_corr`) using
+  each event's continuous phase angle instead of 7-9 discrete bins. All four tests
+  are null (R2=0.01-0.04, p=0.49-0.86); in particular the one nominal discrete-bin
+  hit (Z500 precursor, p=0.020) does **not** replicate (p=0.492) -- further evidence
+  it was a thin-bin artifact, not a genuine phase effect.
+- **[Fixed 2026-11-26]** Two related reporting gaps in `CA_z500_t700_blocking_events_detrend_5day.ipynb`
+  Section 7: the per-decade Kruskal-Wallis sweep (4 tests) now carries an explicit
+  Bonferroni bar (one of the four, snowfall/T700, clears it: p=0.008 < 0.0125); and
+  the one-sample Wilcoxon precip/snowfall tests now flag when every event falls on
+  one side of the null (complete separation), noting the asymptotic p-value there
+  reflects sample size/consistency, not a precise tail probability.
+- **[Fixed 2026-11-26]** `CA_z500_t700_methodC_5daymean_std.ipynb` Section 9's
+  percentile-based cross-check pooled raw, non-detrended values while the sigma-based
+  comparison it's checked against uses the detrended basis; now both run on the same
+  detrended series (`standardize_with_trend`'s `detrended_vals`). The "broadly agree"
+  conclusion is unchanged, now on a consistent basis.
 - `CA_ridging_persistence_trough_latitude.ipynb`: the newly-discovered March
   instability (flips between the 0th and 4th percentile depending on trough-finding
   band) looks structural -- two genuinely distinct troughs (29N and 65N) competing for
@@ -107,15 +125,21 @@ draws, so reported p-values there are likely anticonservative.
   monotonically with block length (5->20 days) with no sign of convergence, and the
   record's own persistence/clustering scales exceed the largest block length tested --
   the reported range's upper bound may still understate true rarity.
-- The 1/36-season percentile-floor caveat (~2.8% resolution) is stated carefully in
-  `CA_ridging_persistence_joint_season_significance.ipynb` but not carried to
-  comparable season-level percentile claims in `CA_ridging_persistence_season_hovmoller.ipynb`
-  or `CA_ridging_persistence_qra_gap_trends.ipynb`.
+- **[Fixed 2026-11-26]** The 1/36-season percentile-floor caveat (~2.8% resolution),
+  already stated carefully in `CA_ridging_persistence_joint_season_significance.ipynb`,
+  is now also added to the comparable season-level (`CA_ridging_persistence_qra_gap_trends.ipynb`,
+  ~2.8% floor) and gap-level (`CA_ridging_persistence_season_hovmoller.ipynb`, n=17
+  gaps, ~6% floor) percentile claims that previously lacked it.
 
 None of these overturn a headline conclusion on their own -- the project's "nothing
 here is confirmed, several things are suggestive" posture already accommodates most
 of them -- but they sharpen *how much* weight each surviving lead can bear, especially
-stacked against the project-level multiple-hypothesis point above.
+stacked against the project-level multiple-hypothesis point above. The remaining
+open items above (trough-latitude's structural ambiguity, the DT-pressure
+window/duration coupling, back-trajectory's single seed point, compound-conjunction's
+permutation-null blind spot, and the block-bootstrap convergence question) would each
+need a genuine analysis-design decision, not a mechanical fix, and are left as
+documented open questions rather than implemented.
 
 ## Atmospheric side: Z500 ridging / T700 warm-spell detection
 
