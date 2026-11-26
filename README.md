@@ -50,10 +50,18 @@ independent 0.05-level tests. Read every surviving lead in the mechanism thread 
 including the gap-trough-depth and DT-pressure leads below -- with this in mind: they
 are the most promising *candidates*, not confirmed findings elevated above chance by
 the number of alternatives tried. Two concrete instances: the whole-field phase-speed
-"slowdown" result (`CA_2026_dynamic_tropopause_diagnosis.ipynb`,
-`CA_ridging_persistence_season_hovmoller.ipynb`) is fit on ~19 strongly autocorrelated
-daily values with no bootstrap/permutation null, which is exactly the regime where a
-short, smooth series produces spuriously sharp optima; and the WAF convergence test's
+"slowdown"/"gaps propagate faster" result (`CA_2026_dynamic_tropopause_diagnosis.ipynb`,
+`CA_ridging_persistence_season_hovmoller.ipynb`) is fit on windows as short as ~19
+strongly autocorrelated daily values -- exactly the regime where a short, smooth
+series produces spuriously sharp optima. **[Fixed 2026-11-26]** Both notebooks now
+carry a circular-shift permutation null (exhaustive non-adjacent day-pairing), and the
+result is worse than this paragraph originally warned: `dt_diagnosis.ipynb`'s single
+March case is MARGINAL (p=0.12, not comfortably clear), and `season_hovmoller.ipynb`'s
+population-level claim does not survive at all -- **0 of 17 fit-period historical gaps
+individually clear their own null**, and 3 of 4 WY2026 episodes / 2 of 3 WY2026 gaps
+don't either. The "gap speed predicts duration" lead (rho=-0.47) is downgraded from
+fragile-but-real to a methodological artifact candidate; see each notebook's own
+conclusion for the full breakdown. And the WAF convergence test's
 (`CA_2026_wave_activity_flux.ipynb`) "basic state" is the Jan-Apr 2026 mean, which
 itself contains all four 2026 episodes including all 19 March days -- mechanically
 damping the measured anomaly for the one episode the notebook was built to test, a
@@ -403,9 +411,12 @@ Section 8's own numbers.
   landing so close to zero is itself distinguishable from chance. Net: "measurably
   slower" is suggestive, not independently confirmed by this specific check -- a
   second reason for caution alongside the band/resolution sensitivity above, not a
-  reversal. Not yet extended to `CA_ridging_persistence_season_hovmoller.ipynb`'s own
-  phase-speed-vs-duration population test, which rests on the same short-window
-  estimation method. Net result: across both
+  reversal. **[Added 2026-11-26] Since extended to
+  `CA_ridging_persistence_season_hovmoller.ipynb`'s own phase-speed-vs-duration population
+  test, with a considerably worse result: 0 of 17 fit-period historical gaps individually
+  clear their own null** -- see that notebook's entry below for the full breakdown; its
+  rho=-0.47 "slow gaps predict longer episodes" lead is downgraded to a methodological
+  artifact candidate as a result. Net result: across both
   upstream notebooks, jet speed and NW Pacific box-mean ridging still don't
   discriminate March from the other three episodes, and the companion notebook's
   box-free diagnostic finds March's upstream wave *amplitude* was the weakest of the
@@ -1236,7 +1247,24 @@ Section 8's own numbers.
   extremum-switching failure `CA_2026_dynamic_tropopause_diagnosis.ipynb` Section 5 already
   found and warned about for naive peak-tracking -- retracted in this notebook's Section 3 in
   favor of the validated whole-field phase-speed scan, a reusable lesson for any future
-  day-to-day propagation question in this project.
+  day-to-day propagation question in this project. **[Added 2026-11-26] Section 5c: a
+  circular-shift permutation null (reusing `CA_2026_dynamic_tropopause_diagnosis.ipynb`'s own
+  method, unchanged) finds this notebook's two headline claims do not survive their own
+  overfitting check.** Applied to every window above: 3 of 4 WY2026 episodes and 2 of 3
+  WY2026 gaps land in "DOES NOT SURVIVE" territory (real best-fit |speed| at least as close
+  to zero as 50-100% of pure chance day-pairings); only the pre-March gap (Mar 2-10) clears
+  its own null decisively (p=0.00). Worse, **0 of the 17 fit-period historical gaps
+  individually clear their own null** -- the whole-field phase-speed scan, on windows this
+  short, reliably lands near a low best-fit speed regardless of which days get paired, for
+  essentially every gap in the 36-year record, not just WY2026's. With zero gaps
+  individually distinguishable from chance, the rho=-0.47 population correlation cannot be
+  confidently attributed to genuine kinematic variation rather than estimation noise. **Net:
+  downgrade from "real (if fragile) corroborating lead" to "methodological artifact
+  candidate" -- this no longer counts as independent corroboration of
+  `CA_ridging_persistence_gap_trough_depth.ipynb`'s lead,** though the qualitative
+  episode-vs-gap speed contrast (episodes near-zero, gaps real positive) and the finding
+  that WY2026 is made of four genuinely separate events both still hold as raw
+  descriptive facts.
 - **`CA_ridging_persistence_dt_pressure_evolution.ipynb`** -- *motivation:* every prior
   dynamic-tropopause (DT) diagnostic in this project (`CA_2026_dynamic_tropopause_diagnosis.ipynb`,
   `CA_ridging_persistence_dt_theta.ipynb`) examined *theta on the DT* (how warm the air sitting
@@ -1824,14 +1852,16 @@ entry above), neither shown to interact with the other or with gap-trough depth.
 open lead for explaining March specifically remains
 `CA_ridging_persistence_gap_trough_depth.ipynb`'s record-shallow preceding trough (the one
 mechanism where March's own case confirms, not contradicts, a population relationship, though
-n=19 and doesn't survive Bonferroni), now joined by an independent kinematic corroboration:
-`CA_ridging_persistence_season_hovmoller.ipynb` finds all three of WY2026's gaps propagated
-slower than the historical norm (12th-24th percentile of 36 years), with slower gap phase speed
-population-wide associated with longer following episodes (rho=-0.47, p=0.057, n=17) -- same
-direction, same marginal/not-Bonferroni-robust character, and (via a longitude-window
-sensitivity check) the same box/window-placement fragility as several other diagnostics in this
-thread, so this strengthens the *gap-reset* family of explanations generally without making
-March's own specific gap a confirmed standout. **`CA_ridging_persistence_dt_pressure_evolution.ipynb`
+n=19 and doesn't survive Bonferroni). **[Revised 2026-11-26] `CA_ridging_persistence_season_hovmoller.ipynb`
+no longer counts as independent kinematic corroboration of this lead.** It originally found all
+three of WY2026's gaps propagating slower than the historical norm (12th-24th percentile), with
+slower gap phase speed population-wide associated with longer following episodes (rho=-0.47,
+p=0.057, n=17) -- but a circular-shift permutation null (Section 5c, reusing
+`CA_2026_dynamic_tropopause_diagnosis.ipynb`'s own method) found **0 of the 17 fit-period gaps
+individually clear their own null**, meaning this specific population correlation cannot be
+confidently distinguished from the phase-speed-scan method's own overfitting on short,
+autocorrelated windows. Downgraded from a corroborating lead to a methodological artifact
+candidate -- see that notebook's own entry for the full breakdown. **`CA_ridging_persistence_dt_pressure_evolution.ipynb`
 sharpens this further with a dated mechanism**: the NW-Pacific upper-tropopause state shifted to
 a persistently blocked regime around Feb 5-10, 2026 and never relaxed back through March's
 onset -- directly overlapping the Late Feb episode, not a fresh precursor unique to March -- the
