@@ -558,6 +558,39 @@ Section 8's own numbers.
   amplitude, or SST background, only by the DT-pressure divergence found here. Explicitly a single
   paired case study (n=1) plus an 8-event cross-check, not a population test of the DT-pressure-
   divergence mechanism itself -- flagged as the natural next step if this lead is pursued further.
+- **`CA_ridging_persistence_dt_pressure_early_slope.ipynb`** -- *motivation:* the direct next step
+  the notebook above named: does an early (days 0-6) DT-pressure trajectory *shape* -- deepening
+  vs. relaxing, not a single snapshot value -- predict duration across the full record, not just
+  describe it for the March/Late Feb pair? Reruns the full 1990-2026 DT-crossing search
+  (`CA_ridging_persistence_dt_pressure_evolution.ipynb`'s algorithm) and fits a linear slope of
+  CA-box DT-pressure sanom over a *fixed* days-0-to-6 window since onset for every event in the
+  47-48 event record -- pulled from the continuous series regardless of each event's own eventual
+  length, so the predictor cannot mechanically depend on the duration it predicts. No new fetch.
+  **Status: finished -- by a wide margin, the strongest, cleanest, most cross-variable-consistent
+  population-level finding in this entire mechanism thread.** rho=-0.62 (Z500, p<0.0001) and
+  rho=-0.61 (T700, p<0.0001), both clearing an 8-test Bonferroni bar (p<0.00625) comfortably --
+  **the first predictor anywhere in this thread to be Bonferroni-robust for both Z500 and T700
+  simultaneously** (PDO, gap-trough-depth, gap phase speed, and the SST/PDO-proxy EOF were all
+  real but null-to-nominal for T700). Specific to duration, not intensity (peak-sanom outcomes
+  null for both variables, p=0.13-0.90) -- a deepening-vs-relaxing early trajectory predicts how
+  *long* an episode runs, not how strong it gets. March's own narrow (days 3-6) slope is the single
+  most negative value in the 36-year record (0th percentile); Late Feb sits at the 81st percentile,
+  solidly relaxing -- the population test confirms, at full power, exactly the fork the paired
+  comparison described for this one pair (scatter plot shows March as a clean outlier on both
+  axes simultaneously, the most negative slope **and** the longest duration in the dataset, no
+  other event close). Confirmed independent of this project's two existing DT-pressure predictors
+  (`precursor_dt_press` rho=-0.22 p=0.13; `peak_dt_press_block` rho=0.02 p=0.87) -- a genuinely
+  new, trajectory-shape signal, not a repackaging. **Honest robustness picture**: sweeping the
+  early window from 4 to 10 days, the relationship is *not* significant at 4-5 days (not enough
+  time to diverge yet), becomes clearly significant at 6 days and stays strongly negative-signed
+  and significant through 9 days, weakening again by 10 days (still nominal but not Bonferroni-
+  robust under this sweep's own stricter 14-test bar) -- the strongest signal sits at 7-8 days,
+  independently matching the exact window `CA_ridging_persistence_late_feb_vs_march.ipynb`
+  identified by eye. Unlike most box/window-sensitive diagnostics elsewhere in this thread, the
+  sign never flips across the sweep. Confirms the paired case study generalizes at population
+  power; does not yet explain *why* some episodes' tropopause keeps deepening past the first week
+  while others relax -- the best-validated answer this thread has produced to "what is different,
+  early, about episodes that turn out to persist," not a complete mechanism.
 - **`CA_ridging_persistence_season_clustering.ipynb`** -- *motivation:* every notebook
   above treats the *episode* as the unit of analysis -- what made March's 19 days long.
   A different framing: WY2026 had four Z500 episodes packed into a 79-day span with
@@ -1376,15 +1409,31 @@ vs. a historical null) and a single n=1 observation that March's own moisture-to
 synchronous versus 3-9 days for its WY2026 siblings -- neither is evidence for the sweet-spot
 hypothesis as stated, and both are flagged in their source notebooks as exactly what they are (a
 pattern-level curiosity and one data point) rather than oversold. If this mechanism thread is
-revisited, `CA_ridging_persistence_gap_trough_depth.ipynb`'s shallow-pre-March-trough finding
-remains the stronger open lead for explaining March's record persistence specifically -- not
-AR-ridging strength. (The QRA wave-amplitude result once listed alongside it here no longer
-qualifies: see the **[Superseded, 2026-11-25]** note below -- the genuine full-circle test found
-that relationship collapses to null at the headline wavenumber and is sign-unstable across
-k=4-8.)
+revisited, `CA_ridging_persistence_gap_trough_depth.ipynb`'s shallow-pre-March-trough finding was,
+for a long time, the stronger open lead for explaining March's record persistence specifically --
+not AR-ridging strength. **[Superseded, 2026-11-25] It has since been overtaken**:
+`CA_ridging_persistence_dt_pressure_early_slope.ipynb` found that an early (days 0-6)
+DT-pressure trajectory slope -- deepening vs. relaxing in an episode's first week -- predicts
+duration at rho=-0.6 for *both* Z500 and T700, Bonferroni-robust for both, the first predictor
+in this entire thread to clear that bar for both variables at once; see the dedicated paragraph
+below. (The QRA wave-amplitude result once listed alongside the gap-depth lead here no longer
+qualifies: see the **[Superseded, 2026-11-25]** note further below -- the genuine full-circle
+test found that relationship collapses to null at the headline wavenumber and is sign-unstable
+across k=4-8.)
 
 **Bottom line on the mechanism thread overall, as of 2026-11-25.** No single explanation for
-March 2026's 19-day record has been confirmed. What can be stated with confidence: the episode
+*why* March 2026's circulation specifically turned into a 19-day record -- as opposed to merely
+describing how it differed day by day -- has been fully confirmed, but one has now cleared
+population-level statistical power where every other lead in this thread was marginal at best:
+**`CA_ridging_persistence_dt_pressure_early_slope.ipynb` found that whether the dynamic
+tropopause keeps deepening or starts relaxing in an episode's first week (rho=-0.6, Bonferroni-
+robust, both Z500 and T700) predicts duration** -- confirmed at full record power after
+`CA_ridging_persistence_late_feb_vs_march.ipynb`'s paired case study first found the same fork
+between March and Late Feb specifically. March's own early trajectory is itself a 36-year
+record on this measure (0th percentile, most-deepening). This describes *what* was different,
+robustly; it does not yet explain *why* the tropopause kept deepening for March and not for
+Late Feb, which sat in the identical persistent background regime -- that remains open. Beyond
+this lead, what can be stated with confidence: the episode
 is **not** associated with a particularly strong atmospheric river (IVT magnitude null on every
 test in `CA_ridging_persistence_ivt_seasonality.ipynb`/`CA_ridging_persistence_ivt_pathway_timing.ipynb`,
 box-robust; March's own onset IVT sits at the 74th-77th percentile, unremarkable and less extreme
