@@ -886,6 +886,42 @@ Section 8's own numbers.
   don't share as strongly, strengthening (not merely restating) the existing
   gap-trough-depth lead specifically for March. See the notebook's own conclusion for
   the full WY2026 comparison table and caveats.
+- **`CA_ridging_persistence_season_hovmoller.ipynb`** -- *motivation:* an externally-posed
+  question distinct from either gap notebook above: do a Hovmoller diagram and direct
+  measurement of upstream wave *propagation speed* (not depth or pattern correlation) show
+  WY2026's four episodes as genuinely separate events, or as one slowly evolving background
+  anomaly that periodically crossed the detection threshold without ever resetting? Builds a
+  season-long (Jan 1-Apr 15 2026) Z300 Hovmoller in the 45-55N band plus a per-window
+  whole-field lag-1 phase-speed scan (reusing `CA_2026_dynamic_tropopause_diagnosis.ipynb`
+  Section 5's validated method), applied separately to each of WY2026's 4 episodes and 3 gaps,
+  then extended to the full 1990-2026 record's gaps via the already-fetched
+  `upstream_wavenumber_<year>.nc`. No new fetch. **Status: finished -- genuinely separate
+  events, not one stuck anomaly, but propagating slower than normal, a real (if fragile)
+  corroborating lead for the gap-trough-depth story, not a new confirmation on its own.**
+  All three gaps show real eastward phase speed (+2 to +3 m/s, peak correlation 0.75-0.96, a
+  well-constrained estimate) while all four episodes show a near-zero-to-slightly-negative
+  mean speed (-1 to +4 m/s) -- the qualitative signature of four distinct wave events each
+  following a real trough passage, not a single quasi-stationary ridge. But all three of
+  WY2026's gaps rank in the lower third of the full 36-year gap-speed distribution (12th,
+  24th, 12th percentile at the baseline band/window), and population-wide, slower gap phase
+  speed is associated with a longer following episode (rho=-0.47, p=0.057, n=17) -- marginal,
+  not Bonferroni-robust, but a genuinely independent (kinematic, not amplitude- or
+  pattern-based) angle pointing the same direction as
+  `CA_ridging_persistence_gap_trough_depth.ipynb`'s already-established lead. **Band-robust,
+  window-fragile, the same knife-edge character found repeatedly elsewhere in this thread:**
+  shifting the latitude band (35-50N, 45-60N) leaves the qualitative picture and population
+  correlation (rho=-0.45 to -0.48, p=0.05-0.07) intact, but narrowing the longitude search
+  window from 150-250E to 170-230E flips March's own gap from "slow" (12th percentile) to
+  "above-median" (62nd) and weakens the population correlation to non-significance (p=0.33) --
+  so "WY2026's gaps propagated unusually slowly on average" survives scrutiny, but "March's own
+  gap was uniquely stalled" does not and should not be stated as a standalone fact. A real
+  methodological finding along the way: a naive day-by-day extension of
+  `CA_2026_upstream_mechanism_composite.ipynb` Section 7's box-free trough/ridge-longitude
+  finder (validated only for smoothed 5-day onset-window snapshots) reproduces the exact
+  extremum-switching failure `CA_2026_dynamic_tropopause_diagnosis.ipynb` Section 5 already
+  found and warned about for naive peak-tracking -- retracted in this notebook's Section 3 in
+  favor of the validated whole-field phase-speed scan, a reusable lesson for any future
+  day-to-day propagation question in this project.
 - **`CA_ridging_persistence_compound_conjunction.ipynb`** -- *motivation:* three
   separate notebooks (QRA jet-waveguide structure, this gap-trough-depth result, and
   `CA_ridging_persistence_dt_theta.ipynb`) each found March 2026 to be a genuine
@@ -1268,7 +1304,14 @@ entry above), neither shown to interact with the other or with gap-trough depth.
 open lead for explaining March specifically remains
 `CA_ridging_persistence_gap_trough_depth.ipynb`'s record-shallow preceding trough (the one
 mechanism where March's own case confirms, not contradicts, a population relationship, though
-n=19 and doesn't survive Bonferroni); DT-theta's record extremity is a real, striking fact about
+n=19 and doesn't survive Bonferroni), now joined by an independent kinematic corroboration:
+`CA_ridging_persistence_season_hovmoller.ipynb` finds all three of WY2026's gaps propagated
+slower than the historical norm (12th-24th percentile of 36 years), with slower gap phase speed
+population-wide associated with longer following episodes (rho=-0.47, p=0.057, n=17) -- same
+direction, same marginal/not-Bonferroni-robust character, and (via a longitude-window
+sensitivity check) the same box/window-placement fragility as several other diagnostics in this
+thread, so this strengthens the *gap-reset* family of explanations generally without making
+March's own specific gap a confirmed standout. DT-theta's record extremity is a real, striking fact about
 March but, like March's own record-dry soil moisture during the episode, still lacks any
 confirmed population-level relationship to duration -- each still an independent, unconfirmed
 lead, not a settled cause, and not (per the
