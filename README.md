@@ -1577,7 +1577,20 @@ Section 8's own numbers.
   and Apr both show nominally significant lagged relationships -- the opposite of what a
   mid-season sweet spot predicts. Organization metrics mostly replicate the magnitude
   notebook's "rises through the season" pattern rather than peaking in March
-  (`peak_gridcell_ivt` 382->559 kg/m/s, `ar_area_fraction` 0.075->0.185, both Jan->Apr); the
+  (`peak_gridcell_ivt` 382->559 kg/m/s, `ar_area_fraction` 0.075->0.185, both Jan->Apr).
+  **[Added 2026-11-26] That `ar_area_fraction` rise is confirmed mechanical, not real
+  organizational change.** `ar_area_fraction` compares every grid cell against the same fixed
+  250 kg/m/s cutoff regardless of calendar day, against a box-mean IVT baseline
+  `CA_ridging_persistence_ivt_seasonality.ipynb` already found rises substantially Jan->Apr --
+  a fixed threshold mechanically captures more area as that baseline climbs, independent of any
+  real change in spatial organization. A baseline-relative version
+  (`ar_area_fraction_relative`, each calendar day's own empirical 90th-percentile box-mean IVT
+  as a day-specific threshold in place of the fixed 250 cutoff) removes the apparent trend
+  almost entirely: rho=0.39 (p=0.0001) for the fixed-threshold version vs. rho=-0.01 (p=0.93)
+  for the relative version, across the identical four months (0.297/0.236/0.262/0.300, no
+  monotonic pattern at all). The seasonal rise reported above for `ar_area_fraction`
+  specifically should be read as a threshold artifact; `peak_gridcell_ivt`'s rise (a magnitude,
+  not a fixed-threshold-exceedance metric) is unaffected by this caveat. The
   one metric with a population-level intensity relationship, `concentration_ratio` (pulse-like
   vs. steady), is *negative* (Z500 rho=-0.25 p=0.083, T700 rho=-0.28 p=0.054) -- a more
   concentrated pulse associates with a *weaker* episode, opposite the naive "AR pulse builds a
