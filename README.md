@@ -943,6 +943,9 @@ Section 8's own numbers.
   (Theil-Sen +0.58 K/decade, 90% CI [+0.02, +1.05]), detrended before standardizing; a
   genuine back-trajectory analysis (Davis's Figs. 9-12) remains the one diagnostic that
   could test the "deep tropical air" claim at the source rather than through this proxy.
+  **[Superseded, 2026-11-26]** That back-trajectory analysis now exists
+  (`CA_ridging_persistence_back_trajectory.ipynb`) and confirms the deep-tropical-air claim
+  directly -- see its entry below.
 - **`CA_ridging_persistence_gap_trough_depth.ipynb`** -- *motivation:* a specific
   refinement of a proposed hypothesis ("repeated ridge development plus insufficient
   intervening trough passage matters more than individual-ridge intensity") whose
@@ -1307,6 +1310,43 @@ Section 8's own numbers.
   tropospheric warming (T700's own established record) and antecedent snowpack
   conditioning, already tested in `CA_ridging_persistence_antecedent_snowpack.ipynb`
   (see its entry above).
+- **`CA_ridging_persistence_back_trajectory.ipynb`** -- *motivation:* the notebook above
+  states its own blind spot plainly: it tests physically-motivated proxies (closed-low
+  MSL, cloud suppression), not a real parcel path, and not diabatic heating directly.
+  This notebook closes that gap with a genuine kinematic back-trajectory calculation --
+  the "Figs. 9-12" analysis this project's README had flagged since 2026-11-16 as the
+  one diagnostic no proxy could substitute for. No trajectory package is available in
+  this environment (no lagranto/HYSPLIT/metpy), so a standard RK4 kinematic integrator
+  is implemented directly from a new hourly, multi-level fetch (`get_trajectory_fields.py`:
+  U/V/omega/T/Q, 11 levels 1000-150 hPa, lat -5 to 65N, lon 140-250E, Feb 20-Apr 2 2026 --
+  every other upstream fetch in this project is daily-mean; genuine trajectories need
+  the sub-daily resolution). **Status: finished -- the deep-tropical-air claim is
+  confirmed cleanly and uniformly; the diabatic-heating/WCB claim is real but present in
+  only 2 of 6 seeded trajectories, not a uniform signature.** Six 10-day backward
+  trajectories (onset/mid/late through the episode x 700/500 hPa) all reach a genuine
+  ITCZ-adjacent minimum latitude (13.5-20.3N) -- a real improvement on every earlier
+  proxy (equatorward trough reach topped out at the 60th percentile for March), and their
+  origin longitudes (181-220E) sit in or just west of the Kona-low box tested above.
+  Potential temperature is not conserved along any path (confirming non-adiabatic motion
+  throughout), but only the two 500 hPa seeds from the episode's middle/late stage show
+  the textbook warm-conveyor-belt pattern (theta +13.8 K/+4.0 K paired with specific
+  humidity collapsing by 4.4-7.0 g/kg); the 700 hPa seeds and both onset-time (Mar 12)
+  seeds show the opposite -- theta *decreasing* 2-16 K with humidity slightly
+  *increasing* -- ordinary moist advection, not a precipitating ascent. Net: this
+  refines rather than overturns the notebook above's rejection of Kona-low subsidence --
+  the air genuinely traces back to the deep tropics as Davis claimed, and part of it
+  (upper-level, later-episode inflow) does carry a real latent-heating signature, but
+  roughly two-thirds of the seeded inflow (including the entire onset-time inflow) shows
+  none, so this is not a case for the compound Kona-low/WCB/subsidence mechanism as a
+  whole. Caveats stated up front, matching every other n-small result in this project:
+  six trajectories, one episode, a case study (matching Davis's own method, also
+  case-study-only), not a population-level test; a standard kinematic (RK4) calculation
+  from hourly analysis fields, not a full Lagrangian model (no boundary-layer scheme, no
+  sub-grid mixing). (One real bug worth flagging for anyone extending this: the first
+  fetch/integration pass silently used omega in Pa/s against a pressure state tracked in
+  hPa, producing a 100x-too-fast, obviously unphysical ascent on every seed -- caught by
+  inspecting one trajectory's raw per-step path, not by any summary statistic, before
+  these numbers were produced.)
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -1545,6 +1585,23 @@ about March 2026, not components of one validated compounding mechanism** -- the
 in this thread that required a formal test, rather than noticing a pattern across notebooks, to
 correctly rule out.
 
+**[Added 2026-11-26] The one claim in this entire thread that a genuine Lagrangian calculation,
+not a Eulerian proxy, could test directly -- "deep tropical air" -- is now confirmed, though the
+diabatic-heating half of the same claim is only partially supported.**
+`CA_ridging_persistence_back_trajectory.ipynb` ran six real kinematic back-trajectories (RK4,
+hourly ERA5 U/V/omega/T/Q, a new fetch at a resolution no prior notebook in this project used)
+seeded at the CA ridge box across the episode's onset/mid/late stages and two levels. All six
+reach a genuinely ITCZ-adjacent minimum latitude (13.5-20.3N), cleanly confirming Davis's literal
+claim where every earlier proxy (equatorward trough reach, DT-theta, Kona-low MSL) could only
+gesture at it indirectly. The companion diabatic-heating/warm-conveyor-belt claim is real but not
+uniform: only the two 500 hPa seeds from the episode's middle/late stage show the textbook
+signature (theta rising 4-14 K as specific humidity collapses by 4.4-7.0 g/kg); the 700 hPa seeds
+and both onset-time seeds show the opposite (theta falling, humidity flat-to-rising) -- ordinary
+moist advection, not a precipitating ascent. Net: the air really does come from the deep tropics,
+as claimed, but roughly two-thirds of the inflow tested (including all of it at onset) shows no
+latent-heating signature, so this refines rather than rescues the Kona-low/subsidence mechanism
+`CA_ridging_persistence_kona_low_subsidence.ipynb` already found unsupported.
+
 **Practical implication for how this project's findings should be stated externally:** "no
 anomalously strong AR, no anomalously fast upstream jet, no population-level support for the
 trough-equatorward-reach-to-DT-theta hypothesis, no evidence that March's extreme diagnostics
@@ -1553,7 +1610,9 @@ priming) or within-episode (direct ERA5 surface-flux) land-atmosphere feedback, 
 for a stratosphere-troposphere coupling / polar-vortex-state explanation, and no support for
 an MJO-phase or inactive-MJO explanation (March's own pre-onset MJO was active, not inactive,
 directly contradicting rather than merely failing to confirm that specific claim)" are all
-accurate and well-supported; "no highly anomalous upstream jet" and "no extreme dynamic-tropopause
+accurate and well-supported; "the ridge's inflow shows no sign of deep-tropical air" would now be
+actively wrong -- a direct back-trajectory calculation confirms it, even though the
+latent-heating/WCB half of that same claim only holds for part of the inflow, not all of it; "no highly anomalous upstream jet" and "no extreme dynamic-tropopause
 signature," both unqualified, are not -- jet *structure*, DT-*theta*, and now DT-*pressure*
 (tropopause-height-based blocking) are the most anomalous single diagnostics in the entire
 mechanism thread, each a record in its own right

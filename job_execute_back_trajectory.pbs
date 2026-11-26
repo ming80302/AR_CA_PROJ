@@ -1,0 +1,32 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Nov 2026
+### One-off PBS job to execute CA_ridging_persistence_back_trajectory.ipynb.
+### Two interactive attempts (loading trajectory_fields_202602-202604.nc, 12.9 GB,
+### and building 5 RegularGridInterpolators from it) died with a silent kernel
+### OOM on the login/dav node. Run on a real compute allocation instead.
+
+#PBS -N execute_back_trajectory
+#PBS -A P66770001
+#PBS -l select=1:ncpus=4:mem=100GB
+#PBS -l walltime=01:00:00
+#PBS -q casper
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/execute_back_trajectory.log
+
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+cd /glade/u/home/mingge/ERA5/AR_CA_PROJ
+python3 -c "
+import nbformat as nbf
+from nbclient import NotebookClient
+
+NB_PATH = 'CA_ridging_persistence_back_trajectory.ipynb'
+nb = nbf.read(NB_PATH, as_version=4)
+client = NotebookClient(nb, timeout=2400, kernel_name='python3', resources={'metadata': {'path': '.'}})
+client.execute()
+nbf.write(nb, NB_PATH)
+print('executed and saved OK')
+"
