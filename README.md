@@ -492,6 +492,44 @@ Section 8's own numbers.
   a direct, mild correction to the qualitative claim that motivated this check.
   (MJO *phase*, as opposed to amplitude, is tested separately and also not
   supported -- see `CA_ridging_persistence_mjo_phase.ipynb` below.)
+- **`CA_ridging_persistence_sst_patterns.ipynb`** -- *motivation:* two gaps pointing at the same
+  missing piece. PDO is this thread's strongest, Bonferroni-robust predictor (above), but NOAA's
+  PDO series ends August 2025, so March 2026 itself can't be checked against its own best
+  finding. Separately, `CA_2026_upstream_mechanism_composite.ipynb` composited raw SST for
+  WY2026's four episodes and found "no difference worth reading into... needs the historical
+  baseline before it can say anything" -- that baseline was never built. Both gaps trace back to
+  the same fact: this project only ever tested ENSO/PDO as pre-computed scalar indices, never
+  the actual gridded SST field they summarize, even though it's already sitting in
+  `upstream_pacific_<year>.nc` (1990-2026, zero new fetch). Builds a genuine, data-driven leading
+  EOF of North Pacific SST (20-65N, the literal spatial-pattern analog of PDO, not a pre-picked
+  box) plus three literature-motivated regional boxes (Gulf of Alaska "Blob," Kuroshio
+  Extension, and the domain's southern edge at 15-25N as a stand-in for tropical forcing, since
+  the fetched domain doesn't reach the true Nino3.4 box). **Status: finished -- the EOF proxy
+  closes the PDO/2026 data gap and replicates PDO's Bonferroni-robust relationship, but like
+  every background-state finding in this thread, doesn't discriminate March from Late Feb.** The
+  EOF (22.3% variance explained) correlates strongly with real PDO over the 1990-2025 overlap
+  (|rho|=0.75), validating it as a genuine PDO analog computable from ERA5 alone -- and it
+  replicates PDO's own relationship to Z500 duration (rho=0.421, p=0.003, clears a 16-test
+  Bonferroni bar). Projected onto 2026 (which real PDO cannot be), March sits at the **69th
+  percentile** -- modestly elevated, far short of the 90s-100th-percentile records found
+  elsewhere in this thread. But WY2026's own four episodes on this index (Jan -14.0, Late
+  Jan/Feb +18.2, **Late Feb +27.6**, March +25.3) show Late Feb -- the short, 7-day episode --
+  scoring marginally *higher* than March: a favorable background state was present for both of
+  the season's second-half episodes, not a discriminator between them. The southern-edge
+  tropical-forcing proxy validates against both real ONI (rho=0.37) and PDO (rho=0.52) but is
+  only nominally significant for duration (rho=0.392, p=0.006, does not clear Bonferroni); unlike
+  the EOF, it does rank March as the standout among its own four siblings (1.61, highest). The
+  two hand-picked single boxes (Blob, Kuroshio) show no population-level relationship at all
+  (p=0.17-0.96), suggesting the real signal depends on the full spatial pattern, not any one
+  region. The historical-baseline SST maps `CA_2026_upstream_mechanism_composite.ipynb` flagged
+  as missing are now built: all four WY2026 episodes sit within a genuine, strong (>1.8degC)
+  persistent warm anomaly in the central North Pacific (35-50N, 160-200E) -- a real season-long
+  signature, not the ordinary seasonal warming cycle that notebook worried about -- but present
+  in all four episodes, not unique to March. A visually distinct cool patch appears to emerge
+  further north (~55-65N) specifically by March, poleward of the tested 40-50N Blob box (whose
+  own series stays positive throughout) and not yet quantified. Net: SST-based background state
+  joins PDO itself as real but non-discriminating between March and Late Feb -- reinforcing,
+  not resolving, this thread's central open question.
 - **`CA_ridging_persistence_season_clustering.ipynb`** -- *motivation:* every notebook
   above treats the *episode* as the unit of analysis -- what made March's 19 days long.
   A different framing: WY2026 had four Z500 episodes packed into a 79-day span with
