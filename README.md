@@ -29,6 +29,94 @@ See `proj_note.ipynb` for the running, dated log of decisions, findings, and
 follow-ups -- it's the most detailed record of *why* things are the way they are.
 This README is an orientation map, not a substitute for it.
 
+## Methodological caveats from a fresh-eyes review (2026-11-26)
+
+A peer-review pass separate from the code-correctness audits documented throughout
+this file -- not "is the code right" but "is the statistics and physical reasoning
+sound." Below are the new, confirmed concerns; most of the project's own extensive
+self-correction (box-placement knife-edges, Bonferroni discipline, detrending choices)
+was already caught by this project itself and isn't repeated here.
+
+**The single biggest gap: a project-level multiple-hypothesis problem that no
+per-notebook Bonferroni bar can fix.** The mechanism thread alone has now tested
+roughly a dozen hypotheses -- upstream jet speed/structure, WAF convergence, phase
+speed, QRA, trough latitude, DT-theta, DT-pressure, land-atmosphere feedback,
+antecedent snowpack, stratosphere coupling, MJO phase, Kona-low/back-trajectory,
+compound conjunction -- against the same single March 2026 case. Each notebook
+diligently corrects for its own internal tests, but nothing corrects for picking one
+"winning" predictor (`dt_press_early_slope`) out of roughly ten independently tested
+mechanisms, which is close to the false-positive rate expected from that many
+independent 0.05-level tests. Read every surviving lead in the mechanism thread --
+including the gap-trough-depth and DT-pressure leads below -- with this in mind: they
+are the most promising *candidates*, not confirmed findings elevated above chance by
+the number of alternatives tried. Two concrete instances: the whole-field phase-speed
+"slowdown" result (`CA_2026_dynamic_tropopause_diagnosis.ipynb`,
+`CA_ridging_persistence_season_hovmoller.ipynb`) is fit on ~19 strongly autocorrelated
+daily values with no bootstrap/permutation null, which is exactly the regime where a
+short, smooth series produces spuriously sharp optima; and the WAF convergence test's
+(`CA_2026_wave_activity_flux.ipynb`) "basic state" is the Jan-Apr 2026 mean, which
+itself contains all four 2026 episodes including all 19 March days -- mechanically
+damping the measured anomaly for the one episode the notebook was built to test, a
+plausible reason that specific result came back null.
+
+**Collinearity in the drivers/SST threads cuts toward the bar being too strict, not
+too lenient.** `CA_ridging_persistence_drivers_upstream.ipynb` treats 5 predictors
+sharing |rho| up to 0.89 as independent for its Bonferroni count; with that much shared
+variance the effective number of tests is closer to 2-3, meaning T700's
+`event_mean_jet_domain` predictor (p=0.0062, just missing the nominal-count bar) would
+plausibly clear a bar correctly scaled to the real collinearity. The same pattern
+recurs in `CA_ridging_persistence_sst_patterns.ipynb`'s 16-test bar over correlated
+outcomes/boxes.
+
+**Event independence is assumed, not checked, in several significance tests.** Events
+cluster by year (e.g. 3 of 48 Z500 events alone in 2022) and some predictors (PDO,
+ONI, regional SST) are tested contemporaneously with the episode rather than as true
+precursors, re-opening the cause-vs-co-occurrence confound this project explicitly
+designed its precursor-window convention to avoid elsewhere. Day-of-year Spearman
+tests on snowmelt-timing notebooks (`CA_t2m_local_heatwave_vs_snowmelt.ipynb`,
+`CA_snowmelt_intensity_vs_duration_test.ipynb`) have the same issue: multiple events
+drawn from the same year share a seasonal background state and are not independent
+draws, so reported p-values there are likely anticonservative.
+
+**Specific, notebook-level findings worth flagging:**
+- `CA_t2m_local_heatwave_vs_snowmelt.ipynb`: the stated criterion for picking the
+  headline 90th-pct/2-day threshold setting doesn't actually select the grid cell
+  closest to that criterion -- it selects the one most favorable to the paper's own
+  "local T2M beats synoptic" thesis. Worth a second look before leaning on that number.
+- `CA_ridging_persistence_mjo_phase.ipynb`: MJO phase is a circular quantity binned
+  into 8 categories (some n=1-4) for Kruskal-Wallis -- a self-inflicted power loss; a
+  circular-linear test would use the same ~48-event sample far more efficiently.
+- `CA_ridging_persistence_trough_latitude.ipynb`: the newly-discovered March
+  instability (flips between the 0th and 4th percentile depending on trough-finding
+  band) looks structural -- two genuinely distinct troughs (29N and 65N) competing for
+  one scalar metric -- not resolvable by a better-chosen band, which is this notebook's
+  own stated next step.
+- `CA_ridging_persistence_dt_pressure_early_slope.ipynb`: even after the window-
+  contamination fix, the regression window length still varies mechanically with
+  event duration (5 points for a 5-day event, 7 for longer ones), a second,
+  un-discussed form of predictor/outcome coupling distinct from the fixed bug.
+- `CA_ridging_persistence_back_trajectory.ipynb`: all six trajectories share one fixed
+  horizontal seed point, varying only time and level -- no check of sensitivity to
+  the exact seed location, a standard back-trajectory caveat for a box-scale ridge.
+- `CA_ridging_persistence_compound_conjunction.ipynb`: the permutation null shuffles
+  each diagnostic independently across all events, which can't detect regime-level
+  co-elevation among temporally adjacent episodes (this project's own
+  `dt_pressure_evolution.ipynb` found Late Feb and March were two phases of one
+  longer blocked regime) -- a necessary but not sufficient independence check.
+- `CA_ridging_persistence_joint_season_significance.ipynb`: p_joint rises
+  monotonically with block length (5->20 days) with no sign of convergence, and the
+  record's own persistence/clustering scales exceed the largest block length tested --
+  the reported range's upper bound may still understate true rarity.
+- The 1/36-season percentile-floor caveat (~2.8% resolution) is stated carefully in
+  `CA_ridging_persistence_joint_season_significance.ipynb` but not carried to
+  comparable season-level percentile claims in `CA_ridging_persistence_season_hovmoller.ipynb`
+  or `CA_ridging_persistence_qra_gap_trends.ipynb`.
+
+None of these overturn a headline conclusion on their own -- the project's "nothing
+here is confirmed, several things are suggestive" posture already accommodates most
+of them -- but they sharpen *how much* weight each surviving lead can bear, especially
+stacked against the project-level multiple-hypothesis point above.
+
 ## Atmospheric side: Z500 ridging / T700 warm-spell detection
 
 - **`CA_z500_t700_blocking_events_detrend_5day.ipynb`** -- the headline notebook.
@@ -223,77 +311,38 @@ Section 8's own numbers.
   discussing how exceptional the March 2026 episode was. First look, using
   fixed-pressure composites (Z300, 300 hPa jet speed, SST, IVT) over a wide
   Pacific-North America domain, explicitly an n=1, non-anomaly (no historical upstream
-  baseline yet) case-study -- motivates a test, isn't one. The first pass found a
-  CA-box Z300 highest and domain-mean jet speed lowest during the record March episode,
-  read at the time as a weakened-jet / no-omega-block signature. **Status: finished,
-  self-corrected three times.** After reading `March_2026_Western-US-Heat Wave.pdf`
-  (Davis 2026, see `## Related literature`) and a fresh-eyes review, two of those
-  readings turned out to be domain-mean artifacts rather than real findings -- a
-  Section 7 follow-up (now correctly positioned after the original conclusion it
-  follows up on, fixing an ordering bug a fresh-eyes review caught) splits the jet by
-  latitude band (**unweighted at first -- the same missing-`cos(latitude)` bug as the
-  Section 6 domain means, fixed 2026-11-05; re-run moved Late Jan/Feb's subtropical-jet
-  mean from 43.0 to 42.5 m/s and left March's ~27.2 m/s unchanged, so the "does not
-  reproduce Davis's point" conclusion stands**), checks a NW Pacific box for Davis's
-  reported upstream omega block, and
-  recomposites IVT over just the 5-day onset window instead of the full episode mean. A
-  second fresh-eyes review then caught that the NW Pacific box (140-180E) was clipped
-  at the dateline, cutting off the ridge crest half of the omega pattern visible in the
-  Feb and March onset panels -- widened to 150-220E and rerun. That corrected box
-  initially read as a robust result (Late Feb ranks above March, and the ranking
-  survived a 27-combination sweep of the box's east/north edges). **A third fresh-eyes
-  review found that "robust" claim itself didn't hold up**: a differently-shaped box
-  (160-205E, 35-55N) flips the ranking, because its edges happen to sit almost exactly
-  on top of March's trough rather than containing its wave -- an east-edge sweep
-  confirmed the ranking flips within 5-7 degrees of longitude, right at March's actual
-  trough. A follow-up box built from three explicit design principles (exclude the
-  region a developing ridge might already occupy, match this notebook's own
-  established midlatitude jet band, keep the south edge out of the IVT plume's typical
-  latitude) was the first to get full-episode and onset-window means to agree, but
-  still didn't cleanly contain three of the four episodes' waves (their min/max sit on
-  the box's own walls, not safely inside it) -- a reassuring data point, not a
-  validated box.
-  **General lesson, not specific to any one box choice:** none of the three attempted
-  boxes (original, counter-example, three-design-principles) was itself more
-  "correct" than the others -- each was chosen by eye or by one defensible-sounding
-  principle, not derived independently of the data, and each failed for the same
-  underlying reason. A fixed longitude window cannot work for this comparison because
-  the quantity that actually matters -- where each episode's ridge builds -- is
-  exactly the thing that varies hugely across episodes (199-241E, a 40+-degree
-  spread): any single edge is an arbitrary cut through that range, and whichever side
-  of the cut a given episode happens to fall on can flip a box-mean ranking that looks
-  stable under small nudges of the *same* box. This is a structural limitation of the
-  box-mean method for this specific comparison, not a failure to find the right box --
-  which is why the project moved to a box-free diagnostic instead of continuing to
-  iterate on box shape.
-  The fixed-box approach is now retracted as untrustworthy
-  for this comparison. In its place, a box-free phase-following diagnostic (each
-  episode's actual 45-55N-band trough and downstream-ridge longitude, tracked
-  directly, no box) was stress-tested across 5 latitude bands (35-50N to 50-60N) and 5
-  smoothing-window settings -- unlike the box-mean statistic, its result (almost)
-  never flipped:
-  **March's onset-window trough-to-ridge amplitude is the weakest of all four
-  episodes, in 4 of 5 latitude bands and every smoothing window tested at the
-  originally-highlighted 45-55N band**, the opposite of what the omega-block hypothesis
-  predicts. Consistent with, not a resolution of, Davis's own admission that "the link
-  between simultaneous blocking events is unclear" -- but now a validated negative
-  result (weakest, not merely non-discriminating) rather than a box-placement artifact.
-  **[Fixed 2026-11-26]** This section's box/band means (the NW Pacific box, the
-  phase-following band profile, the box-edge sweeps, and the amplitude-sensitivity
-  sweep) were unweighted `.mean()` calls -- the same `cos(latitude)` bug this project
-  had already found and fixed twice elsewhere in this same notebook (Section 6),
-  missed here because this section was added as a separate follow-up; this entry
-  previously (and incorrectly) described the box-free diagnostic as already
-  cos(lat)-weighted, which is now actually true. Re-run with weighting applied
-  throughout: most numbers moved by less than 1% and the headline finding at the
-  45-55N band is unchanged, but the fifth band (45-60N) now shows **Late Feb**, not
-  March, as weakest (1 m vs. 60 m) -- traced to the trough-finder picking a different,
-  shallower local minimum once the band profile is correctly weighted (a tie-break
-  sensitivity in that one wide band, not a reversal of the underlying physical
-  signal; the real trough the unweighted version found is still there and still
-  deeper). The honest robustness statement is "4 of 5 bands, with the fifth traced to
-  an algorithmic edge case," not the unqualified "every variant" the pre-fix numbers
-  happened to support.
+  baseline yet) case-study -- motivates a test, isn't one. **Status: finished,
+  box-free, after three successive box-mean attempts each failed for the same
+  structural reason.** The first pass's apparent "weakened jet / no omega-block"
+  signature turned out to be a domain-mean artifact. Three successively-refined NW
+  Pacific boxes were then tried to test Davis's reported upstream omega block
+  (140-180E clipped at the dateline; widened to 150-220E and initially read as robust
+  under a 27-combination edge sweep; then shown to flip under a differently-shaped
+  box whose edges happened to sit on March's own trough) -- **the general lesson,
+  not specific to any one box choice: a fixed longitude window cannot work for this
+  comparison, because the quantity that matters (where each episode's ridge builds)
+  varies by 40+ degrees of longitude across episodes, so any single box edge is an
+  arbitrary cut that can flip a box-mean ranking depending on which side of the cut a
+  given episode happens to fall.** This is why the project moved to a box-free
+  diagnostic rather than continuing to iterate on box shape -- the fixed-box approach
+  for this comparison is retracted as untrustworthy. In its place, a box-free
+  phase-following diagnostic (each episode's actual 45-55N-band trough and
+  downstream-ridge longitude, tracked directly, no box) was stress-tested across 5
+  latitude bands and 5 smoothing-window settings and its result (almost) never
+  flipped: **March's onset-window trough-to-ridge amplitude is the weakest of all
+  four episodes, in 4 of 5 latitude bands and every smoothing window tested at the
+  originally-highlighted 45-55N band** -- the opposite of what the omega-block
+  hypothesis predicts; consistent with, not a resolution of, Davis's own admission
+  that "the link between simultaneous blocking events is unclear," but a validated
+  negative result rather than a box-placement artifact. **[Fixed 2026-11-26]** This
+  section's box/band means had the same missing-`cos(latitude)` weighting bug already
+  found and fixed twice elsewhere in this notebook's Section 6. Re-run with weighting
+  applied: most numbers moved by less than 1% and the headline finding is unchanged,
+  but the fifth band (45-60N) now shows **Late Feb**, not March, as weakest -- traced
+  to the trough-finder picking a different, shallower local minimum once the band
+  profile is correctly weighted (a tie-break sensitivity in that one wide band, not a
+  reversal of the underlying signal). The honest robustness statement is "4 of 5
+  bands, with the fifth traced to an algorithmic edge case," not "every variant."
 - **`CA_2026_dynamic_tropopause_diagnosis.ipynb`** -- follow-up using the dynamic
   tropopause (2-PVU surface) instead of a fixed pressure level, after reading the
   source analysis this project is partly built on (`March_2026_Western-US-Heat
@@ -354,34 +403,23 @@ Section 8's own numbers.
   claim a Takaya-and-Nakamura (2001) wave-activity-flux diagnostic is built to test
   directly. Computes the horizontal WAF at 300 hPa from the already-fetched
   `upstream_pacific_2026.nc` (no new fetch) for all four WY2026 episodes. **Status:
-  finished, null -- self-corrected twice (a formula bug, then a box-placement
-  overclaim).** **[Fixed 2026-11-04]** The WAF formula was missing the `cos(lat)`
-  factor in the Takaya-Nakamura Eq. 38 prefactor, over-weighting high-latitude NW
-  Pacific contributions relative to the CA box; re-run post-fix, March's CA-box-mean
-  convergence is +1.0e-5 m/s^2 (53% of days convergent), still weaker than the
-  non-record, 8-day Late Jan/Feb episode's +3.3e-5 (62% of days convergent). **A
-  second fresh-eyes review then found that specific "Late Jan/Feb beats March by
-  >3x" comparison doesn't survive box perturbation** -- a 12-variant, 5-degree sweep
-  of the CA box's edges (this project's fixed study region, not an arbitrary choice,
-  but WAF convergence is noisy enough at this scale that its box-mean isn't a stable
-  estimator) puts March's rank anywhere from 2nd-weakest to outright strongest of the
-  four, overtaking Late Jan/Feb in 5 of 12 variants. Retracted as a headline finding;
-  the honest reading is "no stable ranking emerges," not "Late Jan/Feb demonstrably
-  beats March" -- the same box-placement knife-edge found in
-  `CA_2026_upstream_mechanism_composite.ipynb` Section 7 and
-  `CA_2026_dynamic_tropopause_diagnosis.ipynb` Section 5.
-  **[Fixed again, 2026-11-05]** Sections 4-6's box-mean *reduction* step (downstream
-  of the prefactor fix above) was a separate, still-unweighted `cos(lat)` gap, found
-  during a systematic sweep for the same bug pattern elsewhere in the project. Re-run:
-  March's CA-box convergence barely moved (+0.9e-5 vs. +1.0e-5), the 12-variant
-  overtake count moved from 5 to 4, and the specific illustrative flip example changed
-  (a south-edge shift now does it, not the original north-edge one) -- the "no stable
-  ranking emerges" conclusion itself is unchanged. Over the wider
-  NW-Pacific-to-CA wave path (not box-swept), all four episodes show net
-  *divergence* on average, with no March-specific signature either way. Still a
-  fourth non-explanatory result for March specifically (joining intensity, onset
-  timing, and local spatial structure) and a failure to find support for one of
-  Davis's two proposed mechanisms -- but now because the box-mean diagnostic can't
+  finished, null.** (Self-corrected twice -- a missing `cos(lat)` term in the
+  Takaya-Nakamura prefactor, 2026-11-04, then a separate unweighted `cos(lat)` gap
+  in the box-mean reduction step, 2026-11-05; both fixes moved every number by
+  <=0.1e-5 and changed no qualitative conclusion.) Post-fix, March's CA-box-mean
+  convergence (+0.9e-5 m/s^2, 53% of days convergent) is weaker than the non-record,
+  8-day Late Jan/Feb episode's (+3.3e-5, 62% convergent) at the baseline box -- but
+  **that specific ranking does not survive box perturbation**: a 12-variant,
+  5-degree sweep of the CA box's edges puts March's rank anywhere from 2nd-weakest to
+  outright strongest of the four, overtaking Late Jan/Feb in 4 of 12 variants -- the
+  same box-placement knife-edge found in `CA_2026_upstream_mechanism_composite.ipynb`
+  Section 7 and `CA_2026_dynamic_tropopause_diagnosis.ipynb` Section 5. The honest
+  reading is "no stable ranking emerges," not "Late Jan/Feb demonstrably beats
+  March." Over the wider NW-Pacific-to-CA wave path (not box-swept), all four
+  episodes show net *divergence* on average, with no March-specific signature either
+  way. A fourth non-explanatory result for March specifically (joining intensity,
+  onset timing, and local spatial structure) and a failure to find support for one of
+  Davis's two proposed mechanisms -- but because the box-mean diagnostic can't
   discriminate in either direction, not because it cleanly shows the opposite of
   Davis's claim -- consistent with Davis's own admission that "the link between
   simultaneous blocking events is unclear." Real caveats stated in the notebook:
@@ -432,67 +470,41 @@ Section 8's own numbers.
   47-48-event record. Weak-wind mask tightened (2 to 3 m/s) plus a new outlier backstop
   per the n=4 notebook's own flagged caveat -- confirmed to exclude only ~4.5 extra grid
   points/day, a handful-scale correction. **Status: finished, sixth (and, extended
-  below, seventh) null/non-explanatory result -- re-run 2026-11-04 after the same
-  `cos(lat)` formula bug as the n=4 sibling, with a box-sensitivity caveat added on
-  top.** **[Fixed 2026-11-04]** Post-fix, Z500 duration shows no relationship to any
-  of the three WAF predictors at the baseline CA box (rho=0.14 p=0.34, rho=0.07
-  p=0.66, rho=0.04 p=0.79). T700's pre-fix "nominally significant" result (path-mean
-  rho=-0.31 p=0.032, fraction convergent rho=-0.32 p=0.027) does **not** survive the
-  fix -- both drop to rho=-0.24 (p=0.11, p=0.11), no longer even nominally
-  significant; the original "reversed from Davis but doesn't survive Bonferroni"
-  framing undersold how fragile that reversal was. **A box-sensitivity check (new
-  Section 5b) then found the opposite failure mode matters here: the T700 null is
-  itself not robust.** A 5-degree sweep of the CA box's edges (6 variants) leaves
-  Z500 null everywhere, but shifting the box 5 degrees east (240-251E) turns the
-  baseline T700 null (rho=-0.12, p=0.41) into rho=-0.32 (p=0.031) and the
-  fraction-convergent predictor into rho=-0.32 (p=0.027) -- both newly, nominally
-  significant, same direction as before. Every other 5-degree variant stays null, so
-  this isn't "the box is always wrong," but it is enough to retract "fully null, in
-  either direction" -- the honest statement is that T700/WAF-convergence sits right
-  at the edge of detectability, and a fixed-box statistic can land on either side of
-  that edge depending on exactly where the box sits.
-  **[Fixed again, 2026-11-05]** The box-mean *reduction* step (`compute_waf_daily`/
-  `compute_waf_daily_multibox`), downstream of the prefactor fix above, was a
-  separate, still-unweighted `cos(lat)` gap -- found during a systematic sweep for
-  the same bug pattern elsewhere in the project. Re-run: every number above moved by
-  less than 0.03 in rho and did not cross any significance threshold in either
-  direction -- Z500 stays fully null (rho=0.14/0.03/-0.02, p=0.35/0.81/0.92), T700's
-  baseline null and its one box-sensitive crossing (east-shifted box: rho=-0.30
-  p=0.038, rho=-0.32 p=0.027) both hold up essentially unchanged, and the
-  pulse-structure predictors below also stay null, nudged only slightly closer to
-  (not across) the 0.05 bar (T700 fraction-convergent rho=-0.25 p=0.09, was p=0.12).
-  All qualitative conclusions in this notebook are unaffected by this second fix.
-  March 2026 itself sits at the 79th-83rd percentile on all three measures post-fix
-  (above-average, not a weak outlier) but since Z500 duration doesn't relate to these
-  measures at all, that doesn't explain its record duration either -- the non-record
-  8-day Late Jan/Feb episode outranks March on two of three measures. Flags a
-  possible, untested
-  connection to the jet/trough finding above (a troughier precursor could be a
-  wave-energy source rather than a local convergence zone), and now also flags the
-  T700/box-mean relationship as a real, open possibility worth a proper multi-box or
-  box-free re-analysis, not a settled null, if this mechanism is ever revisited.
-  **Extended (2026-11-02, re-run 2026-11-04 post-fix): repeated reinforcement vs. a
-  single decaying trigger.** Section 4/5 only tested time-*averaged* convergence; a
-  new Section 7 asks whether a long episode is long because it gets re-forced
-  partway through (several discrete pulses) rather than triggered once and decaying,
-  using the same daily series already computed (no new data). Predictors are
-  rate/fraction-based specifically to avoid the tautology that a longer event
-  mechanically fits more raw pulse counts. Post-fix, also null for Z500 (rho=-0.08
-  p=0.60, rho=0.01 p=0.93) and now null (not just marginal) for T700 too (pulse rate
-  rho=-0.21 p=0.15, second-half-convergent fraction rho=-0.25 p=0.09, vs. the
-  pre-prefactor-fix rho=-0.29, p=0.052/0.051 that sat right at the conventional
-  threshold) -- the one place this notebook's original pass found any predictor near
-  significance turns out to have been the missing `cos(lat)` term, not a real
-  near-miss (not separately re-tested for box sensitivity). (Numbers above include
-  the 2026-11-05 box-mean area-weighting fix noted earlier in this entry -- it nudged
-  the T700 fraction-convergent p-value from 0.12 to 0.09 without crossing 0.05;
-  nothing else in this paragraph moved materially.) March's 19-day sequence shows 5
-  distinct pulses (more than any WY2026 sibling in raw count) but its
-  rate-normalized pulse rate (71st percentile, unchanged by either fix) and
-  second-half-convergent fraction (63rd percentile, was 65th post-prefactor-fix,
-  *lower* than the short Late Jan/Feb episode's 83rd, unchanged) are both
-  unremarkable -- the "recharging" hypothesis remains closed out as a seventh
-  null/non-explanatory result, now on cleaner (not just unfixed) numbers.
+  below, seventh) null/non-explanatory result.** (Self-corrected twice for the same
+  `cos(lat)` bug family as its n=4 sibling -- a missing prefactor term, 2026-11-04,
+  then a separate unweighted box-mean reduction step, 2026-11-05 -- together moving
+  every number by <0.03 in rho and crossing no significance threshold either fix
+  introduced.) Post-fix, Z500 duration shows no relationship to any of the three WAF
+  predictors at the baseline CA box (rho=0.14/0.03/-0.02, p=0.35/0.81/0.92). T700 is
+  null at the baseline box (rho=-0.24/-0.30, p=0.11/0.038) but **this null is itself
+  not fully box-robust**: a 5-degree, 6-variant sweep of the CA box's edges leaves
+  Z500 null everywhere, but shifting the box 5 degrees east turns the baseline T700
+  null into rho=-0.32 (p=0.027-0.031, both predictors) -- every other variant stays
+  null, so this isn't "the box is always wrong," but T700/WAF-convergence sits right
+  at the edge of detectability, where a fixed-box statistic can land on either side
+  depending on exactly where the box sits. March 2026 itself sits at the 79th-83rd
+  percentile on all three measures (above-average, not a weak outlier) but since Z500
+  duration doesn't relate to these measures at all, that doesn't explain its record
+  duration either -- the non-record 8-day Late Jan/Feb episode outranks March on two
+  of three measures. Flags a possible, untested connection to the jet/trough finding
+  above (a troughier precursor could be a wave-energy source rather than a local
+  convergence zone), and flags the T700/box-mean relationship as a real, open
+  possibility worth a proper multi-box or box-free re-analysis, not a settled null,
+  if this mechanism is ever revisited.
+  **Extended (Section 7): repeated reinforcement vs. a single decaying trigger.**
+  Section 4/5 only tested time-*averaged* convergence; Section 7 asks whether a long
+  episode is long because it gets re-forced partway through (several discrete pulses)
+  rather than triggered once and decaying, using rate/fraction-based predictors
+  specifically to avoid the tautology that a longer event mechanically fits more raw
+  pulse counts. Null for Z500 (rho=-0.08 p=0.60, rho=0.01 p=0.93) and for T700 (pulse
+  rate rho=-0.21 p=0.15, second-half-convergent fraction rho=-0.25 p=0.09) -- the one
+  place this notebook's pre-fix pass found a predictor near significance turns out to
+  have been the missing `cos(lat)` term, not a real near-miss. March's 19-day
+  sequence shows 5 distinct pulses (more than any WY2026 sibling in raw count) but
+  its rate-normalized pulse rate (71st percentile) and second-half-convergent
+  fraction (63rd percentile, *lower* than the short Late Jan/Feb episode's 83rd) are
+  both unremarkable -- the "recharging" hypothesis is closed out as a seventh
+  null/non-explanatory result.
 - **`CA_ridging_persistence_background_state.ipynb`** -- *motivation:* every notebook
   above tests an instantaneous precursor or contemporaneous field; none test
   *background* conditions -- the slower large-scale state an episode happens to occur
@@ -893,74 +905,31 @@ Section 8's own numbers.
   global attribution; and it uses fixed-pressure Z300 (matching the WAF/jet notebooks
   and the QRA literature's own convention) rather than the dynamic tropopause, which
   gets it a real full-record test instead of the DT notebook's unavoidable n=1.
-  **Status: finished, revised 2026-11-04 after a bug fix changed the result
-  substantially.** The notebook's original harmonic fit forced exactly one wave cycle
-  across the available 110-degree sector regardless of the real physical wavenumber
-  present -- an artifact of the window's own width, not a measurement of a specific
-  wave. Refit against a real wavenumber, **March's position flips on two of three
-  measures**: wave amplitude moves from the 8th percentile (least amplified) to the
-  **75th** (moderately amplified), and |phase speed| moves from the 79th percentile
-  (faster than most) to the **4th** (among the most quasi-stationary episodes on
-  record) -- both now consistent with QRA's prediction, not against it. Population-
-  level: amplitude now correlates positively with duration for both variables (Z500
-  rho=0.26 p=0.071, T700 rho=0.28 p=0.054 at the headline wavenumber), reasonably
-  robust for T700 across k=4-7 (nominally significant at k=4, k=5, k=7) but breaking
-  down at k=8; |phase speed| stays weak and sign-inconsistent across wavenumbers --
-  not a robust finding at any k. The jet double-core (waveguide) ratio -- the one
-  measure this bug didn't touch, since it never used the harmonic fit -- is unchanged
-  in its own numbers: nominally significant for Z500 but **backwards** (rho=-0.34,
-  p=0.020, more double-jet structure predicts *shorter* persistence), and March's own
-  record-highest double-jet ratio (100th percentile) read as a second-order anomaly
-  against that metric's own relationship. **[Box/window-sensitivity note, added
-  2026-11-04] That reading needs a correction: the rho=-0.34, p=0.020 relationship
-  is itself a window-placement knife-edge, the same failure mode found in
-  `CA_2026_upstream_mechanism_composite.ipynb` Section 7,
-  `CA_2026_dynamic_tropopause_diagnosis.ipynb` Section 5, and both WAF notebooks
-  above.** A new Section 5b reruns the jet-ratio diagnostic at 5 alternative
-  longitude windows spanning the available 140-250E domain (the baseline
-  `JET_LON=150-246E` was set by convention, not derived from the data): p rises to
-  0.054-0.088 in every one of them, never again clearing the conventional 0.05 bar
-  outside the one specific window this notebook happens to use. March's own extreme
-  double-jet signature is a separate, robust fact -- it stays at the 94th-100th
-  percentile in 4 of 5 alternative windows, only dropping to 71st under the most
-  aggressively shifted window -- but the record-wide "double-jet predicts *shorter*
-  persistence" relationship it was being read against is not a settled finding, just
-  a single borderline data point. None of six headline amplitude/phase-speed tests
-  clears a Bonferroni bar, and the jet-ratio test no longer counts as a confirmed
-  counter-argument either -- both the original support and the original
-  counter-evidence for this mechanism turned out to rest on fragile numerics.
-  **Net: no longer "joins the list of mechanisms that don't explain March," but also
-  no longer "the jet-waveguide evidence argues against it" -- this is now the most
-  QRA-consistent evidence anywhere in the mechanism thread, short of a confirmed
-  explanation.** A genuine global-wavenumber test remains the clearest way to settle
-  the regional-proxy question definitively.
-  **[Superseded, 2026-11-25] That genuine global-wavenumber test now exists (Section
-  7), and it reverses this conclusion rather than confirming it.** A full-circle
-  (0-360E) Z300/U300 fetch (`get_upstream_wavenumber.py`, `job_array_get_upstream_wavenumber.pbs`,
-  ~15 GB for the full 1990-2026 record, size-checked first against a single test
-  year before committing to the full fetch) replaced Section 2's regional lstsq
-  proxy with a true per-day FFT decomposition (every zonal wavenumber's amplitude
-  and phase from one orthogonal transform, no assumed-wavenumber window artifact
-  possible) and replaced the `JET_LON`-boxed jet ratio with a genuinely box-free
-  full-circle version. Both of the regional proxy's QRA-consistent findings do not
-  survive: the amplitude-duration relationship collapses at the headline wavenumber
-  (Z500 rho=0.26 -> **-0.01**, T700 rho=0.28 -> **0.16**, neither nominally
-  significant) and is *less* sign-stable across k=4-8 than the regional version,
-  not more; and March's own |phase speed| moves from the regional proxy's
-  headline-making **4th percentile** (near-record stillness) to an unremarkable
-  **65th percentile** once the real wavenumber-6 component is isolated. The jet
-  double-core ratio's "window-placement knife-edge" (Section 5b) is also resolved,
-  but against QRA: the box-free result is *stronger* than every windowed variant
-  Section 5b tested (Z500 rho=-0.39, p=0.0063, clears a Bonferroni bar across the
-  six headline full-circle tests; T700 rho=-0.33, p=0.022), and March's own
-  double-jet signature drops from a record 100th percentile to a still-elevated but
-  unremarkable 77th. Net effect: quasi-resonant amplification moves back onto this
-  project's list of mechanisms that fail to explain March 2026's persistence,
-  with one relationship (jet structure vs. duration) now a confirmed, strengthened
-  *backwards* result rather than a fragile knife-edge in either direction. See the
-  notebook's Section 7 for the full comparison table and caveats (QRA remains
-  contested theory regardless of this result; the fetch is a genuine longitude
-  circle but still only 15-65N in latitude).
+  **Status: finished -- not supported; a regional proxy briefly looked
+  QRA-consistent (2026-11-04) but a later genuine global-wavenumber test reversed
+  that (2026-11-25).** The notebook's original regional harmonic fit and its
+  2026-11-04 revision are superseded in full by Section 7's box-free, full-circle
+  (0-360E) re-test (`get_upstream_wavenumber.py`, full 1990-2026 record) -- a true
+  per-day FFT decomposition with no assumed-wavenumber window artifact and a
+  genuinely box-free jet-ratio metric, replacing both the regional lstsq amplitude
+  proxy and the `JET_LON`-boxed jet ratio. Neither of the regional proxy's
+  QRA-consistent findings survives: the amplitude-duration relationship collapses at
+  the headline wavenumber (Z500 rho=0.26 -> **-0.01**, T700 rho=0.28 -> **0.16**,
+  neither significant) and March's |phase speed| moves from the regional proxy's
+  headline-making 4th percentile (near-record stillness) to an unremarkable **65th**
+  once the real wavenumber-6 component is isolated. The jet double-core ratio's
+  apparent window-placement knife-edge is also resolved, but against QRA: the
+  box-free result is *stronger* than every windowed variant tested (Z500
+  rho=-0.39, p=0.0063, Bonferroni-robust across six headline full-circle tests;
+  T700 rho=-0.33, p=0.022), and March's own double-jet signature drops from a
+  record 100th percentile (in the now-superseded regional proxy) to a still-elevated
+  but unremarkable 77th. **Net:** quasi-resonant amplification is a mechanism that
+  fails to explain March 2026's persistence, with the jet-structure relationship now
+  a confirmed, strengthened *backwards* result (more double-jet structure predicts
+  *shorter* persistence) rather than an open question. See the notebook's Section 7
+  for the full comparison table and caveats (QRA remains contested theory regardless
+  of this result; the fetch is a genuine longitude circle but still only 15-65N in
+  latitude).
 - **`CA_ridging_persistence_trough_latitude.ipynb`** -- *motivation:* an externally-proposed
   hypothesis, distinct from the AR/IVT-magnitude angle already rejected above: maybe March's
   ridge was intense and warm not because of moisture transport, but because its upstream
@@ -1640,31 +1609,17 @@ if anything on the slow side, and opposite the population-level relationship whe
 jet predicts *longer* persistence).
 
 **This should not be read as "no anomalous upstream jet" without qualification, however: jet
-*structure* is the single most extreme diagnostic found anywhere in this thread.**
-`CA_ridging_persistence_quasi_resonance.ipynb`'s double-core (waveguide) ratio puts March at the
-**100th percentile** of the 36-year record -- the most double-jet-like configuration ever
-observed in this project's data -- and this holds up under a 5-window robustness sweep (94th-
-100th percentile in 4 of 5 variants), unlike most other box/window-dependent diagnostics in this
-thread. The population-level relationship between that ratio and duration is itself not settled
-(originally read as significant and backwards -- more double-jet structure predicting *shorter*
-persistence -- but that relationship turned out to be a window-placement knife-edge and no
-longer clears significance at any of the 5 tested windows), so March's own extreme structure is
-a robust fact in search of a confirmed mechanism, not yet a validated explanation on its own.
-**[Superseded, 2026-11-25]** The window-placement knife-edge and "not settled" framing above
-described the regional-proxy version of this diagnostic. A genuine full-circle (box-free)
-re-test (`CA_ridging_persistence_quasi_resonance.ipynb` Section 7) now settles both halves of
-this paragraph, in the opposite direction from "not yet validated": the population-level
-backwards relationship is real and strengthens once the window choice is removed entirely
-(Z500 rho=-0.39, p=0.0063, Bonferroni-robust; T700 rho=-0.33, p=0.022), and March's own
-double-jet signature, while still genuinely elevated, is an unremarkable 77th percentile on the
-true full-circle basis, not the regional proxy's record-setting 100th. The amplitude and
-phase-speed halves of the same genuine test also reverse Section 6's optimistic reading (March's
-|phase speed| moves from a headline 4th percentile, i.e. near-record stillness, to an
-unremarkable 65th) -- see the README entry above and the notebook's own Section 7 conclusion
-for the full comparison. Net: jet structure is still real and still the most extreme single
-diagnostic in this thread, but it is no longer "a robust fact in search of a confirmed
-mechanism" -- it now has a confirmed, if unwelcome (backwards), population-level relationship,
-and is not a case FOR quasi-resonant amplification explaining March's persistence.
+*structure* is the single most extreme diagnostic found anywhere in this thread, now with a
+confirmed, if unwelcome, population-level relationship attached.**
+`CA_ridging_persistence_quasi_resonance.ipynb` Section 7's genuine full-circle (box-free) test
+finds the double-core (waveguide) ratio predicts duration *backwards* -- more double-jet
+structure means *shorter* persistence -- and this clears a Bonferroni bar (Z500 rho=-0.39,
+p=0.0063; T700 rho=-0.33, p=0.022). March's own double-jet signature is genuinely elevated but,
+on this true full-circle basis, an unremarkable 77th percentile, not the regional proxy's earlier
+(now superseded) record-setting 100th. So jet structure remains the most extreme single
+diagnostic in this thread, but it is not a case FOR quasi-resonant amplification explaining
+March's persistence -- it now argues against the mechanism, not for it. See the notebook's own
+entry above and Section 7 conclusion for the full comparison.
 
 **A second externally-proposed hypothesis -- that the upstream trough's unusually deep
 equatorward reach, not moisture transport, is what made March's ridge so intense and warm --
