@@ -597,6 +597,32 @@ Section 8's own numbers.
   own series stays positive throughout) and not yet quantified. Net: SST-based background state
   joins PDO itself as real but non-discriminating between March and Late Feb -- reinforcing,
   not resolving, this thread's central open question.
+- **`CA_ridging_persistence_sst_precursor.ipynb`** -- *motivation:* the notebook above (like
+  `CA_ridging_persistence_background_state.ipynb`'s ONI/PDO/MJO) tested SST as an **event-window
+  mean** -- fine for ONI/PDO (too slow to be moved by one episode) and already separately
+  re-tested with a true precursor for MJO, but a real confound risk specifically for regional SST:
+  a persistent ridge can plausibly modify the ocean underneath it within its own 1-3 week
+  lifetime (the documented mechanism behind the 2013-2015 "Blob"/Ridiculously Resilient Ridge
+  connecting persistent ridging to marine-heatwave formation), so an event-window correlation
+  can't cleanly separate "SST enabled the ridge" from "the ridge created the SST anomaly it sat
+  over." Re-tests the two predictors that showed a real population-level relationship
+  (`pc1_proxy`, `subtropical_south_edge`) using a genuine 20-to-1-day pre-onset precursor window,
+  the same convention `CA_ridging_persistence_mjo_phase.ipynb` used. No new fetch. **Status:
+  finished -- the confound concern is largely addressed: both predictors survive the switch to a
+  true precursor window, same sign, 86-95% of the contemporaneous magnitude.** `pc1_proxy`:
+  rho=0.366 (p=0.011) precursor vs. rho=0.425 (p=0.003) contemporaneous; `subtropical_south_edge`:
+  rho=0.374 (p=0.010) vs. rho=0.392 (p=0.006). Neither clears this notebook's own 8-test
+  Bonferroni bar in the precursor version (the contemporaneous `pc1_proxy` result barely did
+  against its own 16-test bar), so the relationship measurably weakens with a genuine precursor --
+  but it does not evaporate, meaning the bulk of it predates onset and cannot be attributed to the
+  ridge's own feedback onto the ocean, even though some additional reinforcement during the event
+  itself is not ruled out by this comparison. March and Late Feb repeat the same non-discriminating
+  pattern pre-onset that the contemporaneous version found (Late Feb actually scores higher on
+  both predictors: pc1_proxy 72nd vs. 68th percentile, subtropical_south_edge 91st vs. 85th) --
+  this pair's divergence is still not explained by SST, precursor or contemporaneous. Caveat: 17 of
+  103 event-variable rows have a truncated precursor window (<15 of 20 days, all
+  early-January-onset events, since the SST fetch is Jan-Apr only and doesn't reach into the
+  preceding December) -- March and Late Feb themselves are unaffected (20/20 days each).
 - **`CA_ridging_persistence_late_feb_vs_march.ipynb`** -- *motivation:* every notebook above
   compares March against either the full 47-48 event population or the blunt 1-vs-3 WY2026 set --
   none directly compares March, day by day, against its single most informative foil: **Late Feb**,
