@@ -922,6 +922,52 @@ Section 8's own numbers.
   found and warned about for naive peak-tracking -- retracted in this notebook's Section 3 in
   favor of the validated whole-field phase-speed scan, a reusable lesson for any future
   day-to-day propagation question in this project.
+- **`CA_ridging_persistence_dt_pressure_evolution.ipynb`** -- *motivation:* every prior
+  dynamic-tropopause (DT) diagnostic in this project (`CA_2026_dynamic_tropopause_diagnosis.ipynb`,
+  `CA_ridging_persistence_dt_theta.ipynb`) examined *theta on the DT* (how warm the air sitting
+  on the 2-PVU surface is) -- a real, validated signature, but not the textbook PV-based blocking
+  diagnostic itself (Pelly & Hoskins 2003): a sustained *drop in DT pressure* (the tropopause
+  bulging upward). `p_dt` was already computed by the first DT notebook's own
+  `dynamic_tropopause()` function but never separately analyzed. This notebook fills that gap and
+  asks directly: did a persistent upper-level circulation configuration exist *before* March's
+  episode, and how did it evolve? Extends `CA_ridging_persistence_dt_theta.ipynb`'s per-year DT
+  search (already run across the full 1990-2026 `upstream_pv_theta_<year>.nc` record) to also
+  extract DT pressure -- same cost, one more field through the same loop, no new fetch. Builds a
+  CA-box and NW-Pacific precursor-box (140-180E/40-60N, the established box from
+  `CA_ridging_persistence_drivers_upstream.ipynb`) DT-pressure standardized-anomaly series, full
+  record. **Status: finished -- yes, a persistent configuration existed, roughly five weeks
+  before March's onset, not a fresh precursor appearing just ahead of it; and March sets an
+  outright 36-year record on this diagnostic too, joining duration and DT-theta.** The
+  NW-Pacific precursor box underwent a clear regime shift around Feb 5-10, 2026: positive
+  (troughy, unblocked, +1 to +1.8 sigma) through WY2026's first two episodes (Jan 10-18, Jan
+  29-Feb 5), then negative (blocked) and never recovering for the rest of the season. A
+  precursor-run-length count (consecutive days at or below -0.5 sigma immediately before each
+  episode's onset) is 0, 0, 8, 24 days for the four episodes in order -- a graded escalation,
+  moderately threshold-robust (similar at -0.3/-0.75 sigma; breaks down at a stricter -1.0
+  sigma, where March's run collapses to 3 days because two specific days briefly recovered to
+  -0.77/-0.93). **An important precision, not a retraction: March's 24-day run is not an
+  independent signal unique to it -- a day-by-day check confirms the NW-Pacific anomaly never
+  rose back above -0.66 sigma from Feb 15 through March 10, directly overlapping the Late Feb
+  episode itself (Feb 23-Mar 1) and the unusually shallow/pattern-persistent gap after it
+  (`CA_ridging_persistence_gap_trough_depth.ipynb`, `CA_ridging_persistence_gap_spatial_pattern.ipynb`).**
+  The honest framing: the Late Feb and March episodes were two active phases of one longer-lived
+  (~5-week) blocked regime, not two independently-triggered events on an otherwise-neutral
+  background -- consistent with, and a sharper dating of, `CA_ridging_persistence_season_hovmoller.ipynb`'s
+  finding that all three gaps kept propagating (the wave kept moving) while the broader regional
+  state stayed anomalous rather than resetting. March's own `peak_dt_press_block` (the event's
+  most-blocked CA-box value) sits at the **0th percentile** of the 1990-2025 distribution -- the
+  single most blocked tropopause-height event in the record. Population-wide, this remains a
+  marginal, not a confirmed, predictor: of 16 pre-registered tests (2 predictors x 2 outcomes x 2
+  variables), only one clears a nominal 0.05 bar (T700 `peak_dt_press_block` vs. peak intensity,
+  rho=-0.32, p=0.028) and none survive a 16-test Bonferroni bar (p<0.0031) -- the same
+  marginal/not-Bonferroni-robust character as most leads in this thread. A gridded Hovmoller of
+  the DT-pressure field (same 45-55N band and style as the companion Z300 Hovmoller) shows
+  ordinary propagating-wave structure throughout, confirming the persistence found here is a
+  regime-level property of the region, not a single frozen standing wave. One sharp,
+  still-unanswered question this notebook surfaces explicitly: Late Feb was embedded in the
+  *same* persistent regime as March yet only lasted 7 days -- "a persistent background regime
+  existed" is evidently necessary-sounding but not sufficient on its own; what specifically let
+  March run for 19 days rather than relaxing like Late Feb did remains open.
 - **`CA_ridging_persistence_compound_conjunction.ipynb`** -- *motivation:* three
   separate notebooks (QRA jet-waveguide structure, this gap-trough-depth result, and
   `CA_ridging_persistence_dt_theta.ipynb`) each found March 2026 to be a genuine
@@ -1262,7 +1308,18 @@ their predecessors by. March is also the clear standout among its own four WY202
 this measure (unlike on equatorward trough reach, where it was only moderately elevated,
 60th percentile). This makes DT-theta extremity a **third** diagnostic, alongside jet-waveguide
 structure and gap-trough depth, where March's own case is a genuine, measured extreme without
-a confirmed population-level relationship explaining *why*.
+a confirmed population-level relationship explaining *why*. **[Added 2026-11-25] A fourth now
+joins this list:** `CA_ridging_persistence_dt_pressure_evolution.ipynb` finds March's own
+`peak_dt_press_block` (the CA-box event's most-blocked dynamic-tropopause-pressure value, the
+textbook PV-based blocking diagnostic -- a sustained drop in DT pressure -- as opposed to
+DT-theta's warmth-on-the-DT reading) sits at the **0th percentile** of the 1990-2025 record, the
+single most blocked tropopause-height event in 36 years. Unlike the other three, this one comes
+with a real, dated case-study story attached: the notebook traces a persistent NW-Pacific
+blocked regime back to roughly Feb 5-10, 2026 -- five weeks before March's onset, encompassing
+the Late Feb episode itself as one phase of the same regime rather than a fresh, independent
+trigger -- the most specific version yet of the gap-reset family of leads (see the paragraph
+below). The compound-conjunction test above was run on the original three diagnostics only and
+has not been re-run with this fourth one added.
 
 **A natural next question -- since no single diagnostic explains March, does a *compound* of
 several explain it instead? -- was tested directly, not just narrated, and it does not hold
@@ -1296,8 +1353,9 @@ for a stratosphere-troposphere coupling / polar-vortex-state explanation, and no
 an MJO-phase or inactive-MJO explanation (March's own pre-onset MJO was active, not inactive,
 directly contradicting rather than merely failing to confirm that specific claim)" are all
 accurate and well-supported; "no highly anomalous upstream jet" and "no extreme dynamic-tropopause
-signature," both unqualified, are not -- jet *structure* and DT-*theta* are the two most
-anomalous single diagnostics in the entire mechanism thread, each a record in its own right
+signature," both unqualified, are not -- jet *structure*, DT-*theta*, and now DT-*pressure*
+(tropopause-height-based blocking) are the most anomalous single diagnostics in the entire
+mechanism thread, each a record in its own right
 (though jet structure's own population-level relationship is now a confirmed, Bonferroni-robust
 *backwards* one as of the 2026-11-25 full-circle re-test, not an open lead -- see that notebook's
 entry above), neither shown to interact with the other or with gap-trough depth. The strongest
@@ -1311,7 +1369,16 @@ population-wide associated with longer following episodes (rho=-0.47, p=0.057, n
 direction, same marginal/not-Bonferroni-robust character, and (via a longitude-window
 sensitivity check) the same box/window-placement fragility as several other diagnostics in this
 thread, so this strengthens the *gap-reset* family of explanations generally without making
-March's own specific gap a confirmed standout. DT-theta's record extremity is a real, striking fact about
+March's own specific gap a confirmed standout. **`CA_ridging_persistence_dt_pressure_evolution.ipynb`
+sharpens this further with a dated mechanism**: the NW-Pacific upper-tropopause state shifted to
+a persistently blocked regime around Feb 5-10, 2026 and never relaxed back through March's
+onset -- directly overlapping the Late Feb episode, not a fresh precursor unique to March -- the
+most specific case-study picture yet of what "insufficient gap reset" actually looked like, even
+though (same caveat as the others) the population-level version of this diagnostic is also only
+marginal (p=0.028 for one of 16 tests, not Bonferroni-robust) and the Late Feb episode embedded in
+that very same persistent regime still only lasted 7 days, so a persistent background regime is
+evidently necessary-sounding but not sufficient to explain March's specific 19-day duration on its
+own. DT-theta's record extremity is a real, striking fact about
 March but, like March's own record-dry soil moisture during the episode, still lacks any
 confirmed population-level relationship to duration -- each still an independent, unconfirmed
 lead, not a settled cause, and not (per the
