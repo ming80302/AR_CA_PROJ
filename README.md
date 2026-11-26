@@ -611,9 +611,19 @@ Section 8's own numbers.
   and none clear a 4-test Bonferroni bar. Net: this closes out upstream wave reinforcement as *the*
   explanation for the March/Late Feb fork specifically (both episodes look identical on this
   diagnostic), leaving `dt_press_early_slope` the best-validated *description*, still without a
-  confirmed *causal* answer, of what differs between persistent and non-persistent episodes. Only one
-  band/window was tested (this project's established 40-55N/150-250E choice), not swept for
-  robustness, unlike most other diagnostics in this thread.
+  confirmed *causal* answer, of what differs between persistent and non-persistent episodes.
+  **[Added 2026-11-26] Robustness sweep (same 4-config design as
+  `CA_ridging_persistence_season_hovmoller.ipynb`'s Section 5b): the case-study refutation holds in
+  3 of 4 configurations.** Shifting the latitude band north or south leaves March and Late Feb
+  indistinguishable during days 3-9 (within 1 m/s, the resolution of the candidate-speed grid).
+  Only the narrower longitude window (170-230E) shows a gap in the hypothesis's direction (March
+  +2.0 m/s vs. Late Feb +6.0 m/s) -- but that is the identical window
+  `CA_ridging_persistence_season_hovmoller.ipynb` already found flips a related finding on its own,
+  so it reads as the same known knife-edge, not independent corroboration. The population-wide
+  correlation is sign-stable across all 16 sweep tests but band-sensitive in significance (T700
+  reaches p=0.005, clearing a per-config Bonferroni bar, under the southward shift; Z500/T700 both
+  weaken to p=0.07-0.19 under the northward shift) -- real but not uniformly robust, the same
+  character found throughout this thread.
 - **`CA_ridging_persistence_season_clustering.ipynb`** -- *motivation:* every notebook
   above treats the *episode* as the unit of analysis -- what made March's 19 days long.
   A different framing: WY2026 had four Z500 episodes packed into a 79-day span with
