@@ -65,7 +65,13 @@ conclusion for the full breakdown. And the WAF convergence test's
 (`CA_2026_wave_activity_flux.ipynb`) "basic state" is the Jan-Apr 2026 mean, which
 itself contains all four 2026 episodes including all 19 March days -- mechanically
 damping the measured anomaly for the one episode the notebook was built to test, a
-plausible reason that specific result came back null.
+plausible reason that specific result came back null. **[Checked 2026-11-26]** A
+leave-episode-out basic state (excluding each episode's own days from its baseline)
+confirms this is not the deciding factor here: March's convergence moves by ~19% once
+its own circularity is removed, but not enough to change its rank among the four
+episodes (still 3rd of 4) or the notebook's "no stable ranking emerges" conclusion --
+the basic-state circularity is a real, named concern but not what's driving this
+particular null result.
 
 **Collinearity in the drivers/SST threads cuts toward the bar being too strict, not
 too lenient.** `CA_ridging_persistence_drivers_upstream.ipynb` treats 5 predictors
@@ -84,10 +90,15 @@ designed its precursor-window convention to avoid elsewhere. Day-of-year Spearma
 tests on snowmelt-timing notebooks (`CA_t2m_local_heatwave_vs_snowmelt.ipynb`,
 `CA_snowmelt_intensity_vs_duration_test.ipynb`) have the same issue: multiple events
 drawn from the same year share a seasonal background state and are not independent
-draws, so reported p-values there are likely anticonservative.
+draws, so reported p-values there are likely anticonservative. **[Checked 2026-11-26]**
+Both notebooks now carry a year-clustered bootstrap CI (`lib.bootstrap_by_cluster`)
+alongside the original event-level one for their headline match-rate/Spearman results --
+the conclusions hold up (e.g. the 90th-pct `max_matched_duration` decline stays
+significant, year-clustered 90% CI excludes zero), so the clustering concern doesn't
+overturn anything here, but it was worth checking rather than assuming.
 
-**Specific, notebook-level findings worth flagging (six implemented 2026-11-26, rest
-still open):**
+**Specific, notebook-level findings worth flagging (nearly all checked or implemented
+2026-11-26; two genuinely remain open):**
 - **[Fixed 2026-11-26]** `CA_t2m_local_heatwave_vs_snowmelt.ipynb`: the stated
   criterion for picking the headline 90th-pct/2-day threshold setting didn't actually
   select the grid cell closest to that criterion -- 90th-pct/3-day (7.6% footprint)
@@ -121,18 +132,86 @@ still open):**
   contamination fix, the regression window length still varies mechanically with
   event duration (5 points for a 5-day event, 7 for longer ones), a second,
   un-discussed form of predictor/outcome coupling distinct from the fixed bug.
-- `CA_ridging_persistence_back_trajectory.ipynb`: all six trajectories share one fixed
-  horizontal seed point, varying only time and level -- no check of sensitivity to
-  the exact seed location, a standard back-trajectory caveat for a box-scale ridge.
+- **[Attempted 2026-11-26]** `CA_ridging_persistence_back_trajectory.ipynb`: all six
+  trajectories share one fixed horizontal seed point, varying only time and level -- no
+  check of sensitivity to the exact seed location, a standard back-trajectory caveat
+  for a box-scale ridge. A seed-location sensitivity ensemble (east/west offsets around
+  each seed) is now coded and committed but **could not be executed in this
+  environment**: this notebook's data load alone (~27.5 GB, five variables held
+  simultaneously) sits right at this session's ~30 GB memory ceiling, confirmed via a
+  direct non-Jupyter rerun that hit a hard OOM kill during the data load itself, before
+  reaching any new code. A real memory inefficiency was found and fixed along the way
+  (an unnecessary float32-to-float32 copy), but it wasn't sufficient on its own. Left as
+  a documented, unexecuted addition -- rerun on a machine with more available memory to
+  get an actual answer.
 - `CA_ridging_persistence_compound_conjunction.ipynb`: the permutation null shuffles
   each diagnostic independently across all events, which can't detect regime-level
   co-elevation among temporally adjacent episodes (this project's own
   `dt_pressure_evolution.ipynb` found Late Feb and March were two phases of one
   longer blocked regime) -- a necessary but not sufficient independence check.
-- `CA_ridging_persistence_joint_season_significance.ipynb`: p_joint rises
-  monotonically with block length (5->20 days) with no sign of convergence, and the
-  record's own persistence/clustering scales exceed the largest block length tested --
-  the reported range's upper bound may still understate true rarity.
+- **[Checked 2026-11-26]** `CA_ridging_persistence_joint_season_significance.ipynb`:
+  p_joint rises monotonically with block length (5->20 days) with no sign of
+  convergence, and the record's own persistence/clustering scales exceed the largest
+  block length tested -- the reported range's upper bound may still understate true
+  rarity. Extended to L=25 and L=30: **still rising, still not converged**
+  (0.000300 at L=25 -> 0.000555 at L=30, nearly doubling in the final step), widening
+  the honest range to roughly 1-in-1,800 to 1-in-40,000 rather than the original
+  1-in-4,000 to 1-in-40,000. The true asymptotic rate at block lengths long enough to
+  capture this record's own ~120-day season-wide clustering is plausibly higher still
+  (i.e. *less* rare) than even the L=30 estimate -- this is a genuinely weaker rarity
+  claim than originally stated, not a resolved one.
+- **[Checked 2026-11-26]** `CA_z500_t700_methodA_vs_methodB.ipynb`: fixed a
+  self-contradiction (an early conclusion stated "no sustained >=2-sigma event under
+  any reasonable definition," directly contradicted by a later section finding 13
+  Z500 / 17 T700 such episodes under a 5-day running-mean definition) and added a
+  caveat that this project's sigma-based rarity metric assumes near-Gaussian tails,
+  which this notebook's own exceedance-rate check shows are measurably thinner at 2-3
+  sigma than Gaussian predicts.
+- **[Checked 2026-11-26]** `CA_z500_t700_blocking_events_mindur_comparison.ipynb`:
+  added a duration-matched order-statistic null to test whether "longer events have
+  higher peak_sanom" is a pure selection artifact. Partial answer: the real
+  duration-vs-peak correlation (rho=0.32 Z500, 0.40 T700) exceeds the mean of 1000
+  bootstrapped null correlations built from unconditional random-window draws (null
+  mean rho=0.20/0.27), landing at the 93rd/94th percentile of that null -- a pure
+  order-statistic process explains a substantial share of the relationship, but not
+  all of it; read as "partly, but probably not entirely, an artifact," not a clean
+  confirmation either way.
+- **[Checked 2026-11-26]** `CA_snowmelt_events_detrend_5day.ipynb`: added a
+  NETWORK_THRESH (20/30/40%) x WET_THRESH (40/50/60%) sensitivity sweep -- the event
+  count is highly sensitive to NETWORK_THRESH (38-91 events, a 2.4x swing, more fragile
+  than any other swept parameter in this notebook), but the headline "no significant
+  dry-vs-wet difference" conclusion is robust everywhere in the 3x3 grid (p=0.31-1.00
+  throughout). Also relabeled a face-validity check (flagging known-low-snow years) as
+  illustrative rather than confirmatory, since it can't fail by construction.
+- **[Checked 2026-11-26]** `CA_methodA_vs_methodC_match_permutation_test.ipynb`: added
+  a year-structure-preserving permutation null (holds each event's real year fixed,
+  only randomizes its day-of-year) alongside the original fully-reshuffled one, to
+  isolate day-precision matching skill from a shared-anomalous-year confound. The
+  confound is real but minor: it raises the null's chance baseline by only 3-7 points
+  (~10-15% of the original excess-over-chance), leaving the "both methods clear chance
+  overwhelmingly, Method C's excess is larger" conclusion intact.
+- **[Checked 2026-11-26]** `CA_ridging_persistence_strat_polar.ipynb`: flagged 18 of 95
+  events whose 45-day far-precursor window overlaps a different episode's own active
+  span (a possible contamination of the precursor/contemporaneous distinction).
+  Excluding them leaves the already-null result even flatter (full-sample p=0.26-0.94
+  -> excluding contaminated events, p=0.58-0.98) -- no suppressed signal was hiding
+  behind the overlap.
+- **[Checked 2026-11-26]** `CA_ridging_persistence_background_state.ipynb`: added a
+  30-day precursor-window (pre-onset) version of the PDO/ONI/MJO tests alongside the
+  existing contemporaneous ones. PDO and ENSO survive the switch essentially unchanged
+  (PDO: rho=0.463->0.431, still clears its Bonferroni bar; ENSO: rho=0.341->0.316,
+  nominal either way) -- reassuring, not undermining: the relationship is already
+  present in the ocean state before the ridge begins, which is what a genuine
+  precursor effect (not mere contemporaneous co-occurrence) should look like.
+- **[New finding, 2026-11-26]** `CA_ridging_persistence_quasi_resonance.ipynb`: checked
+  whether wavenumber 6 -- this notebook's headline wavenumber for its box-free QRA
+  test -- is actually a peak in the record-mean full-circle Z300 amplitude spectrum.
+  **It is not:** the spectrum is dominated by planetary wavenumbers 1-3 and decays
+  essentially monotonically through k=4-10; k=6 ranks 6th of 10, with no local bump.
+  This doesn't overturn the notebook's box-free population-level test (which already
+  checks k=4-8 for robustness), but it means the literature's k=6-8 convention is a
+  theoretically-motivated prior, not something this record's own mean spectrum
+  independently picks out.
 - **[Fixed 2026-11-26]** The 1/36-season percentile-floor caveat (~2.8% resolution),
   already stated carefully in `CA_ridging_persistence_joint_season_significance.ipynb`,
   is now also added to the comparable season-level (`CA_ridging_persistence_qra_gap_trends.ipynb`,
@@ -142,12 +221,15 @@ still open):**
 None of these overturn a headline conclusion on their own -- the project's "nothing
 here is confirmed, several things are suggestive" posture already accommodates most
 of them -- but they sharpen *how much* weight each surviving lead can bear, especially
-stacked against the project-level multiple-hypothesis point above. The remaining
-open items above (trough-latitude's structural ambiguity, the DT-pressure
-window/duration coupling, back-trajectory's single seed point, compound-conjunction's
-permutation-null blind spot, and the block-bootstrap convergence question) would each
-need a genuine analysis-design decision, not a mechanical fix, and are left as
-documented open questions rather than implemented.
+stacked against the project-level multiple-hypothesis point above. Three items remain
+genuinely open rather than checked: `CA_ridging_persistence_trough_latitude.ipynb`'s
+structural (not parametric) ambiguity, `CA_ridging_persistence_dt_pressure_early_slope.ipynb`'s
+duration-coupled window length, and `CA_ridging_persistence_compound_conjunction.ipynb`'s
+permutation-null blind spot -- each would need a genuine analysis-design decision, not
+a mechanical check, to resolve. The back-trajectory seed point and the block-bootstrap
+convergence question were both attempted above; the latter succeeded and weakened the
+original rarity claim further, while the former remains unexecuted for environmental
+(memory) reasons, not lack of trying.
 
 ## Atmospheric side: Z500 ridging / T700 warm-spell detection
 
@@ -581,6 +663,16 @@ Section 8's own numbers.
   a direct, mild correction to the qualitative claim that motivated this check.
   (MJO *phase*, as opposed to amplitude, is tested separately and also not
   supported -- see `CA_ridging_persistence_mjo_phase.ipynb` below.)
+  **[Checked 2026-11-26]** All of the above tests each index *contemporaneously*
+  (its own mean during the episode's own window) -- a genuine precursor/co-occurrence
+  confound this project's own precursor-window convention elsewhere exists to avoid.
+  A new Section 5 reruns the same tests using each index's 30-day pre-onset mean
+  instead: PDO and ENSO survive the switch essentially unchanged (PDO: rho=0.463 ->
+  0.431, still comfortably clears its Bonferroni bar; ENSO: rho=0.341 -> 0.316,
+  nominal either way), and MJO stays null in both windows. **This strengthens, not
+  undercuts, the PDO finding** -- the relationship is already present in the ocean
+  state before the ridge even begins, which is what a genuine background-state
+  precursor effect should look like, not merely contemporaneous co-occurrence.
 - **`CA_ridging_persistence_sst_patterns.ipynb`** -- *motivation:* two gaps pointing at the same
   missing piece. PDO is this thread's strongest, Bonferroni-robust predictor (above), but NOAA's
   PDO series ends August 2025, so March 2026 itself can't be checked against its own best
@@ -828,7 +920,8 @@ Section 8's own numbers.
   concatenated into synthetic 120-day pseudo-seasons and run through this project's own
   `lib.find_events` detector -- the same procedure that generates the real episodes,
   so synthetic and real event statistics are produced identically. Block length swept
-  (5/10/15/20 days) as a robustness check, 200,000 draws per configuration. No new
+  (5/10/15/20 days, **extended 2026-11-26 to 25/30 days to check for convergence --
+  see below**) as a robustness check, 200,000 draws per configuration. No new
   fetch. **Status: finished -- genuinely rare, but roughly 150-270x less astonishing
   than an independence assumption would suggest, because the rarity reduces almost
   entirely to one binding constraint.** The joint exceedance probability (n_episodes>=4
@@ -837,7 +930,16 @@ Section 8's own numbers.
   ~10x block-length sensitivity reported as a range rather than resolved to one number
   -- but at every block length tested, this is 150-270x *more common* than the product
   of the three marginal rates alone would predict (which implies ~1e-6 to 1e-7),
-  confirming strong real dependence among the margins. `total_episode_days>=43` alone
+  confirming strong real dependence among the margins. **[Extended 2026-11-26] The
+  sweep was widened to L=25 and L=30 to test whether the block-length sensitivity
+  above was converging -- it is not.** p_joint continues rising (0.000300 at L=25,
+  0.000555 at L=30, nearly doubling in the final step), widening the honest range to
+  roughly 0.000025-0.000555 (a ~22x spread, not ~10x) with still no sign of a
+  plateau -- the true asymptotic rate at block lengths long enough to capture this
+  record's own ~120-day season-wide clustering and 9-18 day inter-episode gaps is
+  plausibly higher still (i.e. *less* rare) than even the L=30 estimate suggests. Read
+  the whole range, including its upper bound, as a lower-confidence floor on rarity,
+  not a resolved estimate. `total_episode_days>=43` alone
   has almost exactly the same marginal rate as the full joint condition (e.g. 0.00011
   vs. 0.00010 at L=10) -- a season that racks up 43+ total episode-days has, in this
   null, already essentially guaranteed 4+ episodes and a sub-9-day minimum gap as a
@@ -1014,7 +1116,16 @@ Section 8's own numbers.
   *shorter* persistence) rather than an open question. See the notebook's Section 7
   for the full comparison table and caveats (QRA remains contested theory regardless
   of this result; the fetch is a genuine longitude circle but still only 15-65N in
-  latitude).
+  latitude). **[Checked 2026-11-26] Wavenumber 6 is not actually a spectral peak in
+  this record.** A new Section 7.1 computes the record-mean full-circle Z300 amplitude
+  at every wavenumber (1990-2026, Jan-Apr): the spectrum is dominated by the
+  planetary-scale wavenumbers 1-3 and decays essentially monotonically through k=4-10,
+  with k=6 ranking 6th of 10 and no local bump or plateau around it -- a smooth,
+  broadband spectrum, not a line spectrum. This doesn't change any population-level
+  result above (which already checks k=4-8 for robustness and finds the headline
+  amplitude result null regardless of k), but it means the literature's k=6-8
+  convention should be read as a theoretically-motivated prior being tested against
+  this data, not a feature this record's own spectrum independently singles out.
 - **`CA_ridging_persistence_trough_latitude.ipynb`** -- *motivation:* an externally-proposed
   hypothesis, distinct from the AR/IVT-magnitude angle already rejected above: maybe March's
   ridge was intense and warm not because of moisture transport, but because its upstream
