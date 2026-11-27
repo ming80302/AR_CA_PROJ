@@ -1793,7 +1793,10 @@ Section 8's own numbers.
   *previous day's own centroid*, not a fixed box) resolved it. No new fetch. **Status:
   finished -- March's trough is the only one of four cases to form a continuously
   trackable object, the trough-side mirror of the ridge-side finding; WAF shows no
-  forcing pulse; IVT shows a suggestive but unconfirmed coincidence.** March's trough
+  forcing pulse. [Added 2026-11-27] Moisture flux convergence, tested properly rather
+  than by IVT magnitude alone, adds a real but narrower lead: not uniquely strong or
+  long, but uniquely timed to precede/coincide with the ridge's amplification rather
+  than follow its collapse.** March's trough
   object is found on 10 of 10 days tested, moving only 3.4 deg/day -- genuinely
   quasi-stationary. None of the three analogs come close: 1990's trough is found on 8
   of 10 days but shrinks continuously (13,028 to 29 pixels) and vanishes by day 8,
@@ -1805,20 +1808,35 @@ Section 8's own numbers.
   independently achieve sustained coherence**, which no analog manages for both halves
   simultaneously (and 2022 manages for neither). WAF convergence shows no pulse
   coincident with the intensification (established in the source notebook), consistent
-  with bilateral coherence rather than new wave energy arriving from upstream. IVT into
-  the CA box rises through days 3-5 (109 to 130 kg/m/s) alongside the ridge's
-  amplification then falls sharply after day 6 (53 to 26) -- a timing coincidence none
-  of the three analogs reproduce at their own comparable moments -- narrowing, without
-  confirming, this project's already-partial back-trajectory warm-conveyor-belt finding
-  (2 of 6 seeds) to a specific window. Net: a descriptive, not yet causal, answer --
-  bilateral structural persistence distinguishes March from its analogs, but why March's
-  trough specifically managed to cohere where the analogs' didn't remains open, with
-  the IVT coincidence the one candidate lead surfaced here, not a confirmed mechanism.
-  Caveats: n=4 (single case vs. three analogs), not population-level; the -150m
-  threshold and 12-degree max-jump are reasonable, not objectively derived, choices,
-  the same caveat `blocking_object_tracking.ipynb` carries for its own threshold; IVT
-  read as a box-mean coincidence, not decomposed into flux convergence or linked to
-  actual latent heating the way the back-trajectory notebook's own seeds were.
+  with bilateral coherence rather than new wave energy arriving from upstream.
+  **[Added 2026-11-27] The moisture lead was re-tested properly with flux
+  *convergence*, not box-mean IVT magnitude, and survives in a narrower, more specific
+  form.** `MFC = -(d(viwve)/dx + d(viwvn)/dy)` (same spherical-derivative convention as
+  this project's WAF code) shows March has a 3-consecutive-day positive (accumulating)
+  run at days 3-5 -- but **so does the 1990 analog**, at days 5-7, same length,
+  comparable peak magnitude (+3.51 vs. March's +1.88) -- raw magnitude/duration alone
+  do not distinguish March. **Timing relative to each case's own ridge evolution does**:
+  March's convergence run arrives *during* the ridge's amplification phase (CA-ridge
+  center +139m to +298m over days 3-6) and is immediately followed by the sharpest
+  *divergence* of March's own series (-4.17, day 6) right as the ridge matures -- a
+  physically coherent sequence. 1990's convergence run arrives *after* its ridge has
+  already collapsed (CA-ridge center already -134m by day 6) -- the opposite temporal
+  relationship. 2022 and 2016 show no sustained convergence episode at all (longest
+  runs: 1 day each). Net: it is the timing of convergence relative to the ridge's own
+  life cycle, not the existence or size of a convergence event per se, that
+  distinguishes March -- narrowing, without fully confirming, this project's
+  already-partial back-trajectory warm-conveyor-belt finding (2 of 6 seeds) to a
+  specific 3-day window. Net overall: a descriptive, not yet causal, answer --
+  bilateral structural persistence distinguishes March from its analogs, but why
+  March's trough specifically managed to cohere where the analogs' didn't remains
+  open, with the MFC-timing coincidence the one candidate lead surfaced here, not a
+  confirmed mechanism. Caveats: n=4 (single case vs. three analogs), not
+  population-level; the -150m threshold and 12-degree max-jump are reasonable, not
+  objectively derived, choices, the same caveat `blocking_object_tracking.ipynb`
+  carries for its own threshold; MFC is a CA-box mean, not linked to actual latent
+  heating or precipitation the way the back-trajectory notebook's own seeds were;
+  "convergence precedes amplification, divergence follows maturity" is read from one
+  case plus one counter-timed analog, not tested as a general rule across the record.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
