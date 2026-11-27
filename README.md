@@ -2539,6 +2539,40 @@ Section 8's own numbers.
   completed on average), so the anticipated Late-Feb-specific time-boundary bias turned out
   smaller than expected but is not zero; kinematic (RK4), no sub-grid mixing, the same
   limitation every trajectory notebook in this project carries.
+  **[Weakened, 2026-11-27]** `CA_ridging_persistence_500hpa_dense_ensemble.ipynb` re-tested
+  the 500 hPa comparison with proper power (n=25 per case, not 9) and found it does NOT hold
+  up: dtheta p=0.3038, dq p=0.7415, both means considerably smaller than the 9-seed estimate
+  and heavily overlapping distributions -- see that notebook's entry below. The pooled
+  (400/500/600 hPa) p=0.008 result is not directly invalidated (those two levels were not
+  re-tested with comparable power here), but should now be read with real skepticism, not
+  treated as settled; `late_feb_trough_coherence.ipynb`'s structural finding is the more
+  load-bearing piece of "why not Late Feb" evidence pending that re-test.
+- **`CA_ridging_persistence_500hpa_dense_ensemble.ipynb`** -- *motivation:*
+  `march_vs_latefeb_trajectory_ensemble.ipynb`'s 500 hPa result (the one level this sub-thread
+  has used throughout every prior comparison) was only suggestive (p=0.077), limited by just 9
+  seeds per case at that level -- an explicitly flagged power limitation, not a different
+  finding from the pooled result. Reuses the validated batch RK4 integrator verbatim with a
+  denser 5x5=25-point horizontal grid at 500 hPa only (vs. the previous 3x3=9), no new fetch,
+  trading the multi-level view for power at the one level that matters most for direct
+  comparability. **Status: finished -- with proper power, the 500 hPa March-vs-Late-Feb day-5
+  contrast does NOT hold up: a real, honest weakening of the previous notebook's headline
+  claim, not a confirmation of it at higher resolution.** Mann-Whitney U: dtheta p=0.3038
+  (March mean=4.63K, Late Feb mean=1.58K -- both considerably smaller than the 9-seed sample's
+  8.02K/-0.72K, consistent with the earlier estimate being pulled by sample noise); dq
+  p=0.7415 (March mean=-1.59 g/kg, Late Feb mean=-2.27 g/kg -- now in the *opposite* direction
+  from the original sample). WCB fractions are now nearly identical between cases (loose: 0.56
+  vs. 0.48; strict: 0.32 vs. 0.36, Late Feb's strict fraction now marginally *higher*). The
+  scatter and histogram show heavily overlapping distributions, not two separable populations.
+  Net: this does not invalidate the pooled (400/500/600 hPa) p=0.008 finding by itself (those
+  two levels were not re-tested with comparable power here, and 400 hPa's original gap was
+  considerably larger than 500 hPa's), but it is a documented, demonstrated case of exactly the
+  small-sample instability the previous notebook's own caveats anticipated -- the pooled result
+  should be treated with real skepticism pending a similar re-test of the other two levels, not
+  accepted as settled. After this correction, `late_feb_trough_coherence.ipynb`'s structural
+  (trough-coherence) finding is the more load-bearing piece of trajectory-adjacent evidence for
+  "why not Late Feb." Caveats: still one pair of cases, not population-level; a denser but still
+  non-exhaustive horizontal sampling; same kinematic-trajectory limitations as every other
+  notebook in this sub-thread.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -2763,14 +2797,19 @@ alone would produce).
   relaxation-then-reinforcement shape found independently in the CA-box and ridge-center
   diagnostics -- both troughs decay similarly at onset, but only March's reverses before
   reaching the same fate as Late Feb's, though *why* it reverses remains unidentified -- a
-  validated trajectory ensemble (not the single-trajectory comparison retracted above) finds a
-  first real candidate: March's day-5 inflow carries significantly more diabatic warming than
-  Late Feb's own day-5 inflow pooled across levels (+9.75K vs. +0.31K, p=0.008, though only
-  suggestive at the single 500 hPa level this sub-thread has used throughout, p=0.077), even
-  though Late Feb's inflow traces back to *equally or more* equatorial latitudes -- separating
-  "reached the deep tropics" (both cases do) from "underwent genuine precipitating ascent en
-  route" (which March's inflow does more); a persistent NW-Pacific blocked regime dating to
-  roughly Feb 5-10
+  validated trajectory ensemble (not the single-trajectory comparison retracted above) initially
+  suggested a candidate: March's day-5 inflow carries more diabatic warming than Late Feb's own
+  day-5 inflow pooled across levels (+9.75K vs. +0.31K, p=0.008), though only suggestive at the
+  single 500 hPa level this sub-thread has used throughout (p=0.077, n=9) -- **and a follow-up
+  with proper power at that one level (n=25) found the 500 hPa contrast does not hold up**
+  (p=0.30), weakening rather than confirming the claim; the pooled result is not directly
+  invalidated but should be read with real skepticism pending a similarly-powered re-test of
+  the other two levels. Both analyses agree Late Feb's inflow traces back to *equally or more*
+  equatorial latitudes than March's -- separating "reached the deep tropics" (both cases do)
+  from "underwent genuine precipitating ascent en route" (unconfirmed which case does this more,
+  pending that re-test) -- leaving `late_feb_trough_coherence.ipynb`'s structural finding as the
+  more load-bearing piece of "why not Late Feb" evidence for now; a persistent NW-Pacific
+  blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
   trajectory diverging from Late Feb specifically around days 3-6 (T700 only -- the clearest
