@@ -2983,6 +2983,38 @@ Section 8's own numbers.
   known to be noisy; the east/west split uses the object's own centroid as a simple, not
   formally optimal, dividing line; does not establish causation even where the sign is right,
   the same epistemic status the parent notebook's trajectory-based PV result carries.
+- **`CA_ridging_persistence_march_vs_latefeb_pv_change.ipynb`** -- *motivation:*
+  `trajectory_pv_destruction.ipynb` found March's PV response but never compared it against
+  Late Feb, and `subtropical_trough_pv_budget.ipynb`'s spatial test was limited by a noisy
+  Eulerian gridded diagnostic -- this asks a cleaner, complementary question using the already-
+  validated Lagrangian method alone: does the clean PV-along-trajectory signal actually
+  distinguish March from Late Feb, the way `400hpa_warming_decomposition.ipynb` found theta
+  change does? Reuses `trajectory_pv_destruction.ipynb`'s exact corrected PV-sampling method
+  (earliest-observable-point vs. arrival) verbatim on two 25-seed 400 hPa ensembles (March's day
+  5, reproducing the published result as a consistency check; Late Feb's own day 5). No new
+  fetch. **Status: finished -- the Lagrangian PV response cleanly distinguishes the two
+  episodes, with no dependence on the noisy Eulerian diagnostic.** March reproduces the parent
+  notebook exactly (median dPV=-0.194 PVU, 88% destructive, Wilcoxon p=0.0001). Late Feb shows
+  no net PV change: median dPV=+0.066 PVU (slightly positive), only 44% destructive, Wilcoxon
+  p=0.2411 (not distinguishable from zero) -- the histogram shows March's 25 points clustering
+  tightly negative while Late Feb's are diffuse and straddle zero, pulled by two large negative
+  outliers (-0.80, -1.42 PVU) that aren't representative of the bulk. Direct comparison:
+  Mann-Whitney U=121.0, p=0.0002 -- highly significant, not subtle. An unanticipated, physically
+  coherent kinematic difference emerged alongside: the mean lead time of each ensemble's
+  "earliest observable" point (p<=500 hPa) is 2.18 days before arrival for March vs. 6.44 days
+  for Late Feb -- March's parcels spend most of the path in the lower/mid-troposphere and
+  undergo a concentrated ascent only near arrival (exactly where the destruction occurs), while
+  Late Feb's are already upper-tropospheric for much of the path (several seeds observable for
+  nearly the full 10 days), consistent with ordinary advection rather than a genuine deep-ascent
+  plume -- independent kinematic support for, not just a restatement of, the PV and theta
+  results. Net: this is now the third independent diagnostic -- structural
+  (`late_feb_trough_coherence.ipynb`), thermodynamic (`400hpa_warming_decomposition.ipynb`), and
+  now PV-dynamical -- that separates March from Late Feb in the same direction, each a different
+  method and mostly different fields. Caveats: Lagrangian PV change, not isolated diabatic
+  tendency; the two cases integrate over different-length observable windows by construction
+  (real trajectory kinematics, not an inconsistent method); n=25 per case, single-pair
+  comparison, not population-level; same kinematic-trajectory limitations as every notebook in
+  this sub-thread.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -3228,7 +3260,12 @@ alone would produce).
   the deep tropics" (both cases do) from "underwent genuine precipitating ascent en route" (now
   confirmed March does this more, specifically at 400 hPa) -- so `late_feb_trough_coherence.ipynb`'s
   structural finding and this 400 hPa diabatic-forcing asymmetry now stand as two independent,
-  complementary pieces of "why not Late Feb" evidence, rather than one superseding the other; a
+  complementary pieces of "why not Late Feb" evidence, rather than one superseding the other --
+  and a third, PV-dynamical diagnostic agrees: the clean Lagrangian PV response (not the noisy
+  gridded Eulerian tendency estimate, which stayed genuinely inconclusive) cleanly separates the
+  two cases, March showing consistent PV destruction (88% of seeds, p=0.0001) and Late Feb none
+  (44%, not distinguishable from zero), March vs. Late Feb directly p=0.0002 -- three independent
+  methods (structural, thermodynamic, PV-dynamical) now agreeing in the same direction; a
   persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
