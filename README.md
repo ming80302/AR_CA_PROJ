@@ -3129,6 +3129,49 @@ Section 8's own numbers.
   yet been corrected with a cluster/block-resampled CI (`lib.bootstrap_by_cluster`, already used
   elsewhere in this project for an analogous non-independence problem) despite being available**;
   single pair of cases (400 hPa only), not population-level.
+- **`CA_ridging_persistence_march_diabatic_PV_trough_collapse.ipynb`** -- *motivation:*
+  three separate pieces of evidence existed but had never been combined: the trajectory-based PV
+  destruction (`trajectory_pv_destruction.ipynb`/`pv_banded_comparison.ipynb`), the southern
+  trough's own object-tracked life cycle finding a genuine Z300-vs-PV dissociation during the
+  corridor window (`dual_trough_lifecycle.ipynb`, mean PV 2.97->2.30 PVU even as Z300 deepens),
+  and that trough's abrupt collapse immediately after peaking on the corridor's last day (March
+  15). Three deliverables, explicitly not re-attempting the noisy gridded Eulerian tendency
+  estimate `subtropical_trough_pv_budget.ipynb` already found dominated by grid-scale noise: (1)
+  attribution -- does per-seed heating magnitude correlate with per-seed PV destruction; (2)
+  temporal/spatial correspondence -- combine the trough's own day-by-day PV with each
+  trajectory's own moment of steepest PV destruction; (3) Eulerian-Lagrangian magnitude
+  reconciliation -- is the trough's bulk PV change a plausible multiple of the parcel-level dPV
+  values. Reuses `march_vs_latefeb_pv_change.ipynb`'s integrator/seeds/PV-sampling and
+  `dual_trough_lifecycle.ipynb`'s exact bug-fixed, directly-seeded (March 12) southern-trough
+  tracker, verbatim, no new fetch. **Status: finished -- all three deliverables produced real,
+  substantive, honestly-calibrated results: attribution suggestive but marginal, timing real but
+  more nuanced than a simple monotonic story, magnitude plausible not implausible.** (1)
+  Spearman(total_dtheta, dpv)=-0.382, p=0.0598, n=25 -- the predicted direction, a moderate
+  effect, but just above conventional significance. (2) The trough's own mean PV(300hPa) is not
+  a smooth decline: it falls to a first minimum (1.87 PVU, March 11, *before* the corridor
+  begins), partially recovers to a plateau (~2.45-2.46, March 13-14), then falls to its true
+  minimum (1.82, March 16). The bulk of trajectory destruction events (18/25 seeds, 72%) cluster
+  on March 14-15 -- landing almost exactly where the recovery plateau ends and the final decline
+  begins, immediately preceding the trough's own area peak (5950 pixels, March 15, its all-time
+  maximum) and subsequent collapse. A genuine precede-and-overlap relationship, not a vague
+  alignment, though the trough's own history shows it is not simply "high, then low because of
+  the parcels." (3) Trough bulk PV change (pre-corridor mean 2.967 PVU vs. during-corridor mean
+  2.299 PVU) = -0.667 PVU, about 3.6x the mean single-parcel dPV (-0.186 PVU) -- a ratio of order
+  1-4, not orders of magnitude, meaning the trough-scale shift does not require an implausible
+  process relative to the sampled parcels, without proving the 25 parcels are representative of
+  the trough's bulk air. Net: specifically characterizes the *ridge-development* phase (the
+  corridor, March 12-15), distinct from the already-established *ridge-maintenance* evidence
+  (`hazard_reversal_concentration.ipynb`'s day-12-13 population-outlier suppression,
+  `day12_13_pulse_mechanism.ipynb`'s WAF-driven second pulse) -- a well-motivated two-stage
+  synthesis (a PV-modifying process during development, then an absence of circulation reset
+  during maintenance) that currently lives in two separate, independently-substantiated parts of
+  this project's evidence, not yet formally combined into one developmental-timeline account.
+  Caveats: Deliverable 1 does not clear conventional significance; Deliverable 2 is a visual/
+  temporal co-occurrence, not a formal lead-lag test; Deliverable 3 is an order-of-magnitude
+  plausibility check, not a representativeness claim; n=25 single-case ensemble; inherits
+  `dual_trough_lifecycle.ipynb`'s threshold/continuity parameters; the standing
+  `lib.bootstrap_by_cluster` non-independence gap flagged in `parcel_pv_pressure_histories.ipynb`
+  applies to this notebook's own significance tests too, not yet addressed.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
