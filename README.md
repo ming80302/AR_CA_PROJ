@@ -1302,6 +1302,36 @@ Section 8's own numbers.
   prior-gap-structure signal still looks real, but *which* specific quantity (depth
   vs. length) is doing the explanatory work is unresolved, and "trough depth,
   specifically" should not be stated more strongly than "gap structure, broadly."
+  **[Added 2026-11-26] A fourth fresh-eyes addition: leave-one-season-out robustness
+  check -- the Z500 relationship is broadly present across the record, not a
+  few-season artifact, but weak as a genuine out-of-sample predictor, and March still
+  breaks far outside what it predicts.** Four checks, no new fetch: (1) a
+  leave-one-season-out jackknife shows no sign flips across all 16 single-season
+  removals (rho range [0.44, 0.60] vs. the full-sample 0.51), and the single most
+  "influential" season (1996) *strengthens* the correlation when dropped, not
+  weakens it -- the opposite signature of a result driven by one unusual season; (2) a
+  genuine out-of-fold prediction test (fit on 15 seasons, predict the 16th, only then
+  correlate predicted against actual) gives rho=0.44 (p=0.059, 90% season-clustered
+  CI [0.046, 0.709] -- excludes zero, but cross-validated R^2 is only 0.09, and the
+  sign-agreement rate is barely above chance at 53%); (3) splitting by season
+  structure shows the same direction in both subgroups -- exactly-2-episode seasons
+  (13 seasons, rho=0.54, p=0.057) and 3-episode "repeated" seasons structurally
+  closest to WY2026 itself (1990, 2012, 2022; rho=0.78, p=0.069, n=3 too thin to
+  bootstrap) -- not a relationship confined to one season type (the 13 fit-period
+  seasons with exactly one episode produce no gap at all and are structurally outside
+  this test entirely); (4) projecting the full 16-season historical relationship onto
+  WY2026 nails its first two inter-episode transitions (Jan to Late Jan/Feb: 7.9d
+  predicted vs. 8d actual; Late Jan/Feb to Late Feb: 6.3d predicted vs. 7d actual) but
+  misses the March transition by 10.7 days (8.3d predicted vs. 19d actual) -- 2.3x the
+  single worst leave-one-out residual anywhere in the 36-year fit-period record (4.7
+  days, 2016). **Net: a genuine, broadly-present feature of episode transitions
+  across different seasonal organizations, not a peculiarity of WY2026 or a handful
+  of unusual seasons -- but a weak population-level predictor (small out-of-fold R^2)
+  that still leaves March's own 19-day duration as an outlier even relative to the
+  relationship's own documented historical error distribution.** Sharpens, rather
+  than resolves, the central open question: a favorable gap structure existed before
+  March, consistent with the broader record, but by itself does not get March to 19
+  days.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
