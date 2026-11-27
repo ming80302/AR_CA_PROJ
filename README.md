@@ -2079,6 +2079,45 @@ Section 8's own numbers.
   n=33/32 reversal days population-wide is modest; the model's linear specification in
   `dt_slope3` limits what a reversal-specific discontinuity test can detect -- a model with an
   explicit reversal-indicator term would be a more direct test, not attempted here.
+- **`CA_ridging_persistence_upstream_wave_support.ipynb`** -- *motivation:*
+  `recovery_march_vs_latefeb.ipynb` found a single-point correlate for why March's day-4/5
+  dipole recovery succeeds while Late Feb's fails: a far-upstream fixed point (54.2N, 170E)
+  runs 2-4x stronger throughout March than Late Feb. This notebook tests that properly -- as a
+  regional diagnostic, a population-level predictor, and for incremental value beyond the
+  two-axis model -- with the region pre-registered from Davis (2026)'s own published NW Pacific
+  "omega block" box (140-180E/40-60N) rather than tuned to March's own observed maximum, per an
+  explicit methodological concern raised before any population data was examined. No new fetch.
+  **Status: finished -- the amplitude contrast reproduces regionally, but it is a population-null
+  predictor of persistence and makes the existing two-axis model worse, not better, out-of-sample
+  -- robust across 8 independent region definitions.** The regional Davis-box mean confirms the
+  single-point result (March exceeds Late Feb at all 10 days, ratio 1.2-3.6x) but pattern
+  correlation between the two episodes' own upstream configurations is weak and sign-unstable
+  (mean rho=0.105, range -0.37 to +0.28) -- not the same wave at different amplitudes, a
+  genuinely different configuration. The pivotal result: scored as a proper detrended-climatology
+  standardized anomaly against the full 1990-2026 record, Late Feb's upstream amplitude is itself
+  in the **98th percentile, nearly as extreme as March's 99th** -- the raw 2-4x ratio describes
+  the gap between two already-extreme values, not strong-vs-unremarkable. Accordingly,
+  `upstream_amp_early` is population-null against duration (rho=0.028, p=0.85) and peak_sanom
+  (rho=0.029, p=0.84), with a 90% bootstrap CI straddling zero and LOSO sign flips in 6/29 folds.
+  Adding it to the two-axis model (`gap_min_sanom` + `slope_7d`) barely moves in-sample R^2
+  (0.382->0.390), worsens AICc (78.83->81.86), is non-significant (p=0.676), and *drops* LOSO
+  cross-validated R^2 from 0.140 to 0.069 -- the signature of adding noise, not signal. Section
+  7's 8-variant robustness sweep (shifted N/S/E/W, larger, smaller, and the independently-sourced
+  WAF-path box) confirms the null isn't a region-choice artifact: rho stays in [-0.125, +0.093],
+  every variant non-significant (p > 0.39), sign inconsistent, while March's percentile ranking
+  stays robustly extreme (81st-100th) throughout -- by any reasonable regional measure the
+  upstream forcing is extreme, it just doesn't discriminate. **Interpretation: an extreme
+  upstream wave amplitude looks close to a necessary backdrop for a CA persistent-ridging
+  recovery attempt, but not a sufficient one** -- both of this season's attempts sit at the
+  extreme tail, so the amplitude of the upstream wave cannot be what separates the one that
+  persisted 19 days from the one that relaxed after 7; that discriminating role continues to
+  point toward the CA-adjacent dipole's own local re-intensification dynamics, not upstream
+  forcing magnitude. Joins `gap_days`/`dt_press_early_slope`'s original bug/MFC-timing/
+  trough-object coherence as another case where a clean small-n case-study contrast evaporates at
+  population scale. Caveats: Section 4's population (all fit-period days) and Sections 5/7's
+  population (per-episode early-window means) are different reference distributions, reported as
+  computed rather than reconciled; season-restriction robustness beyond the project's standard
+  Jan-Apr window was not attempted given the already-exhaustive 8-variant spatial null.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
