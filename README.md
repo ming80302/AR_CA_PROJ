@@ -1492,6 +1492,46 @@ Section 8's own numbers.
   7-day episode (consistent); the Jan gap (71st percentile) preceded a moderately long
   8-day episode (runs against the grain). The anchor choice (peak- vs.
   last-day-anchored) makes no difference at any lag.
+- **`CA_ridging_persistence_two_axis_model.ipynb`** -- *motivation:* a partial
+  correlation is not a validated predictive model, and "independent" (uncorrelated)
+  does not by itself establish how rare a *joint* extreme is -- this formalizes
+  `gap_depth_vs_early_slope.ipynb`'s Z500 orthogonality finding into (1) a bootstrap
+  CI on the independence claim plus an empirical (not assumed) joint-tail frequency,
+  (2) trough-only/slope-only/both regression models compared by R^2 and AICc, (3)
+  leave-one-season-out validation of all three, (4) March's predicted duration and
+  residual under each, and (5) a day-aligned box-mean trajectory comparison against
+  March's closest real historical analogs. No new fetch. **Status: finished -- the
+  combined model is a genuine, validated out-of-sample improvement, but it does not
+  explain away March, because March is an outright record on the early-slope axis by
+  itself and its full day-by-day trajectory runs more extreme than any historical
+  comparator, not just at two scalar summary points.** Bootstrap CIs confirm Z500's
+  independence with real uncertainty (CIs wide and straddling zero at every window)
+  while T700's CIs now exclude zero at the established 7-10 day windows, a more
+  rigorous version of the earlier collinearity finding. The joint-tail count is 0 of
+  19 -- but this cannot actually test tail dependence here: March's early slope is
+  *already* the single most extreme value in the 19-gap record on its own (marginal
+  exceedance 0/19), so the joint count is mechanically forced to 0 regardless of
+  dependence structure, a limitation stated explicitly rather than oversold. The
+  combined model roughly doubles in-sample R^2 (0.475 vs. 0.25) and, critically,
+  *also* wins out-of-sample (leave-one-season-out R^2=0.221, out-of-fold rho=0.645,
+  p=0.0029, vs. 0.04-0.09/0.31-0.44 for either predictor alone) -- real predictive
+  skill from combining genuinely independent information, not an in-sample
+  partial-correlation artifact. March's predicted duration improves from 8.3
+  (trough-only) to 10.3 days (both), but relative to each model's *own* historical
+  error scale the miss is unchanged (2.24x vs. 2.27x the worst leave-one-out residual)
+  -- better in absolute days, equally anomalous relative to what the improved model
+  itself would consider normal. The three closest historical analogs on the joint
+  rank axis (1990, 2022, 2016; durations 6/10/12 days) all had ordinary outcomes, and
+  none approaches March's actual circulation trace: March's Z300 rises continuously to
+  +2.9 by day 8 (above even the long-duration composite mean), while its DT-pressure
+  deepens to -2.0 to -2.1 by days 5-6 (more blocked than the long-duration composite
+  throughout nearly the entire window) -- March separates from every historical
+  comparator continuously through the post-onset window, not just at the early-slope
+  diagnostic day. Caveats: n=19 throughout; the joint-tail null is explained by one
+  marginal already being a sample record, not an independent rarity confirmation;
+  Section 6 is scoped to box-mean trajectories, not full spatial composite maps (the
+  natural next step if this separation is worth characterizing spatially); "closest
+  historical analog" is a rank-distance choice, not a formal clustering method.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
@@ -2082,7 +2122,11 @@ alone would produce).
   and, for Z500 specifically, trough depth and the following episode's own early DT-pressure
   slope turn out to be genuinely independent predictors (not collinear, unlike T700), with
   March sitting at the extreme tail of *both* simultaneously -- a real double extreme,
-  plausibly part of why it outran a single-predictor historical fit); a persistent NW-Pacific
+  validated out-of-sample (a combined model beats either predictor alone on
+  leave-one-season-out prediction, not just in-sample fit), though it still leaves March
+  just as anomalous relative to the improved model's own error scale, and March's full
+  day-by-day circulation trace runs more extreme than any historical comparator throughout
+  the post-onset window, not just at the two scalar summary points); a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
