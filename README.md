@@ -3091,6 +3091,44 @@ Section 8's own numbers.
   -150m Z300 threshold as the rest of this sub-thread, not independently re-derived; single case
   (March only); "dynamically connected via a larger-scale wave pattern" remains answerable only
   correlatively with object-tracking alone, as stated up front.
+- **`CA_ridging_persistence_parcel_pv_pressure_histories.ipynb`** -- *motivation:*
+  `march_vs_latefeb_pv_change.ipynb` worked entirely from two summary points per seed
+  (earliest-observable vs. arrival); it never plotted the full pressure/PV histories themselves,
+  so the timing of PV destruction relative to ascent and the 500 hPa coverage boundary could only
+  be inferred, not read directly. Plots every seed's complete pressure, vertical-velocity, and PV
+  time series for both episodes (individual trajectories, ensemble median, IQR envelope, the
+  500 hPa boundary, and each seed's own moment of steepest PV decrease), and locates that moment
+  relative to the 500 hPa crossing. A hard observability limit is stated up front and holds
+  throughout: PV is undefined below 500 hPa by construction, so **"does destruction begin before
+  crossing 500 hPa" cannot be answered from this data at all** -- only what happens at and after
+  the crossing is testable. Reuses `march_vs_latefeb_pv_change.ipynb`'s exact integrator, seeds,
+  and PV-sampling method verbatim, no new fetch. **Status: finished -- March's destruction is
+  concentrated almost immediately at and after the crossing, tightly coincident with active
+  ascent; Late Feb's is delayed, less ascent-coincident, and decoupled from its own (much
+  earlier) crossing.** March: mean lead-day of crossing=7.26, mean lead-day of steepest
+  destruction=8.13 -- a mean gap of just 0.867 days; 60% destruct within half a day of crossing,
+  60% coincide with active ascent (omega < -0.1 Pa/s). Late Feb: crosses far earlier on average
+  (mean lead-day 1.90, consistent with being upper-tropospheric for most of its path) but its
+  steepest destruction comes much later (mean lead-day 5.36) -- a mean gap of 3.463 days, over
+  four times March's -- with only 24% destructing within half a day of crossing and only 40%
+  ascent-coincident; several Late Feb seeds are observable for the *entire* 721-step window yet
+  still don't destruct until days later, nowhere near a crossing because there effectively isn't
+  one to be near. The complete histories (not just these summary numbers) show the mechanism:
+  March's median pressure trace descends steadily with a tight IQR envelope, crossing 500 hPa
+  late in a genuinely consistent, ensemble-wide deep-ascent shape; Late Feb's envelope is far more
+  diffuse, with many trajectories already above 500 hPa from early in the window -- the
+  structural, kinematic, and now this ascent-timing picture all converge on the same distinction.
+  Net: this strengthens the claim that March's destruction is concentrated at the ascent/crossing
+  itself, a meaningful mechanistic distinction from Late Feb's apparently more passive/advective
+  PV response -- though it does not by itself establish a diabatic (vs. advective) origin, which
+  still needs an along-trajectory heating-rate/vorticity diagnostic. Caveats: a single-step,
+  single-omega-threshold diagnostic, the same instantaneous-rate noise sensitivity flagged in
+  `400hpa_warming_decomposition.ipynb`'s analogous dtheta-step search; **the 25 seeds per case are
+  a 5x5 horizontal grid, not independent draws -- no significance test is computed here, but this
+  is a standing gap in this sub-thread's existing Mann-Whitney/Wilcoxon results, which have not
+  yet been corrected with a cluster/block-resampled CI (`lib.bootstrap_by_cluster`, already used
+  elsewhere in this project for an analogous non-independence problem) despite being available**;
+  single pair of cases (400 hPa only), not population-level.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
