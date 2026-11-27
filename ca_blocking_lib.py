@@ -547,6 +547,46 @@ def boot_ci_proportion(bool_array, n_boot=3000, ci=95, rng=None):
     lo_pct, hi_pct = (100 - ci) / 2, 100 - (100 - ci) / 2
     return np.percentile(boot, [lo_pct, hi_pct]) * 100
 
+
+def bootstrap_by_cluster(cluster_ids, stat_fn, n_boot=2000, ci=90, random_state=0):
+    """Cluster-level bootstrap CI: resample whole clusters (e.g. water years) with
+    replacement, not individual rows.
+
+    Plain row-level bootstrap (`boot_ci_proportion`, or a naive `np.random.choice`
+    on rows) assumes every row is an independent unit. That assumption fails when
+    multiple rows share a cluster-level source of correlation -- e.g. several melt
+    or ridging events drawn from the same water year share that year's background
+    synoptic/snowpack state, so they are not independent draws the way one event
+    per year would be. This resamples at the cluster level instead: each bootstrap
+    draw samples clusters (with replacement), then pools every row belonging to the
+    drawn clusters -- so a cluster that happens to be resampled twice contributes
+    its rows twice, same logic as `bootstrap_climatology_std`'s year-block design.
+
+    `stat_fn(row_idx)` must compute the statistic of interest from an array of row
+    indices (e.g. `lambda idx: spearmanr(x[idx], y[idx]).statistic`) and may return
+    NaN for a degenerate draw (e.g. too few points); NaNs are dropped before taking
+    the percentile CI. Returns (boot_stats, (lo, hi)); if every draw is NaN, both CI
+    bounds are NaN rather than raising.
+    """
+    cluster_ids = np.asarray(cluster_ids)
+    rng = np.random.default_rng(random_state)
+    uniq_clusters = np.unique(cluster_ids)
+    idx_by_cluster = {c: np.where(cluster_ids == c)[0] for c in uniq_clusters}
+
+    boot_stats = np.empty(n_boot)
+    for b in range(n_boot):
+        draw = rng.choice(uniq_clusters, size=len(uniq_clusters), replace=True)
+        idx = np.concatenate([idx_by_cluster[c] for c in draw])
+        boot_stats[b] = stat_fn(idx)
+
+    valid = boot_stats[~np.isnan(boot_stats)]
+    if len(valid) == 0:
+        return boot_stats, (np.nan, np.nan)
+    lo = np.percentile(valid, (100 - ci) / 2)
+    hi = np.percentile(valid, 100 - (100 - ci) / 2)
+    return boot_stats, (lo, hi)
+
+
 def bootstrap_climatology_std(time_index, vals, window=5, n_boot=200, ci=90, random_state=0,
                                detrend=False, trend_method='theilsen'):
     """Year-block bootstrap confidence interval for the calendar-day-averaged
@@ -892,6 +932,24 @@ def _self_test():
     # boot_ci_proportion: CI of an all-True array should be exactly [100, 100]
     lo_p, hi_p = boot_ci_proportion(np.ones(20, dtype=bool), n_boot=100, rng=rng)
     assert lo_p == hi_p == 100.0
+
+    # bootstrap_by_cluster: a statistic with real cluster-level correlation should
+    # get a WIDER cluster-bootstrap CI than a naive row-level bootstrap would give --
+    # if cluster resampling degenerated to row resampling, the CIs would coincide
+    years_bc = np.repeat(np.arange(20), 5)  # 20 "years", 5 rows each
+    cluster_mean_bc = rng.normal(0, 1, 20)   # one shared value per cluster
+    x_bc = np.repeat(cluster_mean_bc, 5) + rng.normal(0, 0.01, 100)  # rows barely add noise
+    _, (lo_bc, hi_bc) = bootstrap_by_cluster(years_bc, lambda idx: x_bc[idx].mean(), n_boot=1000, random_state=1)
+    naive_boot = np.array([rng.choice(x_bc, size=100, replace=True).mean() for _ in range(1000)])
+    lo_naive, hi_naive = np.percentile(naive_boot, [5, 95])
+    assert (hi_bc - lo_bc) > 2 * (hi_naive - lo_naive), (
+        'cluster bootstrap CI should be substantially wider than a naive row-level '
+        'bootstrap when rows within a cluster are near-duplicates of each other'
+    )
+
+    # bootstrap_by_cluster: an all-NaN stat_fn should return (nan, nan), not raise
+    _, (lo_nan, hi_nan) = bootstrap_by_cluster(years_bc, lambda idx: np.nan, n_boot=10)
+    assert np.isnan(lo_nan) and np.isnan(hi_nan)
 
     # circular_mean_angle: wraparound case -- angles straddling the +/-pi seam
     # should average to near 0, not near +/-pi (a naive arithmetic mean would wrap)
