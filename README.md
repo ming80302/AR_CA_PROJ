@@ -1777,6 +1777,48 @@ Section 8's own numbers.
   the in-place intensification it was designed for, which is exactly why the
   day-10 re-identification check and spatial maps were needed rather than trusting
   the fixed-point series alone.
+- **`CA_ridging_persistence_dipole_bilateral_coherence.ipynb`** -- *motivation:*
+  `day5_dipole_intensification.ipynb` found March's day-5 ridge-trough dipole
+  intensifies while none of the three matched analogs sustain it, but left open *why*.
+  Tests two candidates with data already on hand: (1) external forcing/moisture --
+  does WAF or upstream IVT (`viwve`/`viwvn`, already fetched) show a distinguishing
+  pulse; (2) bilateral structural coherence -- does March's *trough*, not just its
+  already-amplifying ridge, form a genuinely persistent object, the same question
+  `blocking_object_tracking.ipynb` already answered for the ridge side (95% trackable)
+  but never asked of the trough. **A first attempt at (2) using simple nearest-minimum
+  tracking failed outright** -- it lost the real trough and locked onto an unrelated
+  feature (briefly flipping sign entirely) on exactly the day that mattered, the same
+  continuity failure `blocking_object_tracking.ipynb` already diagnosed and fixed for
+  the ridge; reusing that notebook's fix (connected-component labeling matched to the
+  *previous day's own centroid*, not a fixed box) resolved it. No new fetch. **Status:
+  finished -- March's trough is the only one of four cases to form a continuously
+  trackable object, the trough-side mirror of the ridge-side finding; WAF shows no
+  forcing pulse; IVT shows a suggestive but unconfirmed coincidence.** March's trough
+  object is found on 10 of 10 days tested, moving only 3.4 deg/day -- genuinely
+  quasi-stationary. None of the three analogs come close: 1990's trough is found on 8
+  of 10 days but shrinks continuously (13,028 to 29 pixels) and vanishes by day 8,
+  consistent with that episode's own collapse at day 6; 2022's trough is found on only
+  **1 of 10 days** -- it essentially never forms a coherent object near the expected
+  location at all; 2016's is found on 7 of 10 days but discontinuously (missing days
+  2, 5, 6), jumping 7.5 deg/day when present. March's distinguishing feature is not a
+  stronger ridge or deeper trough in isolation, it is that **both halves of the dipole
+  independently achieve sustained coherence**, which no analog manages for both halves
+  simultaneously (and 2022 manages for neither). WAF convergence shows no pulse
+  coincident with the intensification (established in the source notebook), consistent
+  with bilateral coherence rather than new wave energy arriving from upstream. IVT into
+  the CA box rises through days 3-5 (109 to 130 kg/m/s) alongside the ridge's
+  amplification then falls sharply after day 6 (53 to 26) -- a timing coincidence none
+  of the three analogs reproduce at their own comparable moments -- narrowing, without
+  confirming, this project's already-partial back-trajectory warm-conveyor-belt finding
+  (2 of 6 seeds) to a specific window. Net: a descriptive, not yet causal, answer --
+  bilateral structural persistence distinguishes March from its analogs, but why March's
+  trough specifically managed to cohere where the analogs' didn't remains open, with
+  the IVT coincidence the one candidate lead surfaced here, not a confirmed mechanism.
+  Caveats: n=4 (single case vs. three analogs), not population-level; the -150m
+  threshold and 12-degree max-jump are reasonable, not objectively derived, choices,
+  the same caveat `blocking_object_tracking.ipynb` carries for its own threshold; IVT
+  read as a box-mean coincidence, not decomposed into flux convergence or linked to
+  actual latent heating the way the back-trajectory notebook's own seeds were.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
