@@ -712,7 +712,9 @@ Section 8's own numbers.
   signature, not the ordinary seasonal warming cycle that notebook worried about -- but present
   in all four episodes, not unique to March. A visually distinct cool patch appears to emerge
   further north (~55-65N) specifically by March, poleward of the tested 40-50N Blob box (whose
-  own series stays positive throughout) and not yet quantified. Net: SST-based background state
+  own series stays positive throughout) -- quantified in `CA_ridging_persistence_npac_cool_patch.ipynb`
+  below (see its entry: real and a genuine March-vs-Late-Feb separator, but wrong-signed at
+  population level). Net: SST-based background state
   joins PDO itself as real but non-discriminating between March and Late Feb -- reinforcing,
   not resolving, this thread's central open question. **[Added 2026-11-26] Split-half stability
   check: the EOF is real but only moderately stable across the 36-year record, not a fixed
