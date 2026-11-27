@@ -3246,6 +3246,61 @@ Section 8's own numbers.
   lifecycle.ipynb`, which *falls* 2.97->2.30 PVU over the same span) -- not interchangeable.
   Caveats: fixed box, not the trough's own evolving shape; daily tendency resolution; single case
   (March only), one level (300 hPa) only.
+- **`CA_ridging_persistence_two_stage_synthesis.ipynb`** -- *motivation:* `march_diabatic_PV_trough_
+  collapse.ipynb` explicitly flagged a well-motivated but not-yet-built synthesis: March's persistence may
+  be a **two-stage** process -- a distinctive PV-modifying process during ridge *development*, followed by
+  an absence of circulation reset during ridge *maintenance* -- with the two halves of the evidence living
+  in separate, independently-substantiated parts of this project (the trajectory/PV-destruction sub-thread
+  vs. the hazard-model/reinforcement-pulse sub-thread). This notebook combines them into one explicit
+  developmental timeline, cites (not recomputes) the expensive per-seed trajectory and 37-year hazard-model
+  results, and adds one genuinely new calculation: extending the bilateral-coherence trough-object tracker
+  (`dual_trough_lifecycle.ipynb`'s exact bug-fixed, merge-checked method) to track March's northern trough
+  across its **full** 19-day episode (prior uses stopped at day 9-10) and to seed/track Late Feb's own
+  northern trough across its full window for the first time with this exact tracker, plus a from-scratch
+  CA-box Z300/DT-pressure series spanning each episode's full window. **A real bug was caught and fixed
+  before any conclusion was drawn**: a first version computed the Z300 anomaly baseline over a truncated
+  window rather than the full Jan-Apr 2026 months the source notebooks use, which shifted threshold
+  crossings enough to reverse the central result outright (northern trough appeared to vanish in Stage 2;
+  southern trough appeared to regrow into a new, larger peak after its supposed collapse). Direct inspection
+  of daily object centroids traced this to the corrupted catalog rather than a tracker-logic flaw; after
+  correcting the baseline to match the source notebooks exactly, every day-by-day value **reproduces
+  `dual_trough_lifecycle.ipynb`'s and `late_feb_trough_coherence.ipynb`'s own published numbers to the
+  decimal place**. **Status: finished -- the two-stage structure holds up with one genuinely new piece of
+  full-episode evidence, and a third independent method (built concurrently) agrees on the same Stage
+  1/Stage 2 boundary.** Stage 1 (March days 0-6, Mar 11-17): the southern/subtropical trough grows through
+  the warming corridor to its all-time peak (5950 px, Mar 15) in step with the already-established diabatic
+  PV destruction (88% of 25 seeds, p=0.0001, cluster-bootstrap-CI-validated) while the pre-existing northern
+  trough simultaneously bottoms out (2182-2195 px, its minimum anywhere in the 52-day catalog) and the
+  CA-adjacent ridge reaches its first sustained peak (+298m). Stage 2 (March days 6-19, Mar 17-29): the
+  **new result** -- the northern trough does not stay weak; it re-strengthens immediately (8011 px Mar 17,
+  rising to 8999/8847 px Mar 18-19) and is **continuously trackable on all 13/13 days** of the extended
+  Stage 2 window, a full-episode, object-level confirmation of "absence of circulation reset" that
+  complements rather than duplicates the hazard-model/Z300-ridge-object/WAF evidence already cited for this
+  claim; the day-12-13 WAF pulse lands squarely inside this already-sustained window, not as a second
+  development event. The southern trough, once collapsed, never meaningfully returns (its one reappearance,
+  223 px Mar 26, reproduces and agrees with the source notebook's own "coincidental, unrelated feature"
+  judgment). A third, independently-built diagnostic agrees on the same boundary: the concurrently-developed
+  `eulerian_pv_flux_budget.ipynb`'s fixed-box horizontal-PV-flux-convergence residual is strongly negative
+  through the pre-corridor/corridor period and flips sharply positive almost exactly as the trough collapses
+  (Mar 16-19) -- a completely different Eulerian diagnostic locating the same transition independently.
+  Late Feb's own attempted Stage 1 (days 0-4, Feb 23-27) closely parallels March's shape (Z300 climbs to
+  +172m, comparable to March's +298m) but its trough collapses to near-zero (6997->109 px) exactly at the
+  boundary and **never regenerates** in a one-month tail window, reproducing `late_feb_trough_coherence.
+  ipynb`'s cited numbers exactly -- Late Feb simply has no Stage 2. One claim is explicitly **not** made:
+  the independently-seeded March and Late Feb northern-trough tracks genuinely diverge on days both happen
+  to cover (e.g. Feb 25: 7833 px in the March-anchored walk vs. 3920 px in the Late-Feb-anchored walk), so
+  this notebook does not claim they are the literal same tracked object across both episodes, only that each
+  has its own independently-coherent trough reaching back to mid-February, consistent with (not a new proof
+  of) `dt_pressure_evolution.ipynb`'s box-mean finding of one longer-lived blocked regime. Caveats: the stage
+  boundary (day 6 March, day 4 Late Feb) is a reasoned judgment call tied to each case's own first sustained
+  ridge-amplitude peak, not an automatically-derived changepoint; the Late Feb northern-trough seed box is
+  this notebook's own adaptation of `late_feb_trough_coherence.ipynb`'s hand-picked box; no southern/
+  subtropical trough candidate has been established for Late Feb anywhere in this project, so the Stage-1
+  PV-destruction mechanism is only directly tested for March; the stage-by-stage summary table's qualitative
+  labels are compiled from cited prior results, not independently re-verified here; inherits the -150m
+  threshold/12-deg max-jump caveats from the whole trough-tracking sub-thread, and the single near-max-jump
+  step diagnosed while debugging the baseline bug is a reminder this tracker's continuity logic is not
+  perfectly robust at exactly the threshold it is capped at.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -3500,7 +3555,22 @@ alone would produce).
   PV difference survives controlling for a real confound the two ensembles' different vertical
   sampling could have produced: binned into matched pressure bands, March still clears p<0.05
   against Late Feb independently at both 500-400 hPa (p=0.0028) and 400-300 hPa (p=0.0203), with
-  Late Feb's own within-band change indistinguishable from zero in both; a persistent NW-Pacific
+  Late Feb's own within-band change indistinguishable from zero in both. **[Added 2026-11-27] These
+  development-phase findings have now been formally combined with the already-established
+  maintenance-phase evidence into one explicit two-stage timeline**
+  (`CA_ridging_persistence_two_stage_synthesis.ipynb`): March's persistence separates cleanly into a
+  Stage 1 (days 0-6) in which a southern/subtropical trough grows through the warming corridor and
+  collapses in step with diabatic PV destruction while the pre-existing northern trough simultaneously
+  bottoms out, and a Stage 2 (days 6-19) in which that northern trough immediately re-strengthens and
+  stays continuously trackable for the *entire* remaining episode (a new, full-episode confirmation of
+  "absence of circulation reset," complementing the already-cited hazard-model/Z300-ridge-object/WAF
+  evidence) -- with a third, independently-built Eulerian PV-flux-budget diagnostic
+  (`eulerian_pv_flux_budget.ipynb`) agreeing on the same Stage 1/Stage 2 boundary via a completely
+  different calculation. Late Feb attempts a closely-parallel Stage 1 (its own trough and ridge amplitude
+  come within shouting distance of March's) but its trough collapses at the boundary and never
+  regenerates -- Late Feb simply never reaches a Stage 2, which is now this project's most complete,
+  multi-method answer to "why not Late Feb," though *why* March's regeneration step specifically succeeds
+  remains open, same as every lead in this thread; a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
