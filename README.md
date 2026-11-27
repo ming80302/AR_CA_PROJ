@@ -2827,7 +2827,12 @@ Section 8's own numbers.
   population-level trough object vs. a qualitative read of the local Z300/PV pattern that may
   describe a different or more local feature), not a computational error in either -- a direct
   side-by-side reconciliation (overlaying this notebook's tracked boundary onto the companion
-  notebook's corridor map) is a well-defined, specific follow-up, not attempted here. Caveats: PV
+  notebook's corridor map) is a well-defined, specific follow-up, not attempted here.
+  **[Reconciled]** `CA_ridging_persistence_trough_location_reconciliation.ipynb` confirms this
+  guess was right: an unconstrained scan finds a second, separate, lower-latitude (~30N) trough
+  object consistently present on the warming dates, much closer to the corridor (mean 5.4 deg)
+  than this notebook's continuity-tracked ~45-58N object (0/25 within 15 deg) -- both notebooks'
+  classifications are correct, for two different, genuinely coexisting trough features. Caveats: PV
   (500-50 hPa coverage only) is shown for context, not used in the classification itself, since a
   majority of seeds' warming-moment pressure is below 500 hPa; the "flanking" category isn't
   subdivided by latitude side and could in principle sit east of the trough's *local* axis even
@@ -2866,10 +2871,51 @@ Section 8's own numbers.
   tension (the sign/significance holds regardless of the trough-relative label), but the precise
   dynamical story (outflow feeding the trough's downstream flank vs. a separate upstream moisture
   stream closer to Davis's "Anti-AR" framing) remains genuinely open pending reconciliation.
-  Caveats: PV observable only for the final ~2.2 days of each trajectory on average (the field's
-  own coverage, not a free choice); daily PV resolution interpolated against 20-min trajectory
-  steps; n=25 single-case seeds, not population-level; same kinematic-trajectory limitations as
-  every notebook in this sub-thread.
+  **[Reconciled below]** `CA_ridging_persistence_trough_location_reconciliation.ipynb` resolves
+  this: the warming corridor sits near a second, separate trough object that both this notebook's
+  maps and `warming_segment_coherence.ipynb` were seeing, genuinely distinct from the
+  continuity-tracked ~45-58N object `warming_trough_overlay.ipynb` classified against -- not a
+  contradiction, two real coexisting features. Caveats: PV observable only for the final ~2.2
+  days of each trajectory on average (the field's own coverage, not a free choice); daily PV
+  resolution interpolated against 20-min trajectory steps; n=25 single-case seeds, not
+  population-level; same kinematic-trajectory limitations as every notebook in this sub-thread.
+- **`CA_ridging_persistence_trough_location_reconciliation.ipynb`** -- *motivation:*
+  `warming_trough_overlay.ipynb` (using the project's validated, continuity-tracked trough
+  object, seeded near the established (45N, 205E) reference point) found 0 of March's 25 warming
+  segments sit within or downstream of it; `warming_segment_coherence.ipynb` independently
+  described the same corridor, by eye, as sitting "ahead of a trough" -- an open, explicitly
+  flagged tension between a quantitative and a qualitative read of the same corridor. Tests the
+  likely explanation directly: that the two notebooks describe two different trough objects, not
+  one. Runs the connected-component tracker *unconstrained* -- labeling every distinct trough-like
+  feature on the relevant dates, not just the one seeded near the reference point -- and finds the
+  nearest object to each warming segment, whatever it is. Reuses `trough_coherence_population.ipynb`'s
+  exact tracker and `warming_trough_overlay.ipynb`'s exact 25-seed ensemble and warming-point
+  extraction, verbatim, no new fetch. **Status: finished -- the tension is resolved as a
+  difference in which of two genuinely distinct, coexisting trough objects each notebook was
+  describing, not a contradiction or an error in either one.** On every warming date (March
+  12-15), the domain consistently contains two to three distinct trough objects: a large,
+  far-northern one (57.6-60.2N, 230-234E) sitting 18.3-21.5 degrees from the (45N, 205E)
+  reference point -- notably, the reference point itself does not sit inside any detected trough
+  object on these dates, visible directly in the map as a weak transition zone -- and a separate,
+  consistently-present, lower-latitude object (29.5-33.5N, 187-194E) much closer to the warming.
+  Mean distance from a warming point to the nearest trough object of any kind is 5.42 degrees (one
+  seed lands literally inside one); zero of 25 seeds' nearest object is within 15 degrees of the
+  reference point. `warming_trough_overlay.ipynb`'s classification is accurate for the specific,
+  continuity-tracked ~45-58N object central to this project's dipole-intensification/pulse-
+  mechanism sub-thread since `day5_dipole_intensification.ipynb` -- the warming genuinely is not
+  associated with that object. `warming_segment_coherence.ipynb`'s qualitative read was also
+  correct, describing this separate, independently-real, lower-latitude trough instead. Neither
+  notebook erred; each implicitly assumed there was only one trough worth discussing. Net: March's
+  upper-tropospheric flow hosts at least two independent trough features simultaneously on these
+  dates -- the established mid/high-latitude one tied to the reinforcement-pulse story, and a
+  separate subtropical one the diabatically-warming, PV-destroying trajectories pass near en
+  route to the CA ridge -- two coexisting but distinct upstream ingredients, not one. Caveats: the
+  -150m threshold, 4-pixel minimum, and 15-degree "near the reference point" cutoff are the same
+  reasonable-but-not-objectively-derived choices every notebook in this sub-thread inherits; uses
+  unconstrained *daily* detection (no continuity tracking across days), so cannot say whether the
+  southern object is itself persistent/coherent across the episode the way the northern one was
+  shown to be -- a well-defined follow-up if this feature matters further; single case (March
+  only).
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
