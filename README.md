@@ -724,6 +724,35 @@ Section 8's own numbers.
   overturning, the `pc1_proxy` findings and their precursor-window replication below: both
   reflect a real relationship to *a* leading, reasonably-but-not-perfectly-consistent North
   Pacific SST mode, not one pattern proven stable over the full record.
+- **`CA_ridging_persistence_npac_cool_patch.ipynb`** -- *motivation:* the notebook above's
+  Section 8 spatial composites visually flagged "a visually distinct cool patch appears to
+  emerge further north (~55-65N) specifically by March... not yet quantified" -- notable
+  because every other background-state finding in this sub-thread (PDO, the leading SST EOF,
+  every regional box) turned out to be real but **non-discriminating between March and Late
+  Feb**, this project's central open question. Quantifies the patch with a new box
+  (55-62N, 170-220E, chosen from the existing composite figure), built with the identical
+  construction/validation rigor as every other SST box in this project. No new fetch.
+  **Status: finished -- the patch is real and is this sub-thread's first genuine
+  March-vs-Late-Feb separator, but it does not explain March's record duration: the
+  population-level relationship runs the opposite direction from what March's own position
+  would need.** WY2026's four episodes show a monotonic within-season cooling (Jan -0.69,
+  Late Jan/Feb -0.56, Late Feb -0.35, March -1.39 sanom) -- March is substantially colder
+  than Late Feb, the first clean separation found anywhere in this sub-thread. But the one
+  population-level relationship this index produces (Z500 duration, rho=+0.287, p=0.0477,
+  n=48 -- nominal only, not Bonferroni-robust, null for Z500 peak intensity and both T700
+  metrics) is **positive**: a *warmer* patch predicts *longer* duration historically, so
+  March's own cold value (14.6th percentile) should, if anything, predict a shorter-than-
+  average episode, not its actual 19-day record -- March runs backwards relative to the one
+  weak signal this index carries. Validated against real PDO (rho=0.604, p<0.0001) and ONI
+  (rho=0.330, p<0.0001): a genuine, substantial North Pacific SST signal, but one that
+  overlaps PDO rather than adding an independent predictor. Net: resolves the specific
+  "not yet quantified" loose end honestly without resolving the thread's actual open
+  question -- a real, quantifiable, March-specific cool anomaly that, on closer
+  examination, does not mechanistically account for March's exceptional duration. Caveats:
+  the box was chosen by eye from one composite figure, not an independent clustering/EOF
+  method -- checking whether the leading EOF's own spatial loading places comparable weight
+  on this region is a natural follow-up, not yet done; n=48 population-level, the same
+  small-sample caveat every test in this thread carries.
 - **`CA_ridging_persistence_sst_precursor.ipynb`** -- *motivation:* the notebook above (like
   `CA_ridging_persistence_background_state.ipynb`'s ONI/PDO/MJO) tested SST as an **event-window
   mean** -- fine for ONI/PDO (too slow to be moved by one episode) and already separately
@@ -2542,6 +2571,13 @@ alone would produce).
   pooled-event null) -- though the pathway's *persistence* across the specific gaps between
   episodes was unremarkable (62nd percentile), so this is a real but more modest signal than
   first stated, not as clean a "persistent background moisture conveyor" story.
+- **Ruled out (quantified, wrong direction):** a visually-flagged North Pacific subpolar cool
+  patch (55-62N, 170-220E) is real and is this thread's first genuine March-vs-Late-Feb
+  separator in the SST/background-state sub-thread (March -1.39 sanom vs. Late Feb's -0.35) --
+  but the one weak population-level relationship it carries (Z500 duration, rho=+0.287, nominal
+  only) is positive, so March's own cold value should predict a *shorter* than average episode,
+  not its actual 19-day record; substantially overlaps real PDO (rho=0.60), not an independent
+  signal.
 
 **Bottom line on the mechanism thread overall, as of 2026-11-26.** No single explanation for
 *why* March 2026's circulation specifically turned into a 19-day record -- as opposed to merely
