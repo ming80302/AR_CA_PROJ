@@ -1950,6 +1950,50 @@ Section 8's own numbers.
   with the three analogs' already-published results, not a population-level test; inherits
   the same threshold/max-jump caveats as `dipole_bilateral_coherence.ipynb` and
   `blocking_object_tracking.ipynb`.
+- **`CA_ridging_persistence_trough_coherence_population.ipynb`** -- *motivation:*
+  `dipole_bilateral_coherence.ipynb` and `late_feb_trough_coherence.ipynb` found a clean
+  case-study contrast (n=5: March, Late Feb, 1990, 2022, 2016) in trough-object
+  persistence, but both relied on hand-picked seed boxes -- `late_feb_trough_coherence.ipynb`
+  explicitly notes this "is a single analyst's judgment call, not automated," which cannot
+  scale to the full 48-event record. Builds an automated, objective seeding rule instead:
+  the connected component (Z300 anomaly < -150m) nearest to a single fixed reference point
+  (45N, 205E, the rough mean of the hand-picked boxes already used project-wide), tried at
+  onset and up to 5 days later if nothing is found, then tracked forward with the existing
+  continuity constraint -- same tracker as `dipole_bilateral_coherence.ipynb`, reused
+  verbatim, just auto-seeded. **Validated against all four already-published cases before
+  trusting it on 44 new ones: reproduces March (10/10, 3.37 vs. 3.4 deg/day), 1990 (8/10,
+  7.09 deg/day, exact), and 2016 (7/10, 7.49 deg/day, exact) exactly, and for 2022 (whose
+  hand search barely found anything, 1/10) returns the same near-total absence.** No new
+  fetch. **Status: finished -- trough-object coherence does not survive generalization to
+  a population-level predictor of duration; the two natural scalar constructions derived
+  from the identical tracker even point in different directions.** `trough_days_found`
+  (days 0-9 with a trackable object) vs. duration: rho=-0.124 (p=0.401, n=48), 90% CI
+  [-0.356, +0.121] -- **wrong-signed**. `trough_mean_disp` (displacement once found) vs.
+  duration: rho=-0.086 (p=0.565, n=47), 90% CI [-0.331, +0.169] -- correctly-signed (more
+  quasi-stationary associates with longer duration) but equally weak. Both direction-stable
+  under leave-one-season-out (no sign flips across 29 refits each) -- a real but negligible
+  population tendency, not noise, but neither clears even nominal significance. **Why the
+  case-study contrast doesn't carry over: most episodes already have a nearby trough most
+  of the time.** Fit-period median `trough_days_found` is 8 (IQR [6,9]); March's own 10/10
+  sits at only the 79th percentile, with ten other fit-period episodes also scoring a
+  perfect 10/10. "Some trough exists nearby" is commonplace, not the rare, distinguishing
+  property the 4-analog comparison (which specifically selected gaps matched on trough
+  depth and early DT-pressure slope, a narrower subset) made it look; March's displacement
+  score (13th percentile, genuinely among the most stationary) is a more extreme individual
+  data point but still doesn't translate into a population relationship. Net: joins
+  `dipole_bilateral_coherence.ipynb`'s own MFC-timing refinement as this project's fourth
+  lead (after `gap_days` vs. `gap_min_sanom` and `recovery_rate`'s lag-dependence) to show
+  the same pattern -- a clean, decisive-looking small-n contrast that substantially weakens
+  once tested at population scale. The case-study findings themselves are not wrong (March's
+  trough genuinely is more persistent than its three matched analogs' and Late Feb's), but
+  trough coherence is not a reliable population-level *predictor* of duration. Caveats: the
+  fixed reference point, 20-deg radius, -150m threshold, and 12-deg max-jump are reasonable,
+  not objectively derived, choices inherited from the original hand-tuned four-case
+  comparison; a fixed 10-day window was used for every episode regardless of its own
+  duration (not contamination-prone the way a box-mean predictor's window would be, since
+  coherence is measured through the trough's own future, but a window-length sensitivity
+  sweep was not performed); `trough_mean_disp` drops the one event found only once (n=47
+  of 48).
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
