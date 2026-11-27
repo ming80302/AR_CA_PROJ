@@ -2406,6 +2406,60 @@ Section 8's own numbers.
   the WCB binary classification (theta up AND humidity down) is a simple rule applied to a
   continuous signal -- the real finding is the order-of-magnitude gap between the day-13
   and day-5 seeds, not just which side of the cutoff each falls on.
+  **[Superseded in part, 2026-11-27]** `CA_ridging_persistence_trajectory_ensemble_validation.ipynb`
+  tested a 27-seed ensemble per pulse day (not one trajectory) and found the day-13-vs-day-5
+  moisture contrast reported above does not hold up: at 500 hPa, the two days' ensemble means
+  are statistically indistinguishable (+7.8K vs. +8.0K). The two single center-point
+  trajectories compared here happened to land on opposite ends of their own local
+  distributions (day-13's above its own mean, day-5's below), manufacturing a contrast the
+  full ensemble does not support -- see that notebook's entry below for the corrected picture.
+  The WAF-convergence distinction between the two pulses (`day12_13_pulse_mechanism.ipynb`)
+  is unaffected by this revision; only the trajectory-based moisture-asymmetry claim is.
+- **`CA_ridging_persistence_trajectory_ensemble_validation.ipynb`** -- *motivation:*
+  `pulse_trajectory_seeds.ipynb` itself flagged its single-trajectory-per-seed-time result as
+  "suggestive, not a population-level or even a robustly-ensembled single-case claim" --
+  this tests whether the striking day-13 WCB signature is a robust property of the air
+  feeding that pulse, or an unusually dramatic individual trajectory, per an explicit
+  fresh-eyes validation request. Computes a genuine ensemble: 9 horizontal arrival points
+  spanning the CA ridge box x 3 levels (400/500/600 hPa, the fetched levels bracketing 500)
+  x 2 pulse days = 54 trajectories, using a new vectorized (batched) RK4 integrator --
+  `RegularGridInterpolator` accepts an array of query points per call, so all seeds for a
+  given pulse day are advanced together each substep, rather than the original per-point
+  loop, which would otherwise have multiplied wall time roughly 10x for 54 seeds. The batch
+  integrator was validated against an analytic constant-wind case (exact match for
+  position-independent motion, correct cos(lat) correction for the position-dependent term)
+  before being pointed at the real 12.9 GB trajectory file -- not dry-run interactively,
+  per this project's own documented OOM history with that file. No new fetch. **Status:
+  finished -- the integrator reproduces the original single-trajectory result exactly, but
+  the wider ensemble overturns the day-13-vs-day-5 contrast that motivated it.** Center-point
+  seeds (the same arrival point as the original) reproduce it almost exactly (day-13/500hPa:
+  +10.63K/-5.38 g/kg vs. the original +10.6K/-5.35 g/kg; day-5/500hPa: +2.76K/-0.28 g/kg vs.
+  the original +2.8K/-0.28 g/kg) -- confirming the new code before drawing any new conclusion
+  from it. **But at 500 hPa, the level originally compared, the two days' 27-seed ensemble
+  means are nearly identical: day-13 dtheta=+7.80K/dq=-3.35 g/kg; day-5 dtheta=+8.02K/
+  dq=-3.90 g/kg -- day-5 is marginally *higher*, not lower.** Loose-WCB fraction (dtheta>0,
+  dq<0) is 67% (day-13) vs. 89% (day-5) at 500 hPa; the stricter criterion (dtheta>2K,
+  dq<-1g/kg) gives 56% for both. The original center-point trajectories sat at opposite
+  extremes of their own local distributions (day-13's above its mean, day-5's below) --
+  real points, but not representative of "the" signature for either day. **What survives
+  robustly is a level-dependence, not a day-dependence**: 400-500 hPa show substantial
+  WCB-like fractions for both pulse days (33-89% depending on level/criterion/day), while
+  600 hPa shows little to none (11-33%) -- consistent with this project's now-ten-trajectory
+  pattern that 700 hPa never shows a WCB signature. The single strongest level x day
+  combination in the whole ensemble is actually day-5 at 400 hPa (mean dtheta=+20.6K,
+  dq=-4.9 g/kg, 89% loose/67% strict) -- stronger than day-13 at any level, a result the
+  original 500-hPa-only comparison had no way to see. Net: diabatic ascent at upper levels
+  is a real, common (not universal) feature of air feeding *both* reinforcement pulses, not
+  a day-13-specific signature -- an n=1-sampling artifact, not a bug, but exactly the kind
+  of fragility this project's own stated caveat anticipated. The WAF-convergence distinction
+  between the two pulses is a separate, independently-measured diagnostic, unaffected by this
+  revision. Caveats: still single-episode (March 2026 only); comparing against the three
+  historical analogs would need a new, comparably large (~12.9 GB-per-year) hourly
+  multi-level fetch for each, not attempted; the 3x3 horizontal grid and 3 levels are a
+  reasonable, not exhaustive, sampling of the source region; theta-up/humidity-down remains
+  consistent with but not uniquely diagnostic of diabatic heating (mixing, smoothing,
+  interpolation could each contribute) -- a direct heating-rate or moisture-budget
+  diagnostic would strengthen the attribution itself, not just its robustness.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
