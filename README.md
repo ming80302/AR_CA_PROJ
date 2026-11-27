@@ -3172,6 +3172,44 @@ Section 8's own numbers.
   `dual_trough_lifecycle.ipynb`'s threshold/continuity parameters; the standing
   `lib.bootstrap_by_cluster` non-independence gap flagged in `parcel_pv_pressure_histories.ipynb`
   applies to this notebook's own significance tests too, not yet addressed.
+- **`CA_ridging_persistence_diabatic_pv_tendency.ipynb`** -- *motivation:* every PV result in
+  this sub-thread measured PV *change* along trajectories without establishing it is actually
+  diabatically forced, as opposed to numerical/interpolation noise. Rather than repeating
+  `subtropical_trough_pv_budget.ipynb`'s noisy Eulerian gridded tendency estimate, takes a
+  genuinely Lagrangian route: (1) invokes Ertel's theorem directly -- per-step dPV already
+  sampled along trajectories *is* an empirical estimate of the non-conservative tendency, since PV
+  is exactly conserved under adiabatic, inviscid flow; (2) tests this empirically by correlating
+  per-step dtheta (the parcel's own clean heating-rate proxy) against per-step dPV, and checking
+  whether destructive steps show the cyclonic vorticity the classical mechanism requires. Adds one
+  new derived field -- absolute vorticity from the already-loaded u/v grids via standard
+  finite differences (validated against a synthetic known-shear case to within 0.1% before use) --
+  sampled along the path like PV/theta already are. **Every pooled statistic uses
+  `lib.bootstrap_by_cluster` (seed id as cluster), not a naive p-value**, directly closing the
+  non-independence gap flagged in both `parcel_pv_pressure_histories.ipynb` and this session's own
+  `march_diabatic_PV_trough_collapse.ipynb`. No new fetch. **Status: finished -- real, if modest,
+  evidence for a diabatic origin of March's destruction specifically, and a concrete in-project
+  demonstration of exactly the false-positive risk the cluster-resampling fix was built to catch.**
+  March: per-step Spearman(dtheta, dpv)=-0.124 (n=3604 steps, 25 seeds), naive p=6.6e-14, **90%
+  cluster-bootstrap CI=[-0.180, -0.078] -- excludes zero**, the predicted sign (more heating, more
+  destruction) survives proper resampling. Late Feb: naive p=0.042 looked marginally significant
+  under the wrong i.i.d. assumption, but its cluster-bootstrap CI is [-0.017, +0.055] -- **straddles
+  zero, the apparent signal is a naive-testing artifact**, not real. The pooled estimate
+  (rho=-0.033, CI=[-0.065, -0.004]) barely excludes zero and is almost certainly March's real
+  signal diluted by Late Feb's null, not an independent third result. The vorticity-sign test is
+  null for both episodes (both CIs straddle zero) -- but 96-98% of all sampled steps in both
+  episodes already show cyclonic vorticity, so there is almost no sign variation for this specific
+  test to discriminate on; a limitation of the diagnostic in this regime, not evidence against the
+  mechanism (the classical formula depends on the *vertical gradient* of heating, not vorticity
+  sign alone -- explicitly not attempted here via fragile, horizontally-diverging trajectory-pair
+  differencing). Net: combined with `parcel_pv_pressure_histories.ipynb`'s ascent-timing result and
+  `pv_banded_comparison.ipynb`'s matched-pressure robustness check, three independent angles now
+  favor a genuine diabatic mechanism for March specifically, with Late Feb showing no comparable
+  signal by any of them. Caveats: single 20-minute finite difference for both dtheta and dPV, the
+  same instantaneous-rate sensitivity every per-step diagnostic in this sub-thread carries;
+  friction assumed secondary at these pressure levels, not independently verified; cluster
+  bootstrap treats each full trajectory as one cluster (conservative, but does not further correct
+  for within-trajectory time autocorrelation); single pair of cases (400 hPa only), not
+  population-level.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
