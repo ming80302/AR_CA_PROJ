@@ -1297,11 +1297,21 @@ Section 8's own numbers.
   partialled out, trough depth's relationship with the following episode's duration
   drops from rho=+0.51 to **rho=+0.30 (90% CI [-0.08, +0.64], no longer excluding
   zero)**, while gap length itself has a similar-magnitude raw relationship
-  (rho=-0.44, p=0.062). This cannot distinguish "a shallow trough enables
-  persistence" from "a short gap enables persistence" at this sample size -- the
-  prior-gap-structure signal still looks real, but *which* specific quantity (depth
-  vs. length) is doing the explanatory work is unresolved, and "trough depth,
-  specifically" should not be stated more strongly than "gap structure, broadly."
+  (rho=-0.44, p=0.062). **[Checked 2026-11-26] The reverse check resolves this
+  asymmetrically, not symmetrically -- gap length's relationship turns out to be
+  almost entirely mediated by trough depth, not the other way around.** Controlling
+  for trough depth, gap length's own relationship with duration collapses to
+  essentially nothing (rho=-0.44 -> **-0.01, 90% CI [-0.45, +0.38], dead center on
+  zero**) -- a far more complete collapse than trough depth's own partial
+  relationship controlling for gap length (which retained rho=+0.30). Knowing a
+  gap's length adds essentially nothing once you already know how deep the trough
+  got, but knowing the trough's depth still carries a meaningful (if no longer
+  strictly significant) signal once the gap's length is already known. This
+  modestly favors trough depth over gap length as the more fundamental quantity --
+  not conclusively (trough depth's own partial CI still touches zero), but the
+  asymmetry points the direction the original hypothesis already favored. "Trough
+  depth, specifically" is a more defensible framing than it looked after the first
+  partial-correlation check alone, though still short of confirmed.
   **[Added 2026-11-26] A fourth fresh-eyes addition: leave-one-season-out robustness
   check -- the Z500 relationship is broadly present across the record, not a
   few-season artifact, but weak as a genuine out-of-sample predictor, and March still
@@ -1905,9 +1915,14 @@ alone would produce).
   not Bonferroni-robust; held up when re-benchmarked against real historical seasons rather
   than pooled events (still 94th percentile among other seasons' own shallowest gap), but a
   parsimonious partial-correlation check found trough depth is nearly collinear with gap
-  length (rho=-0.84) and loses its CI's exclusion of zero once gap length is controlled for --
-  a real prior-gap-structure signal, but unresolved whether depth or length specifically is
-  doing the work); a persistent NW-Pacific blocked regime dating to roughly Feb 5-10
+  length (rho=-0.84); controlling each for the other resolves asymmetrically, not
+  symmetrically -- gap length's relationship collapses to zero controlling for trough depth,
+  while trough depth retains a weakened but non-zero-centered relationship controlling for
+  gap length, modestly favoring trough depth as the more fundamental quantity, not
+  conclusively; a leave-one-season-out check found the relationship broadly present across
+  the record, not a few-season artifact, but a weak out-of-sample predictor that still
+  underpredicts March's own duration by 2.3x the worst historical miss); a persistent
+  NW-Pacific blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
   trajectory diverging from Late Feb specifically around days 3-6 (T700 only -- the clearest
