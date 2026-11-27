@@ -1532,6 +1532,47 @@ Section 8's own numbers.
   Section 6 is scoped to box-mean trajectories, not full spatial composite maps (the
   natural next step if this separation is worth characterizing spatially); "closest
   historical analog" is a rank-distance choice, not a formal clustering method.
+- **`CA_ridging_persistence_matched_analog_divergence.ipynb`** -- *motivation:*
+  `two_axis_model.ipynb` Section 6 showed by eye that March's Z300/DT-pressure
+  trajectory separates from its three matched analogs (1990, 2022, 2016 -- closest on
+  both trough depth and early DT-pressure slope jointly) "continuously through the
+  post-onset window," but never pinned down *when*. This notebook answers that
+  directly: day-by-day absolute difference between March and the 3-analog mean (and
+  each analog individually), measured against each field's own day-to-day noise scale
+  (std of first differences, full 1990-2026 record) -- the same yardstick
+  `CA_ridging_persistence_late_feb_vs_march.ipynb` used for its own divergence-day
+  question. Reuses the exact CA-box Z300/DT-pressure series and the exact three
+  analogs, zero new fetch. **Status: finished -- both fields independently identify
+  day 5 since onset as the divergence point, using a persistence-robust (not
+  end-of-window) criterion; the result is cross-validated by an independent analysis
+  elsewhere in this project landing on the same window.** Days 0-4 show March tracking
+  the 3-analog mean within about 0-1 noise units (sign even flips at day 3 -- March
+  briefly sits *closer* to normal than the analogs do); the circulation gives no clean
+  early warning. At day 5 both Z300 and DT-pressure cross 1x their own noise scale and
+  stay exceeded for at least 3 consecutive days (a stricter "exceeded through the end
+  of the window" rule was tried first and rejected -- it flagged DT-pressure as never
+  persistently diverging at all, an artifact of this diagnostic's own known day-to-day
+  volatility, not a real absence of signal). **Z300's divergence is clean and
+  one-way**: 100% of remaining days exceed threshold from day 5 onward, widening from
+  +0.95 to +2.24 by day 7 before narrowing only slightly by day 11. **DT-pressure's is
+  real but noisier**: the fraction of remaining days exceeding threshold peaks at 71%
+  at day 5, dips to 33% by day 9 (one reversion toward the analog mean), then partially
+  recovers. **All three analogs converge on day 4-5 individually, not just in the
+  pooled mean** -- 2022 at day 4, 1990 and 2016 at day 5 -- so the result is not an
+  averaging artifact. The 2016 analog (whose own 12-day following episode is the
+  longest and closest in duration to March's 19) still diverges on this timeline
+  despite tracking qualitatively closer to March's shape than the other two (peak
+  Z300 1.66 vs. March's 2.81; most-blocked DT-pressure -1.27 vs. March's -2.12).
+  **Cross-check: `CA_ridging_persistence_gap_dynamics_composite.ipynb`'s
+  independently-constructed LONG-vs-SHORT composite (different population, different
+  alignment -- post-ridge-end there vs. post-onset here) found its own separation
+  emerging in the days 3-6 range** -- two different methods agreeing on when the
+  circulation commits to March's extreme path, stronger evidence for day 5
+  specifically than either analysis alone. Net: the record duration is not visible as
+  an early, persistent signal; the commitment point is day 5, visible simultaneously
+  in an upper-level height field and an independent PV-based diagnostic. What
+  happens meteorologically around March 16 (day 5 of the March 11 onset) is the
+  natural next question this notebook does not itself answer.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
