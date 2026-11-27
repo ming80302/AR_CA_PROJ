@@ -3210,6 +3210,42 @@ Section 8's own numbers.
   bootstrap treats each full trajectory as one cluster (conservative, but does not further correct
   for within-trajectory time autocorrelation); single pair of cases (400 hPa only), not
   population-level.
+- **`CA_ridging_persistence_eulerian_pv_flux_budget.ipynb`** -- *motivation:* the parcel-level
+  diabatic-destruction evidence is now reasonably solid; what remains open is whether it connects
+  to the trough/ridge's own bulk evolution -- the bridge between this project's "development" and
+  "maintenance" stages. Explicitly not a repeat of `subtropical_trough_pv_budget.ipynb`'s noisy
+  gridded Hoskins tendency: computes only the one Eulerian budget term that doesn't need the
+  vertical-motion field at all -- horizontal PV flux convergence through a fixed box's boundary
+  (24-40N, 172-203E, 300 hPa, sized from `dual_trough_lifecycle.ipynb`'s already-established
+  centroid drift, not tuned to this budget) -- compared against the box's own observed d(PV)/dt.
+  Uses `upstream_pv_theta_2026.nc` alone (already has u/v/PV on one grid at 300 hPa); no trajectory
+  file, no new fetch. The flux formula was validated against two analytic cases (uniform wind+PV
+  giving exactly zero; a linear-PV-gradient case matching the closed-form flux to machine
+  precision) after an initial ~1.7% fence-post discretization bias was caught and fixed. **Status:
+  finished -- the horizontal-flux-only approach produces a smooth, non-noise-dominated budget
+  (confirming the vertical-motion term was the right thing to avoid), and reveals a residual that
+  is strongly negative through the pre-corridor/corridor period and flips sharply positive exactly
+  when the corridor ends and the trough collapses -- consistent with, but unable to cleanly
+  isolate, the diabatic mechanism.** Residual: PRE (Mar 8-11) = -1.478 PVU/day, DURING (Mar 12-15)
+  = -0.690 PVU/day, POST (Mar 16-19) = **+0.766 PVU/day** -- a clean sign reversal timed almost
+  exactly to the trough's own peak (March 15) and collapse (by March 17). Scaled to a plausible
+  ~2-day ascent window, the corridor-mean residual (-1.381 PVU) is 7.4x the parcel-level mean dPV
+  (-0.186 PVU) -- larger than `march_diabatic_PV_trough_collapse.ipynb`'s own trough-bulk-vs-parcel
+  ratio (~3.6x) but still a single-digit multiplier, not an order-of-magnitude mismatch for a bulk
+  regional quantity vs. a 25-seed sample. **The central, explicitly-stated limitation: this
+  residual is not a diabatic tendency and cannot be made one here** -- it absorbs vertical
+  advection and any error along with diabatic heating, and since this project's own trajectory
+  evidence establishes genuine ascent from below 500 hPa into this box during exactly this period,
+  vertical transport of inherently lower-PV air is almost certainly a real, separate contributor --
+  the residual likely overstates the purely diabatic share if read as isolated. The honest claim:
+  the box requires a substantial non-advective PV sink specifically while the parcel mechanism
+  operates, reversing exactly when the trough collapses -- a real independent line of evidence for
+  the two-stage picture, not a quantitative confirmation of the diabatic tendency itself. Also
+  flags that box-mean PV (this notebook, diluted by non-trough air, actually *rises* slightly
+  PRE-to-DURING) is a different quantity from the trough-object's own mean PV (`dual_trough_
+  lifecycle.ipynb`, which *falls* 2.97->2.30 PVU over the same span) -- not interchangeable.
+  Caveats: fixed box, not the trough's own evolving shape; daily tendency resolution; single case
+  (March only), one level (300 hPa) only.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
