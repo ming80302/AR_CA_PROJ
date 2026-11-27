@@ -2875,7 +2875,12 @@ Section 8's own numbers.
   this: the warming corridor sits near a second, separate trough object that both this notebook's
   maps and `warming_segment_coherence.ipynb` were seeing, genuinely distinct from the
   continuity-tracked ~45-58N object `warming_trough_overlay.ipynb` classified against -- not a
-  contradiction, two real coexisting features. Caveats: PV observable only for the final ~2.2
+  contradiction, two real coexisting features. **[Tested below]**
+  `CA_ridging_persistence_subtropical_trough_pv_budget.ipynb` then asked whether that subtropical
+  trough is actually part of the PV-destruction process or merely nearby -- a genuinely mixed
+  answer (no significant distance-dPV relationship; a weak but consistently-signed east-vs-west
+  asymmetry in a noisy gridded tendency diagnostic), not a clean yes. Caveats: PV observable only
+  for the final ~2.2
   days of each trajectory on average (the field's own coverage, not a free choice); daily PV
   resolution interpolated against 20-min trajectory steps; n=25 single-case seeds, not
   population-level; same kinematic-trajectory limitations as every notebook in this sub-thread.
@@ -2939,6 +2944,45 @@ Section 8's own numbers.
   category by north/south side (the companion notebook's unconstrained scan supersedes this by
   finding the actual second object directly); single case, not population-level; same
   trough-tracker parameters as the rest of this sub-thread, not independently re-tuned.
+- **`CA_ridging_persistence_subtropical_trough_pv_budget.ipynb`** -- *motivation:*
+  `trajectory_pv_destruction.ipynb` found 22/25 of March's 400 hPa trajectories show PV
+  decreasing (median -0.194 PVU, p=0.0001); `trough_location_reconciliation.ipynb` found those
+  same trajectories pass near a genuinely separate subtropical trough object. Neither tested
+  whether the PV decrease is actually *associated with* that trough, or whether the heating
+  produces a PV tendency of the sign dynamical theory predicts. Same standard as the parent
+  notebook: a full Ertel PV tendency (absolute vorticity dotted with the 3D gradient of
+  diabatic heating) is not attempted to publication precision. What is attempted instead: a
+  genuinely *gridded* (not single-trajectory) Eulerian estimate of material heating rate
+  `D(theta)/Dt`, finite-differenced from the already-fetched hourly u/v/w/t fields at 5 levels
+  (250/300/400/500/600 hPa) over a small box around the subtropical trough, combined with
+  gridded absolute vorticity into `-zeta_abs * d(heating)/dp` -- the standard sign diagnostic
+  for diabatic PV destruction, reported as a sign proxy, not a calibrated PVU/s tendency. No
+  new fetch. **Status: finished -- a genuinely mixed result, reported honestly rather than
+  rounded toward confirmation or refutation.** The point-based test (distance from each
+  warming position to the subtropical trough boundary vs. dPV magnitude) found no significant
+  relationship (Spearman rho=-0.110, p=0.601, n=25, wrong-signed if anything) -- this specific
+  test does not support the trough being part of the process. The gridded heating-rate field
+  passes a basic sanity check (mean +2.10 K/day, a plausible magnitude for active ascent) but
+  the resulting tendency-sign field is dominated by fine-grained noise at grid-point
+  resolution, directly visible in the map as a speckle with no large-scale coherent structure
+  -- exactly the risk flagged before this notebook was built (triple-differenced, from ERA5's
+  own noisy vertical-motion field, at 0.25-degree/hourly resolution), now demonstrated, not
+  just anticipated. Averaged over the trough's own footprint, a real but weak signal does
+  emerge: on every one of 4 days tested (March 12-15), the fraction of grid points showing the
+  destructive-tendency sign is higher on the east (ridge-facing) side than the west (74.2% vs.
+  62.3% Mar 12, down to 57.3% vs. 50.6% Mar 15, monotonically weakening) -- directionally
+  consistent with "concentrated on the ridge-facing side," but never strong, and box-wide the
+  sign is barely majority-negative overall (53.2%, close to a coin flip). Net: the evidence
+  leans weakly toward "part of the process" from the spatial test, is not supported by the
+  simpler distance-based test, and the underlying diagnostic is too noisy at the grid-point
+  level to make a strong claim either way -- a materially more honest conclusion than
+  "confirmed" or "refuted" would be. Caveats: a sign proxy, not a calibrated PV tendency (no
+  density/gravity conversion, missing horizontal vorticity-gradient terms); only 3 levels
+  support the vertical derivatives (250/600 hPa as outer flanking levels for 300/500, which in
+  turn flank 400); ERA5's vertical velocity is itself diagnosed, not directly observed, and
+  known to be noisy; the east/west split uses the object's own centroid as a simple, not
+  formally optimal, dividing line; does not establish causation even where the sign is right,
+  the same epistemic status the parent notebook's trajectory-based PV result carries.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
