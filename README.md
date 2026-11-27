@@ -2916,6 +2916,29 @@ Section 8's own numbers.
   southern object is itself persistent/coherent across the episode the way the northern one was
   shown to be -- a well-defined follow-up if this feature matters further; single case (March
   only).
+- **`CA_ridging_persistence_warming_trough_reconciliation.ipynb`** -- *motivation:* an
+  independent attempt at the same open tension, started before `trough_location_reconciliation.ipynb`'s
+  result was available. Tests a different candidate explanation: that the two notebooks
+  characterized different *points along the same event* (an instantaneous max-warming-step vs. a
+  1-day segment with a start and end), rather than different objects. Re-runs the identical
+  25-seed ensemble and applies both notebooks' location-finding methods (the single-max-step
+  method and `warming_segment_coherence.ipynb`'s 1-day sliding-window segment method, reused
+  verbatim) to the same trajectories, then classifies all three resulting points (max-step
+  instant, segment start, segment end) against the continuity-tracked ~45N trough object. No new
+  fetch. **Status: finished -- the point-vs-segment hypothesis is real but partial, and is fully
+  explained (not contradicted) by `trough_location_reconciliation.ipynb`'s two-objects finding.**
+  There is a genuine eastward shift from segment-start (18 upstream, 6 flanking, matching the
+  single-instant result almost exactly: 17/8) to segment-end (8 upstream, 16 flanking) -- more
+  than half the seeds move from clearly upstream to merely off-axis as the parcel approaches
+  arrival -- but the shift stops at "flanking," never reaching downstream or within, at any point
+  tested. This is exactly what the two-coexisting-objects finding predicts: the segment-end point
+  was never approaching the *tracked* 45N object's downstream side at all, because the warming
+  corridor sits next to a geographically separate southern object this notebook's classifier
+  never tested against -- ruling out "same object, later point" clears the way for "different
+  object" to be correct, rather than competing with it. Caveats: did not subdivide the "flanking"
+  category by north/south side (the companion notebook's unconstrained scan supersedes this by
+  finding the actual second object directly); single case, not population-level; same
+  trough-tracker parameters as the rest of this sub-thread, not independently re-tuned.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
