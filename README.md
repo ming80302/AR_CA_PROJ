@@ -1278,6 +1278,18 @@ Section 8's own numbers.
   explicitly as a lead worth a larger/more rigorous follow-up
   (n=19 is small, doesn't survive correction, T700 doesn't confirm), not a settled
   explanation -- but the most promising candidate this mechanism thread has produced.
+  **[Checked 2026-11-26] Two robustness additions, both reassuring -- this lead holds up
+  better under scrutiny than the moisture-conveyor lead did.** A year-clustered
+  bootstrap CI for the Z500 event-level result (resampling whole seasons, not
+  individual gaps, since the 19 gaps come from only 16 seasons) gives [0.150, 0.756],
+  essentially unchanged from the naive gap-level CI [0.105, 0.769] -- the pooled-gap
+  test wasn't overstating its precision. More importantly, March's own gap-shallowness
+  claim was re-benchmarked against real historical seasons rather than pooled gaps:
+  comparing WY2026's own shallowest gap against the 16-18 real historical multi-episode
+  seasons' own shallowest single gap (not a pool of 19 individual gaps treating
+  same-season gaps as independent), WY2026 still ranks at the **94th percentile** (Z500)
+  / 83rd (T700) -- a smaller, more defensible claim than the original pooled 95th
+  percentile, but it survives intact.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
@@ -1848,7 +1860,9 @@ alone would produce).
   (2 of 6 seeds) warm-conveyor-belt latent-heating signature.
 - **The closest things to a surviving lead:** a shallow pre-March trough (the one mechanism
   where March's own case confirms, not contradicts, a population relationship, though n=19 and
-  not Bonferroni-robust); a persistent NW-Pacific blocked regime dating to roughly Feb 5-10
+  not Bonferroni-robust -- and the one lead in this list that *held up*, not weakened, when
+  re-benchmarked against real historical seasons rather than pooled events: still 94th
+  percentile among other seasons' own shallowest gap); a persistent NW-Pacific blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
   trajectory diverging from Late Feb specifically around days 3-6 (T700 only -- the clearest
