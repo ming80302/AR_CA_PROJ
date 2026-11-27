@@ -1371,6 +1371,32 @@ Section 8's own numbers.
   not swept), and this is "2 clear + 1 ambiguous," not 3-for-3 -- a population-level
   test of early-trajectory shape specifically among shallow-gap episodes remains the
   natural next step.
+- **`CA_ridging_persistence_gap_dynamics_composite.ipynb`** -- *motivation:* the
+  gap-depth results above are scalar CA-box correlations -- this asks the mechanistic
+  question directly with a day-aligned dynamical composite (Z300, 300 hPa PV,
+  DT-pressure, jet speed/latitude, WAF convergence, 500 hPa T), splitting fit-period
+  gaps into those preceding a long (>=8d, n=7) vs. short (<=6d, n=11) following episode,
+  aligned both to the start of the gap (post-ridge-end) and its end (pre-onset). No new
+  fetch. **Status: finished -- a shallow preceding trough corresponds to a real,
+  spatially-coherent, multi-field circulation signature, not just a CA-box-mean
+  coincidence, clearest in the days right after the preceding ridge ends.** Three
+  independent fields agree in the post-ridge-end window: the SHORT group's Z300 drops
+  (-80 to -100m) and 500 hPa T cools (-2 to -3K) while DT-pressure rises (+20 to +40 hPa,
+  genuinely relaxing); the LONG group stays flat/warm/blocked on all three. Jet
+  speed/latitude show only modest separation; WAF convergence shows none, consistent
+  with this project's established WAF nulls. Most of this separation has converged by
+  the pre-onset window (Z300 is the one field still separated there). A spatial
+  composite confirms the LONG group's trough is genuinely shallower at and upstream of
+  the CA box, not a box-mean artifact. **Overlaying WY2026's own three gaps, DT-pressure
+  cleanly isolates March's case as more blocked than even the typical LONG composite in
+  both windows** -- independent, physically-grounded corroboration of
+  `CA_ridging_persistence_dt_pressure_early_slope.ipynb`'s lead and
+  `CA_ridging_persistence_shallow_trough_analogs.ipynb`'s historical-analog finding.
+  Z300 and T500 are messier at the individual-gap level: all three of WY2026's own gaps
+  show a pronounced transient dip-and-recover pattern the smoother population composite
+  doesn't capture. Caveats: a per-year (not full-climatology) anomaly convention leaves
+  Z300's secular trend unremoved (same caveat as the WAF notebooks); the LONG/SHORT
+  threshold is one reasonable choice, not swept.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
@@ -1952,9 +1978,13 @@ alone would produce).
   the record, not a few-season artifact, but a weak out-of-sample predictor that still
   underpredicts March's own duration by 2.3x the worst historical miss -- but three genuine
   historical analogs with an equally shallow preceding trough and ordinary duration show
-  relaxing, not deepening, early DT-pressure trajectories in 2 of 3 cases, giving that
-  residual a specific, testable interpretation rather than leaving it unexplained); a
-  persistent NW-Pacific blocked regime dating to roughly Feb 5-10
+  relaxing, not deepening, early DT-pressure trajectories in 2 of 3 cases, and a day-aligned
+  dynamical composite confirms this is a real, spatially-coherent circulation signature
+  (Z300/DT-pressure/500hPa-T all separate cleanly by outcome in the days right after the
+  preceding ridge ends, with DT-pressure cleanly isolating March's own gap as more blocked
+  than the typical long-duration composite itself) -- not just a CA-box scalar coincidence,
+  giving the residual a specific, testable interpretation rather than leaving it unexplained);
+  a persistent NW-Pacific blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
   trajectory diverging from Late Feb specifically around days 3-6 (T700 only -- the clearest
