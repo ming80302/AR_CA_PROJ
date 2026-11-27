@@ -2833,6 +2833,43 @@ Section 8's own numbers.
   subdivided by latitude side and could in principle sit east of the trough's *local* axis even
   within its overall longitude span (a plausible partial contributor to the tension above); single
   case (March only), not population-level; not yet run for Late Feb as a contrast.
+- **`CA_ridging_persistence_trajectory_pv_destruction.ipynb`** -- *motivation:* warming alone
+  does not establish that the diabatic process actually modifies PV the way ridge-building WCB
+  outflow classically does -- without checking PV directly, "warming happens in a coherent
+  corridor" and "the ridge builds" remain two separately-true facts, not a demonstrated link.
+  A full Lagrangian diabatic PV *tendency* (Hoskins et al. 1985) needs the spatial gradient of
+  the heating rate, which independent single-path trajectories at one level cannot provide
+  without a dense 3D cluster -- explicitly not attempted. Instead: samples the gridded PV field
+  (`upstream_pv_theta_2026.nc`, already fetched) along the identical 25-seed march_day5 400 hPa
+  ensemble, the same way theta/q were already sampled, to check whether PV drops during/after
+  each seed's own warming segment, plus before/after spatial maps. No new fetch. **A first
+  design (1-day windows just before/after each segment) failed outright** -- only 1 of 25 seeds
+  had both windows defined, because parcels sit below 500 hPa (outside the PV field's 500-50 hPa
+  coverage) for most of the path, only entering the valid range once ascent is already
+  underway -- a real physical limitation, not a bug, recorded as a methodological lesson. Fixed
+  by comparing PV at the earliest observable point (mean 2.18 days before arrival) against PV at
+  arrival. **Status: finished -- PV decreases along the large majority of trajectories over the
+  observable portion of ascent, with the right sign for ridge-building outflow, and the result is
+  statistically robust.** 22 of 25 seeds (88%) show PV decreasing (median dPV=-0.194 PVU,
+  mean=-0.186 PVU, Wilcoxon p=0.0001). Spatial maps show the corridor's arrival-ward end sitting
+  within the region where the Z300/DT-pressure ridge anomaly visibly strengthens between March 10
+  (before) and March 16 (after). Important caveat on causation: this is Lagrangian PV *change*
+  (advection + diabatic effects combined), not an isolated diabatic tendency -- a parcel can lose
+  PV just by moving across ambient gradients, independent of heating; a clear, ascent-timed,
+  88%-consistent decrease is good supporting evidence for a real diabatic contribution, not formal
+  proof of one. **An unresolved tension flagged honestly:** the concurrently-developed
+  `warming_trough_overlay.ipynb`, using a validated population-scale trough tracker rather than a
+  qualitative map read, finds 0/25 seeds warm within or downstream of the tracked trough (all
+  upstream/flanking) -- directly conflicting with this notebook's and
+  `warming_segment_coherence.ipynb`'s own qualitative description of the corridor as sitting
+  "ahead of" a trough. This notebook's PV-destruction finding does not depend on resolving that
+  tension (the sign/significance holds regardless of the trough-relative label), but the precise
+  dynamical story (outflow feeding the trough's downstream flank vs. a separate upstream moisture
+  stream closer to Davis's "Anti-AR" framing) remains genuinely open pending reconciliation.
+  Caveats: PV observable only for the final ~2.2 days of each trajectory on average (the field's
+  own coverage, not a free choice); daily PV resolution interpolated against 20-min trajectory
+  steps; n=25 single-case seeds, not population-level; same kinematic-trajectory limitations as
+  every notebook in this sub-thread.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
