@@ -2460,6 +2460,41 @@ Section 8's own numbers.
   consistent with but not uniquely diagnostic of diabatic heating (mixing, smoothing,
   interpolation could each contribute) -- a direct heating-rate or moisture-budget
   diagnostic would strengthen the attribution itself, not just its robustness.
+- **`CA_ridging_persistence_march_vs_latefeb_trajectory_ensemble.ipynb`** -- *motivation:*
+  `trajectory_ensemble_validation.ipynb` just showed a within-March day-5-vs-day-13
+  trajectory comparison was an n=1 sampling artifact, leaving this project's actual
+  motivating question -- why March's trough recovers from its own day-4-5 low point while
+  Late Feb's (at the same relative point in its own 7-day life, per
+  `late_feb_trough_coherence.ipynb`) collapses to extinction -- untested by any
+  trajectory-based method. Reuses the validated batch RK4 integrator and 3x3-horizontal x
+  3-level ensemble design verbatim (27 seeds per case: March's day 5, March 16; Late Feb's
+  day 5, February 28 -- the same relative point in its own onset), no new fetch, same
+  `trajectory_fields_202602-202604.nc` file. One stated limitation up front: Late Feb's
+  day-5 backward integration needs data back to February 18, two days before the fetched
+  record begins. **Status: finished -- March's day-5 inflow shows significantly more
+  diabatic warming than Late Feb's own day-5 inflow, pooled across levels (p=0.008), though
+  only suggestive at the single 500 hPa level this sub-thread has used throughout
+  (p=0.077) -- the first trajectory-based evidence bearing directly on "why not Late
+  Feb."** Mean dtheta: March +9.75K vs. Late Feb +0.31K pooled across all three levels
+  (Mann-Whitney p=0.0081); at 500 hPa alone, +8.02K vs. -0.72K (p=0.0774, only 9 seeds per
+  case at this one level, a real power limitation, not a different finding). dq shows the
+  same direction (March -2.75 vs. Late Feb -1.71 g/kg pooled) but does not reach
+  significance (p=0.4675), diluted by 600 hPa's already-known weak WCB signal for both
+  cases. A genuinely informative wrinkle: Late Feb's inflow traces back to *lower* (more
+  equatorial) mean latitude than March's at 400 hPa (7.17N vs. 13.08N) yet undergoes *less*
+  diabatic transformation -- separating "reached the deep tropics" (both cases do this,
+  Late Feb if anything more so) from "underwent genuine precipitating ascent en route"
+  (which March's inflow does substantially more). Complements, rather than duplicates,
+  `late_feb_trough_coherence.ipynb`'s structural finding: together they suggest a coherent
+  physical story (moisture-driven diabatic forcing helping explain why March's structure
+  reinforces where Late Feb's does not) without yet proving the causal link between the two
+  diagnostics. Caveats: one ensemble comparison (27 vs. 27 seeds), not population-level; the
+  pooled p=0.008 result mixes levels known to behave qualitatively differently and should
+  not be expected to replicate cleanly at any single level with this few seeds; both cases
+  showed similar early termination from spatial (not time) boundary exits (~8.2-8.9 days
+  completed on average), so the anticipated Late-Feb-specific time-boundary bias turned out
+  smaller than expected but is not zero; kinematic (RK4), no sub-grid mixing, the same
+  limitation every trajectory notebook in this project carries.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -2683,8 +2718,15 @@ alone would produce).
   a comparable low around days 4-5 but then recovers with no gap through day 9, the same
   relaxation-then-reinforcement shape found independently in the CA-box and ridge-center
   diagnostics -- both troughs decay similarly at onset, but only March's reverses before
-  reaching the same fate as Late Feb's, though *why* it reverses remains unidentified; a
-  persistent NW-Pacific blocked regime dating to roughly Feb 5-10
+  reaching the same fate as Late Feb's, though *why* it reverses remains unidentified -- a
+  validated trajectory ensemble (not the single-trajectory comparison retracted above) finds a
+  first real candidate: March's day-5 inflow carries significantly more diabatic warming than
+  Late Feb's own day-5 inflow pooled across levels (+9.75K vs. +0.31K, p=0.008, though only
+  suggestive at the single 500 hPa level this sub-thread has used throughout, p=0.077), even
+  though Late Feb's inflow traces back to *equally or more* equatorial latitudes -- separating
+  "reached the deep tropics" (both cases do) from "underwent genuine precipitating ascent en
+  route" (which March's inflow does more); a persistent NW-Pacific blocked regime dating to
+  roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
   trajectory diverging from Late Feb specifically around days 3-6 (T700 only -- the clearest
