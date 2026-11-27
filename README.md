@@ -1700,6 +1700,44 @@ Section 8's own numbers.
   generally co-vary; a +-2 day lag tolerance is generous given only 3-4 extrema per
   series; inherits `blocking_object_tracking.ipynb`'s own threshold/climatology
   simplifications.
+- **`CA_ridging_persistence_day5_dipole_intensification.ipynb`** -- *motivation:*
+  `CA_ridging_persistence_matched_analog_divergence.ipynb` pinned March's divergence
+  from its three matched analogs to day 5 since onset (March 16); `circulation_hazard.ipynb`
+  and `reinforcement_pulse_crosscheck.ipynb` independently confirmed a real renewed-
+  deepening pulse around the same days from two different box-mean/object-amplitude
+  diagnostics. None of the three looked at what the upstream *spatial pattern* actually
+  looked like when it happened, or whether it involved one feature or two. Daily
+  Z300/DT-pressure/wind/WAF maps for March 13-18, 2026, no new fetch. **Status:
+  finished -- a first visual pass suggested two ridges (one over the central Pacific,
+  one near California) merging into one block, but a quantitative check overturns
+  that: the saddle between them deepens continuously rather than filling in -- a
+  ridge-trough dipole (omega-block-like) intensification, not a merger, and not
+  wave-activity-flux-driven reinforcement.** Tracking each ridge center's own
+  amplitude plus the Z300 anomaly along the straight-line transect connecting them:
+  the saddle goes from -58m (day 4) to -147m (day 5) to -224m (day 6) to -309m (day
+  8), deepening continuously as the California-adjacent ridge itself grows from +139m
+  (day 3) to +292m (day 5) to +298m (day 6), still +239m at day 9 -- both halves of
+  the dipole strengthen together, the signature of an intensifying standing-wave
+  pattern, not one feature absorbing or overpowering the other. **None of the three
+  matched analogs sustain this**: 1990's CA-adjacent ridge collapses after day 4
+  (+155 to -134 by day 6, consistent with its 6-day duration); 2022's stays flat
+  throughout (+54 to +101, its saddle deep but static, not actively deepening); 2016's
+  fluctuates in a moderate band (+47 to +141) without comparable amplitude or a
+  monotonic saddle trend. March is the only one of the four cases where both ridge
+  and flanking trough strengthen together, persistently, across days 3-9. **WAF
+  convergence shows no pulse coincident with the event** (CA-box and path-box series
+  stay small and sign-alternating through March 13-18), consistent with -- not
+  newly contradicting -- this project's prior refutation of upstream wave
+  reinforcement (`CA_ridging_persistence_dt_pressure_mechanism.ipynb`): this looks
+  like in-place amplification of an existing pattern, not new wave energy arriving
+  from upstream. The underlying jump is sharp, not gradual: CA-box Z300 rises +88m in
+  a single day (March 15 to 16) and DT-pressure drops 28 hPa over the same span. Net:
+  gives the open mechanism question a specific, falsifiable physical answer for the
+  first time -- not an exceptional upstream trigger, not a merger, but a standing
+  ridge-trough dipole intensifying in place and sustaining itself for days, a
+  behavior none of the three best-matched historical analogs exhibit -- without
+  explaining *why* March's dipole intensified while the analogs' did not, which
+  remains open.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
