@@ -1547,6 +1547,12 @@ Section 8's own numbers.
   connects to `CA_ridging_persistence_gap_trough_depth.ipynb`'s shallow-trough finding
   as two independent signatures of the same idea (the background state staying fixed
   rather than resetting between episodes) -- not tested jointly, a real next step.
+  **[Refined 2026-11-26]** The 91st-percentile IVT reading above used a pooled-random-
+  event-draw null; benchmarked against real historical multi-episode seasons instead
+  (`CA_ridging_persistence_moisture_conveyor_distinctiveness.ipynb`, below), WY2026
+  sits at a more modest 81st percentile on this same geometry measure, and at only the
+  62nd percentile on a companion inter-episode persistence measure -- see that
+  notebook's entry for the full account.
 - **`CA_ridging_persistence_trough_moisture_join.ipynb`** -- *motivation:* tests the
   "real next step" flagged above directly: does the moisture pathway feeding the
   episode before a gap resemble the one feeding the episode after it
@@ -1577,6 +1583,32 @@ Section 8's own numbers.
   the gap-trough-depth and central-Pacific-template findings should continue to be
   treated as two separate, individually-suggestive leads, not components of one
   mechanism -- this specifically rules out one being explained by the other.
+- **`CA_ridging_persistence_moisture_conveyor_distinctiveness.ipynb`** -- *motivation:*
+  both notebooks above benchmark WY2026 against a pooled-random-event-draw null (any 4
+  fit-period episodes, regardless of season) -- but real multi-episode seasons could
+  generically show more within-season precursor-pattern similarity than random
+  cross-season draws would suggest, simply because episodes sharing one season share
+  that season's own background state. Reframes both the geometry (template notebook)
+  and persistence (join notebook) findings at the season level: for every real
+  fit-period water year with >=2 Z500 episodes (16 of 36), computes that season's own
+  mean pairwise IVT/Z300 precursor-map correlation and mean inter-episode
+  pathway-persistence correlation, then ranks WY2026 against these real historical
+  season-level distributions instead of a pooled bootstrap. No new fetch. **Status:
+  finished -- a weaker, more qualified version of the original finding: distinctive on
+  geometry, not on persistence.** WY2026's mean pairwise IVT precursor-map correlation
+  (0.238) sits at the **81st percentile** of 16 real multi-episode seasons -- genuinely
+  elevated, but well short of the template notebook's originally-reported 91st
+  percentile against a pooled-random-draw null (part of that gap reflects that real
+  multi-episode seasons already look more self-similar than random draws, not something
+  unique to WY2026). But WY2026's season-mean inter-episode pathway-*persistence*
+  (0.108) sits at only the **62nd percentile** -- unremarkable, not a standout, a
+  materially different read from the geometry result. Episode count alone doesn't
+  cleanly explain either result (rho=0.41 for both, but p=0.115, n=16 -- suggestive,
+  underpowered). Net: the "persistent background moisture conveyor" reading is real and
+  independently replicated (two notebooks, two metrics, same direction) but modestly
+  weaker than originally stated -- WY2026's precursor IVT maps looked somewhat alike
+  across the season, but the pathway connecting consecutive episodes was not unusually
+  well-maintained compared to other seasons that also had repeat episodes.
 - **`CA_ridging_persistence_kona_low_subsidence.ipynb`** -- *motivation:* an
   externally-proposed compound hypothesis -- upstream diabatic heating from a central-
   Pacific "Kona low" and its warm conveyor belt amplified March's ridge, which then
@@ -1821,9 +1853,12 @@ alone would produce).
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
   trajectory diverging from Late Feb specifically around days 3-6 (T700 only -- the clearest
   early discriminator found, but a single paired case study, substantially weakened after a
-  window-contamination bug fix); and moisture-pathway consistency across all four WY2026
-  episodes even though the dynamical wave shape wasn't, suggesting a persistent background
-  moisture conveyor rather than a repeating wave pattern.
+  window-contamination bug fix); and moisture-pathway *geometry* consistency across all four
+  WY2026 episodes even though the dynamical wave shape wasn't (81st percentile of real
+  historical multi-episode seasons, weaker than the originally-reported 91st against a
+  pooled-event null) -- though the pathway's *persistence* across the specific gaps between
+  episodes was unremarkable (62nd percentile), so this is a real but more modest signal than
+  first stated, not as clean a "persistent background moisture conveyor" story.
 
 **Bottom line on the mechanism thread overall, as of 2026-11-26.** No single explanation for
 *why* March 2026's circulation specifically turned into a 19-day record -- as opposed to merely
