@@ -1618,6 +1618,54 @@ Section 8's own numbers.
   less like a circulation feature that failed to decay, and more like a regime that
   kept re-generating blocked conditions each time a relaxation began, until elapsed
   time eventually won out.
+- **`CA_ridging_persistence_blocking_object_tracking.ipynb`** -- *motivation:* every
+  prior spatial diagnostic in this project is Eulerian (a fixed CA box or fixed grid
+  point, averaged or sampled through time); none directly tests the recurring
+  question of whether March's persistence is one standing feature sitting still for
+  19 days or a continuously evolving pattern that stays spatially coherent near
+  California without being stationary. Tracks the Z300 blocking anomaly as a
+  connected spatial object (`scipy.ndimage.label` on an anomaly field thresholded at
+  the fit-period CA-box Z300 standard deviation, 132.9m) through its full life
+  cycle: area, centroid, peak amplitude, zonal/meridional geometry, and day-to-day
+  centroid displacement. Scoped as a focused five-case comparison (March's 19-day
+  episode, the preceding Late Feb 7-day episode, and the three closest historical
+  analogs from `two_axis_model.ipynb`: 1990, 2022, 2016), not a population-level
+  tracking run. No new fetch. **Status: finished -- March is distinguished less by
+  peak amplitude than by sustained spatial coherence: it is the only case whose
+  object remains continuously trackable for nearly the whole episode while still
+  visibly evolving in area, amplitude, and shape.** Two real bugs were caught before
+  any result could be trusted: (1) a broken numpy broadcast in the grid-area
+  function that crashed object selection outright; (2) a first working version with
+  no temporal-continuity constraint produced unphysical 20-85 deg/day centroid
+  jumps -- on days with no coherent CA-adjacent feature, the "nearest object to the
+  CA box" was often an unrelated, remote Gulf-of-Alaska or western-Pacific ridge
+  (this silently inflated the 1990 analog's reported amplitude to 608m, nearly
+  double March's own peak, before being traced to a misidentified object and fixed
+  with a previous-day-centroid continuity constraint plus an eastern-Pacific seed-day
+  sub-domain gate). After both fixes: March's object is found on 18 of 19 days
+  (95%); Late Feb on 5 of 7 (71%); the 2022 analog on 7 of 10 (70%); the 2016 analog
+  on 7 of 12 (58%); the 1990 analog on 1 of 6 (17%, essentially never forms a
+  trackable object at all). March's own peak amplitude (mean 257m, max 353m) and
+  area (mean 4.0x10^6 km^2) are not the most extreme in the comparison set -- 2022
+  reaches a higher peak amplitude (max 466m) -- but 2022's object spends much of its
+  life well north of the CA box (43-50N vs. March's 35-43N) and is trackable only
+  70% of the time, while March's stays compact and close to California (centroid
+  longitude 221-247E, almost entirely within or adjacent to the 235-246E CA box) for
+  95% of its life, visible directly on the centroid-track map as a compact,
+  continuously-connected loop versus the other cases' sparse, high-latitude, or
+  disconnected tracks. March's object still clearly evolves, not sits still: area
+  ranges over a roughly 15-fold span (5.1x10^5 to 7.6x10^6 km^2), amplitude from 172
+  to 353m, aspect ratio from 0.86 to 3.15, and the centroid drifts a net +23.4 deg
+  longitude (56.0 deg cumulative path length over 19 days). Answer to the motivating
+  question: March's persistence looks like a single, continuously-evolving, and
+  critically *continuously re-identifiable* object, not a frozen stationary feature
+  and not a sequence of unrelated disturbances that merely happen to look similar.
+  Caveats: the absolute-meters threshold is a deliberate simplification (no full
+  gridded climatology, consistent with every other spatial notebook in this
+  project) and inflates the apparent weakness of lower-detection-rate comparison
+  cases to some degree; the continuity/seed-domain constraints are reasonable but
+  not derived from a published tracking algorithm; this is a five-case comparison,
+  not a population-level tracking study.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
@@ -2222,7 +2270,14 @@ alone would produce).
   the model's predicted termination hazard below an elapsed-time-only baseline
   through days ~4-9, a validated (leave-one-season-out AUC/log-loss improve over
   the baseline) signal echoing the same regeneration-not-decay picture found
-  between episodes elsewhere in this thread; a persistent NW-Pacific
+  between episodes elsewhere in this thread; object-tracking the Z300 blocking
+  anomaly directly (not a box-mean proxy) finds March is distinguished less by
+  peak amplitude than by sustained spatial coherence -- it is the only one of five
+  tracked cases (itself, Late Feb, and its three closest historical analogs) whose
+  anomaly remains a continuously trackable object for nearly the entire episode
+  (18 of 19 days) while still visibly evolving in area, amplitude, and shape,
+  staying compact and close to California rather than drifting to remote latitudes
+  or losing coherence the way every comparison case did; a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
