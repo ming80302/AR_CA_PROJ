@@ -3015,6 +3015,52 @@ Section 8's own numbers.
   (real trajectory kinematics, not an inconsistent method); n=25 per case, single-pair
   comparison, not population-level; same kinematic-trajectory limitations as every notebook in
   this sub-thread.
+- **`CA_ridging_persistence_dual_trough_lifecycle.ipynb`** -- *motivation:*
+  `trough_location_reconciliation.ipynb`'s unconstrained daily scan explicitly flagged a
+  well-defined open follow-up: it "cannot say whether the southern object is itself
+  persistent/coherent across the episode." Continuity-tracks both troughs across 2026-03-01 to
+  2026-03-31 (bidirectional from each one's own seed day, gap-tolerant, same convention as
+  `trough_coherence_population.ipynb`), computing position/propagation, area (pixel count and a
+  cos(lat)-weighted version), mean/peak Z300 anomaly and mean PV at 300 hPa (same grid as Z300,
+  no regridding needed), shape (meridional/zonal extent ratio), inter-trough distance, and
+  merge/split flags. No new fetch. **A real bug was caught and fixed before any conclusion was
+  drawn: auto-seeding the southern tracker from the window start (March 1) latched onto an
+  unrelated transient mid-latitude feature that drifted north and merged into the same object as
+  the northern trough by March 8** -- verified directly against the raw daily catalog (confirming
+  the genuine ~30N object exists distinctly on March 12-15, matching
+  `trough_location_reconciliation.ipynb` almost exactly) before re-seeding the southern tracker
+  directly on March 12 instead, with an explicit merge-detection safeguard (validated on synthetic
+  data) added to the tracker itself. **Status: finished -- the southern trough does NOT weaken as
+  the corridor approaches; it grows and deepens right through the corridor window, peaking on the
+  corridor's last day, then dissipates abruptly immediately afterward. The two troughs never
+  merge or converge closely at any point -- no evidence of direct spatial coupling, though the
+  timing relationship is suggestive of a real physical connection.** Life cycle: genesis
+  ~March 7 (n_pixels=2089, four days before episode onset), continuous growth through onset
+  (5003 pixels Mar 11) and the corridor itself (4205->3576->4698->**5950 pixels Mar 15, its
+  all-time peak, the corridor's last day**), Z300 anomaly deepening in step (-218.5 to -252.5m
+  mean); abrupt collapse by March 16-17 with no genuine continuation found for 9 days (a single
+  post-gap "reacquisition" on March 26 is tiny, 223 pixels, and judged very likely a coincidental,
+  unrelated feature, not a real continuation -- flagged explicitly rather than overclaimed). PRE-
+  (Mar 8-11) vs. DURING-corridor (Mar 12-15) comparison shows intensification by every Z300-based
+  measure (area, depth, compactness) but a real dissociation in PV: mean PV at 300 hPa *decreases*
+  over the same span (2.97->2.30 PVU) even as the Z300 signature strengthens -- a plausible,
+  partial Eulerian echo of `trajectory_pv_destruction.ipynb`'s Lagrangian finding (diabatic PV
+  destruction within the trough's air, even as its broader geopotential signature keeps growing).
+  Inter-trough distance stays 30.0-36.5 degrees essentially the whole time both are tracked,
+  narrowing to 21-25 degrees only as the southern trough is already dissipating -- the explicit
+  same-label merge check returns false on every single day, and neither trough shows a split.
+  **Net: no evidence of spatial coupling (no merger, persistently large separation), but the
+  southern trough's own peak and collapse bracket the corridor almost exactly -- consistent with,
+  without proving, the two systems belonging to one larger-scale wave pattern.** A secondary,
+  unexplored observation: the northern trough's own 5-day gap (Mar 3-7) coincides with a day
+  (Mar 3) when the *entire* domain contains only one trough object, hinting at its own precursor
+  merging/separating history, not investigated further here. Caveats: the southern trough's
+  identity before Mar 7 and after Mar 16 is genuinely unknown, not just unreported; a different
+  merge-distance/jump-radius choice could shift the exact boundary, though the growth-then-
+  collapse shape is unlikely to be a threshold artifact given how sharply n_pixels changes; same
+  -150m Z300 threshold as the rest of this sub-thread, not independently re-derived; single case
+  (March only); "dynamically connected via a larger-scale wave pattern" remains answerable only
+  correlatively with object-tracking alone, as stated up front.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
