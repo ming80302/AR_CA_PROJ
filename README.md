@@ -1573,6 +1573,51 @@ Section 8's own numbers.
   in an upper-level height field and an independent PV-based diagnostic. What
   happens meteorologically around March 16 (day 5 of the March 11 onset) is the
   natural next question this notebook does not itself answer.
+- **`CA_ridging_persistence_circulation_hazard.ipynb`** -- *motivation:* every prior
+  notebook in this sub-thread reduces an episode to one or two scalar summaries
+  (trough depth, an early-window slope); none asks the more direct dynamical
+  question of how the day-by-day circulation state relates to the probability an
+  episode ends the next day. Reframes "does March show slower decay, continued
+  deepening, or delayed unblocking" as a genuine discrete-time survival/hazard
+  question, pooled over every day of every historical episode (not one row per
+  episode -- n is now ~325-400 event-days, not 19-48 episodes). Builds one row per
+  (episode, days-since-onset `t`): DT-pressure anomaly level, its trailing 3-day
+  slope, the event-defining variable's own level, and a binary "is this the last
+  day" outcome; fits a pooled logistic hazard model with standard errors clustered
+  by episode; validates with leave-one-season-out against a duration-only baseline;
+  applies the fit-period model to March's own day-by-day trajectory. No new fetch
+  (reuses the DT-pressure/PV pipeline and full event record). **Status: finished --
+  March's termination is best described as repeated reinforcement/delayed
+  unblocking, neither slow decay nor continuous deepening, and circulation state
+  adds real out-of-sample termination signal beyond pure elapsed time.** The pooled
+  hazard model achieves in-sample AUC=0.877 (Z500) / 0.844 (T700), and this survives
+  leave-one-season-out validation: out-of-fold AUC rises from 0.825 to 0.861 (Z500)
+  and 0.806 to 0.823 (T700) versus an elapsed-time-only baseline, with a matching
+  log-loss improvement in both cases -- circulation state is not an in-sample
+  duration-dependence artifact. Caveat: no single coefficient among `dt_level`/
+  `dt_slope3` individually clears p<0.05 in the pooled fit; only `t` and the
+  event-defining variable's own level do, consistent with the predictive gain
+  coming from the combination (the LOSO AUC/log-loss gain, not the per-coefficient
+  significance column, is the right evidence here). March's own DT-pressure
+  trajectory is not monotonic in either direction: it relaxes toward a local
+  maximum around day 3-4, deepens sharply back to a trough near day 6 (~-2.0 to
+  -2.1 sigma), relaxes again toward day 10-11, deepens a second time to the
+  episode's single deepest point around day 12-13 (~-2.4 sigma, more blocked than
+  at any other time in the full 19 days), and only then relaxes toward termination
+  near day 18-19. The predicted-hazard trajectory makes the dynamical consequence
+  explicit: through days ~4-9 the model's hazard (driven by actual circulation
+  state) sits visibly *below* the elapsed-time-only baseline hazard -- the deep
+  trough is actively holding termination probability down -- and only breaks
+  decisively upward starting around day 9-11; the second deepening pulse near day
+  12-13 produces only a small, temporary dip in an already-high and still-rising
+  hazard, not another full suppression episode like the first. Both variables agree
+  qualitatively (hazard reaching 0.998 Z500 / 0.928 T700 on the actual final day).
+  This sharpens, at the within-episode scale, the same "regeneration rather than
+  pure decay" picture `gap_recovery_rate.ipynb` found between episodes and
+  `gap_dynamics_composite.ipynb` found in its post-ridge-end composite: March looks
+  less like a circulation feature that failed to decay, and more like a regime that
+  kept re-generating blocked conditions each time a relaxation began, until elapsed
+  time eventually won out.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
@@ -2167,7 +2212,17 @@ alone would produce).
   leave-one-season-out prediction, not just in-sample fit), though it still leaves March
   just as anomalous relative to the improved model's own error scale, and March's full
   day-by-day circulation trace runs more extreme than any historical comparator throughout
-  the post-onset window, not just at the two scalar summary points); a persistent NW-Pacific
+  the post-onset window, not just at the two scalar summary points); a pooled
+  day-level hazard model (every day of every historical episode, not one row per
+  episode) finds March's own termination is best read as repeated reinforcement
+  rather than slow decay or continuous deepening -- its DT-pressure trajectory
+  relaxes and then re-deepens twice (to local minima around days 6 and 12-13, the
+  second being the episode's single most-blocked day) before finally relaxing
+  toward termination near day 18-19, with circulation state measurably suppressing
+  the model's predicted termination hazard below an elapsed-time-only baseline
+  through days ~4-9, a validated (leave-one-season-out AUC/log-loss improve over
+  the baseline) signal echoing the same regeneration-not-decay picture found
+  between episodes elsewhere in this thread; a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
