@@ -1914,6 +1914,42 @@ Section 8's own numbers.
   back-trajectory notebook's own seeds were; the population test used two specific
   scalar constructions of "early convergence, later divergence," not an exhaustive
   search over possible operationalizations.
+- **`CA_ridging_persistence_late_feb_trough_coherence.ipynb`** -- *motivation:*
+  `dipole_bilateral_coherence.ipynb` found March's trough is the only one of four cases
+  (itself plus three historical analogs) to form a continuously trackable object -- but
+  this project's own most-repeated open question is sharper than "vs. historical analogs":
+  why did March run 19 days rather than relaxing like Late Feb, which sat in the identical
+  persistent NW-Pacific background regime just three weeks earlier, explicitly flagged
+  "that remains open" in several places. Late Feb is a far more tightly-matched comparison
+  than any external analog (same season, same background state, same source region), yet
+  the bilateral-coherence trough tracker had never been applied to it. Reuses the exact
+  tracker verbatim (Z300 anomaly < -150m, continuity-constrained, 12-deg max jump), with
+  Late Feb's own seed box chosen by direct visual inspection of its day-0 Z300 field (shown
+  before running the tracker, not guessed by analogy to March). No new fetch. **Status:
+  finished -- Late Feb's own trough fails to cohere exactly the way the historical analogs'
+  did, and it fails in close step with Late Feb's own 7-day lifetime, not arbitrarily --
+  the clearest answer yet to "why not Late Feb."** March's result reproduces the original
+  notebook almost exactly (10/10 days, 3.37 vs. the original's 3.4 deg/day), confirming
+  faithful reuse. Late Feb's trough shrinks continuously from 6997 pixels (day 0) to just
+  109 by day 5, is not found at all on days 6-7 -- precisely the two days bracketing its own
+  episode's end -- and when an object reappears at day 8 it is at a totally different
+  location (10-15 degrees north/west) and more than 10x larger, the signature of an
+  unrelated feature entering the search window, not a continuation. This is the same
+  documented pattern as the 1990 analog's collapse, not March's. March's own trough, by
+  contrast, dips to a comparable local minimum around days 4-5 (4,343-4,407 pixels) but then
+  recovers to 13,070-15,361 by days 6-9 with no gap -- the same relaxation-then-
+  reinforcement shape `circulation_hazard.ipynb` and `day5_dipole_intensification.ipynb`
+  already found in other diagnostics, now visible directly in the trough object's own area.
+  Net: both episodes' troughs decay similarly through their first 4-5 days -- they are not
+  obviously different at onset -- but Late Feb's continues to extinction exactly as its
+  episode ends, while March's reverses just before the same fate; *why* March's trough
+  specifically recovered remains open (no triggering mechanism identified here), but the
+  divergence is now shown directly in this project's most tightly-matched comparison case,
+  not only against external historical analogs. Caveats: Late Feb's seed box is a single
+  analyst's visual judgment call, not automated; n=2 direct cases here, interpreted jointly
+  with the three analogs' already-published results, not a population-level test; inherits
+  the same threshold/max-jump caveats as `dipole_bilateral_coherence.ipynb` and
+  `blocking_object_tracking.ipynb`.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
@@ -2585,7 +2621,15 @@ alone would produce).
   seed shows one of the strongest warm-conveyor-belt (diabatic ascent) signatures in the
   whole project (equatorial origin, 0.4N; theta +10.6K; humidity -5.35 g/kg), while the
   day-5 pulse's own 500 hPa seed shows only a weak, marginal version of the same signature
-  -- moisture/wave-forced reinforcement versus internally-generated intensification; a
+  -- moisture/wave-forced reinforcement versus internally-generated intensification; applying
+  the same bilateral-coherence trough tracker directly to Late Feb (not just the three external
+  historical analogs) gives the clearest answer yet to this thread's most-repeated open
+  question -- Late Feb's own trough shrinks continuously and vanishes exactly as its own 7-day
+  episode ends (the same collapse pattern the 1990 analog showed), while March's trough dips to
+  a comparable low around days 4-5 but then recovers with no gap through day 9, the same
+  relaxation-then-reinforcement shape found independently in the CA-box and ridge-center
+  diagnostics -- both troughs decay similarly at onset, but only March's reverses before
+  reaching the same fate as Late Feb's, though *why* it reverses remains unidentified; a
   persistent NW-Pacific blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
