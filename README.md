@@ -1738,6 +1738,45 @@ Section 8's own numbers.
   behavior none of the three best-matched historical analogs exhibit -- without
   explaining *why* March's dipole intensified while the analogs' did not, which
   remains open.
+- **`CA_ridging_persistence_day12_13_pulse_mechanism.ipynb`** -- *motivation:*
+  `day5_dipole_intensification.ipynb`'s detailed spatial tracking stops at day 9;
+  `circulation_hazard.ipynb` and `reinforcement_pulse_crosscheck.ipynb` independently
+  found a second, deeper reinforcement pulse around days 12-13 (March's single
+  most-blocked day in the whole record) that neither notebook examined spatially.
+  Reuses `day5_dipole_intensification.ipynb`'s exact methodology (DT-pressure, WAF,
+  ridge-center/saddle-transect diagnostics) verbatim for direct comparability: extends
+  the same fixed ridge-center points through day 16, adds spatial maps for days 10-15,
+  extends the WAF convergence series, and re-identifies ridge/trough centers from a
+  day-10 baseline as a check on whether the original fixed points still track the
+  right feature. No new fetch. **Status: finished -- the second pulse is NOT a simple
+  continuation of the day-5 dipole: the original upstream ridge has been replaced by
+  a displaced trough system by day 12-13, and unlike day 5, this pulse coincides with
+  a real WAF convergence spike -- the single largest value in the whole episode.**
+  The fixed day-2 upstream point's own Z300 anomaly collapses from +444m (day 3) to
+  +46m (day 13) and goes negative by day 16 -- it is sitting inside a new trough, not
+  a weakened ridge -- while the CA-adjacent point holds up much better (peaks +298m
+  day 6, dips to +167m day 10, a modest secondary bump to +233-234m at days 12-13).
+  The saddle between the two original points reaches its deepest value in the whole
+  record at day 13 (-324m), but mechanically this is because the upstream endpoint has
+  been overtaken by a new disturbance, not because both halves of a standing dipole
+  intensify together as at day 5 -- confirmed visually in the spatial maps (the
+  original upstream star sits inside an unambiguous trough by day 12-13) and
+  numerically by re-identifying centers from a day-10 baseline (7.8-11.5 degrees
+  displaced from the originals, at a much higher upstream amplitude). CA-box WAF
+  convergence is small and sign-alternating through day 11 (consistent with no pulse
+  at day 5), then spikes to +12.8 (x1e-5) at day 13 and stays elevated through day 15
+  -- a real, single-case difference from the first pulse's null WAF signature. Net:
+  the two pulses differ in character -- the first looks like in-place amplification
+  of an existing standing pattern, the second more like a new disturbance arriving --
+  sharpening, not contradicting, the picture that March's persistence is a sequence of
+  related but distinct reinforcement episodes rather than one static feature holding
+  steady throughout. Caveats: this is a single-case, single-pulse WAF observation and
+  does **not** reopen `CA_ridging_persistence_drivers_waf.ipynb`'s population-level
+  null (WAF convergence does not predict duration across the 47-48-event record); the
+  ridge-center/transect method is less suited to a displaced-feature scenario than to
+  the in-place intensification it was designed for, which is exactly why the
+  day-10 re-identification check and spatial maps were needed rather than trusting
+  the fixed-point series alone.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
@@ -2354,7 +2393,17 @@ alone would produce).
   artifact of the DT-pressure diagnostic alone: the independently-tracked Z300
   object's own amplitude runs as a near-mirror image of DT-pressure through nearly
   the whole episode, with every DT-pressure reinforcement minimum matched by a Z300
-  amplitude maximum within 1 day; a persistent NW-Pacific
+  amplitude maximum within 1 day; spatial maps give the open mechanism question its
+  first specific, falsifiable physical answer -- the day-5 divergence point is a
+  ridge-trough dipole (omega-block-like) intensifying in place, not a merger and not
+  wave-activity-flux-driven (no WAF pulse), a behavior none of the three best-matched
+  historical analogs sustain, while the second pulse (days 12-13) is structurally
+  different, not a continuation of the same dipole: the original upstream ridge is
+  overtaken by a displaced trough system and this pulse *does* coincide with a real
+  WAF convergence spike, the largest of the whole episode -- the two pulses differ in
+  character, amplification of an existing pattern versus a new disturbance arriving,
+  though neither finding reopens the population-level null that WAF convergence does
+  not predict duration across the full record; a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
