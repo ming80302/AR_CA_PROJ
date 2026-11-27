@@ -2046,6 +2046,39 @@ Section 8's own numbers.
   independently re-verified local maxima for Late Feb; the upstream-amplitude finding is
   a single-point comparison, not domain-wide or population-level; WAF/MFC box-means are
   noisy at daily resolution, already documented elsewhere in this project.
+- **`CA_ridging_persistence_hazard_reversal_concentration.ipynb`** -- *motivation:* a
+  fresh-eyes framing proposal distinguishing two forms persistence can take -- slow
+  termination (anomaly weakens gradually) vs. reintensification/recovery (anomaly weakens,
+  then reverses and re-strengthens) -- and asking whether `circulation_hazard.ipynb`'s
+  hazard-suppression effect is specifically concentrated at the moment circulation tendency
+  reverses from relaxing to re-deepening, tying the structural, pulse, and hazard-model
+  threads together without presupposing a shared mechanism. Reuses
+  `circulation_hazard.ipynb`'s exact data construction and fitted model verbatim, no new
+  fetch. One framing caveat stated up front: `dt_slope3` is a direct linear model input, so
+  a reversal day (slope flips positive-to-non-positive) mechanically has lower predicted
+  hazard than a relaxing day -- the genuinely informative test is reversal days vs.
+  *already-deepening* days, not vs. all days. **Status: finished -- the general "suppression
+  concentrates at reversal" hypothesis is null once properly controlled, but
+  population-benchmarking March's own two reversals reveals a sharp, asymmetric pattern that
+  independently corroborates the project's two-mechanism picture.** Reversal days do show
+  lower suppression than all other days (Z500 p=0.047, T700 p=0.044), but this is the
+  close-to-tautological comparison; against already-deepening days specifically, there is no
+  difference (Z500 p=0.747, T700 p=0.879) -- the hazard model's suppression tracks deepening
+  *magnitude*, not a discrete reversal effect. But March's day-4/day-3 reversal (the
+  already-characterized day-5 "internal" dipole intensification) sits at the 84.8th (Z500) /
+  50.0th (T700) percentile of the population's own reversal-day suppression -- unremarkable
+  to mildly weak -- while March's day-13/day-12 reversal (the moisture/WAF-forced pulse) sits
+  at the 9.1st (Z500) / **0.0th (T700, the single most suppressive reversal day in the entire
+  1990-2025 population)** percentile. This independently cross-validates, via a completely
+  different statistical method (a pooled logistic hazard fit, not WAF/trough-tracking/
+  trajectories), that the second pulse is historically exceptional and the first is not. Net:
+  the general mechanism is not supported as a population-level law, but the case-specific
+  application -- benchmarking March's own reversals against history -- is a real,
+  corroborating result, triangulated across four independent methods now. Caveats: the
+  reversal definition (a bare sign flip) is one reasonable operationalization among several;
+  n=33/32 reversal days population-wide is modest; the model's linear specification in
+  `dt_slope3` limits what a reversal-specific discontinuity test can detect -- a model with an
+  explicit reversal-indicator term would be a more direct test, not attempted here.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
