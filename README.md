@@ -1666,6 +1666,40 @@ Section 8's own numbers.
   cases to some degree; the continuity/seed-domain constraints are reasonable but
   not derived from a published tracking algorithm; this is a five-case comparison,
   not a population-level tracking study.
+- **`CA_ridging_persistence_reinforcement_pulse_crosscheck.ipynb`** -- *motivation:*
+  `circulation_hazard.ipynb` found two renewed-deepening pulses in March's CA-box
+  DT-pressure trajectory (days ~6 and ~12-13), and `blocking_object_tracking.ipynb`
+  independently tracked the gridded Z300 anomaly as a spatial object over the same
+  episode, but neither notebook checked whether the two diagnostics agree on timing.
+  If a PV-based CA-box diagnostic and a gridded-height-field object-tracking
+  diagnostic -- different fields, different pipelines -- independently mark the same
+  days as reinforcement turning points, that is much stronger evidence than either
+  alone; if they disagree, that is an honest complication worth reporting. Single-
+  year loads only (March 2026), reusing the exact fixed object-tracking function
+  and threshold from `blocking_object_tracking.ipynb` and raw (non-standardized)
+  DT-pressure -- standardization does not change which days are local extrema over
+  a 19-day window, so it is not needed for a pure timing comparison. **Status:
+  finished -- the two independent diagnostics agree closely: visually, the two
+  series run as near-mirror images of each other through nearly the entire episode,
+  not just at the two flagged pulses, and every DT-pressure reinforcement minimum
+  is matched by an independent Z300 amplitude maximum within 1 day.** DT-pressure's
+  deepest point (day 13, 140.4 hPa, deeper even than day 6's 147.1 hPa) and its
+  first pulse (day 6) are each matched by a Z300 amplitude local maximum at day 14
+  and day 5 respectively (lag +-1 day); Z300 area's local maxima (days 1, 5, 12)
+  catch the same two pulses with the same 1-day lag. The relaxation side is only
+  partially corroborated, and honestly so: the first two relaxation attempts (days
+  3, 11) are matched almost exactly (lag -1, 0), but the later relaxation signals
+  (days 14, 17) have no close Z300 counterpart -- inspecting the raw Z300 amplitude
+  series directly shows it declining continuously through days 15-18 toward
+  termination, an object that shrinks and weakens rather than oscillating a second
+  time, not a contradiction of the DT-pressure signal. This raises confidence that
+  the two reinforcement pulses are a real circulation feature of March's episode
+  rather than an artifact of DT-pressure's own known day-to-day volatility (a
+  caveat raised explicitly in `gap_dynamics_composite.ipynb`). Caveats: single-case
+  (March only), not a population-level validation of how tightly these two fields
+  generally co-vary; a +-2 day lag tolerance is generous given only 3-4 extrema per
+  series; inherits `blocking_object_tracking.ipynb`'s own threshold/climatology
+  simplifications.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
@@ -2277,7 +2311,12 @@ alone would produce).
   anomaly remains a continuously trackable object for nearly the entire episode
   (18 of 19 days) while still visibly evolving in area, amplitude, and shape,
   staying compact and close to California rather than drifting to remote latitudes
-  or losing coherence the way every comparison case did; a persistent NW-Pacific
+  or losing coherence the way every comparison case did -- and a direct cross-check
+  confirms the hazard model's two reinforcement pulses (days ~6, ~12-13) are not an
+  artifact of the DT-pressure diagnostic alone: the independently-tracked Z300
+  object's own amplitude runs as a near-mirror image of DT-pressure through nearly
+  the whole episode, with every DT-pressure reinforcement minimum matched by a Z300
+  amplitude maximum within 1 day; a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
