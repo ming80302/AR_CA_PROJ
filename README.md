@@ -753,6 +753,30 @@ Section 8's own numbers.
   method -- checking whether the leading EOF's own spatial loading places comparable weight
   on this region is a natural follow-up, not yet done; n=48 population-level, the same
   small-sample caveat every test in this thread carries.
+- **`CA_ridging_persistence_cool_patch_vs_eof.ipynb`** -- *motivation:* the notebook above
+  found the cool-patch box correlates strongly with real PDO (rho=0.604) and explicitly flagged
+  the open question of whether this is just a restatement of the leading SST EOF, or something
+  distinct -- answerable directly by reconstructing that EOF's full spatial loading map (not
+  just its scalar PC1 time series) and checking the loading weight inside the box. Reuses
+  `sst_patterns.ipynb`'s exact EOF construction verbatim, no new fetch. **Status: finished --
+  the cool-patch box sits in a comparatively weak-loading, transitional region of the leading
+  EOF, not one of its strong centers of action.** The reconstructed loading map is the textbook
+  PDO horseshoe (a deep negative-loading center in the central North Pacific, 30-40N/180-220E,
+  flanked by strong positive loading along the whole North American coast, including the CA
+  box) -- and the cool-patch box (55-62N, 170-220E) sits almost entirely in the near-zero
+  transition zone between these two strong centers: its area-weighted mean |loading| (0.0045)
+  is only 0.66x the domain-wide mean (0.0069), the 39.4th percentile of all domain grid-point
+  loadings. Net: neither of the two simple alternatives holds -- the cool patch is not just a
+  re-discovery of EOF1's strongest signal (its loading there is weak, not strong), nor is it
+  fully independent of the leading mode (its own signed loading is still positive and its time
+  series correlates moderately with PDO) -- it is a peripheral, moderately-coupled region of the
+  same broad covariability pattern, not a defining feature of it. Does not change
+  `npac_cool_patch.ipynb`'s substantive conclusion (the box's one population-level relationship
+  to duration is nominal and wrong-signed for explaining March), but clarifies that the feature
+  is not simply redundant with this project's existing PDO/EOF findings even though it correlates
+  with them. Caveats: the EOF itself is only moderately stable across the 36-year record
+  (`sst_patterns.ipynb`'s own split-half check, rho=0.57 between independently-derived halves);
+  loading magnitude is in the EOF's own arbitrary units, comparable only within this map.
 - **`CA_ridging_persistence_sst_precursor.ipynb`** -- *motivation:* the notebook above (like
   `CA_ridging_persistence_background_state.ipynb`'s ONI/PDO/MJO) tested SST as an **event-window
   mean** -- fine for ONI/PDO (too slow to be moved by one episode) and already separately
@@ -2576,8 +2600,11 @@ alone would produce).
   separator in the SST/background-state sub-thread (March -1.39 sanom vs. Late Feb's -0.35) --
   but the one weak population-level relationship it carries (Z500 duration, rho=+0.287, nominal
   only) is positive, so March's own cold value should predict a *shorter* than average episode,
-  not its actual 19-day record; substantially overlaps real PDO (rho=0.60), not an independent
-  signal.
+  not its actual 19-day record; correlates moderately with real PDO (rho=0.60) despite sitting in
+  a comparatively weak-loading, transitional region of the leading SST EOF itself (39th
+  percentile of domain loading, not one of the pattern's strong centers of action) -- a
+  peripheral, moderately-coupled feature of the same broad covariability, not a re-discovery of
+  EOF1's own strongest signal nor a fully independent one.
 
 **Bottom line on the mechanism thread overall, as of 2026-11-26.** No single explanation for
 *why* March 2026's circulation specifically turned into a 19-day record -- as opposed to merely
