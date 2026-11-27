@@ -2671,6 +2671,12 @@ Section 8's own numbers.
   re-tested with comparable power here), but should now be read with real skepticism, not
   treated as settled; `late_feb_trough_coherence.ipynb`'s structural finding is the more
   load-bearing piece of "why not Late Feb" evidence pending that re-test.
+  **[Resolved, 2026-11-27]** `CA_ridging_persistence_400_600hpa_dense_ensemble.ipynb` completed
+  that re-test at both remaining levels and found the pooled result's significance traces almost
+  entirely to 400 hPa: there, the contrast replicates strongly at full power (dtheta p=0.0002,
+  March mean=18.14K vs. Late Feb mean=2.00K); at 600 hPa dtheta stays null (p=0.3517, consistent
+  with 500 hPa) and dq is significant but in the *opposite* direction from the WCB hypothesis
+  (March gains moisture, Late Feb loses it). See that notebook's entry below for the full account.
 - **`CA_ridging_persistence_500hpa_dense_ensemble.ipynb`** -- *motivation:*
   `march_vs_latefeb_trajectory_ensemble.ipynb`'s 500 hPa result (the one level this sub-thread
   has used throughout every prior comparison) was only suggestive (p=0.077), limited by just 9
@@ -2697,6 +2703,33 @@ Section 8's own numbers.
   "why not Late Feb." Caveats: still one pair of cases, not population-level; a denser but still
   non-exhaustive horizontal sampling; same kinematic-trajectory limitations as every other
   notebook in this sub-thread.
+- **`CA_ridging_persistence_400_600hpa_dense_ensemble.ipynb`** -- *motivation:*
+  `500hpa_dense_ensemble.ipynb` left an explicit, pre-registered gap: the pooled (400/500/600 hPa)
+  p=0.008 diabatic-warming result should be "treated with real skepticism until 400 hPa and 600
+  hPa are each re-tested with comparable statistical power (n~25)." Applies the identical
+  methodology (same validated batch RK4 integrator, same 5x5=25 horizontal grid, same two seed
+  times) independently at both remaining levels, no new fetch. **Status: finished -- the result
+  is level-specific, resolving rather than merely re-testing the pooled claim: the 400 hPa
+  contrast holds up strongly with proper power, while 600 hPa stays null (consistent with 500 hPa)
+  and is significant in the opposite direction for one of the two variables.** At 400 hPa:
+  Mann-Whitney dtheta p=0.0002 (March mean=18.14K vs. Late Feb mean=2.00K -- if anything larger
+  than the original 9-seed estimate, the opposite of what happened at 500 hPa), dq p=0.0099 (March
+  -3.91 vs. Late Feb -2.33 g/kg); WCB fractions sharply separated (loose 0.92 vs. 0.40, strict 0.72
+  vs. 0.28). At 600 hPa: dtheta p=0.3517 (both means negative, net cooling, consistent with 500
+  hPa's null); dq is nominally significant (p=0.0062) but **in the direction opposite the WCB
+  hypothesis** -- March's parcels gain moisture (+0.79 g/kg) while Late Feb's lose it (-1.27
+  g/kg), backwards from every other level/diagnostic in this sub-thread (WCB fractions also lower
+  for March than Late Feb at this level: loose 0.16 vs. 0.36, strict 0.04 vs. 0.24). **This
+  explains, rather than merely re-tests, the original pooled result: it was carried almost
+  entirely by 400 hPa**, a real and now fully power-validated upper-tropospheric-specific
+  diabatic-forcing asymmetry between March's and Late Feb's day-5 inflow -- narrower than the
+  original pooled framing implied, but a genuine positive result, not another case-study lead that
+  evaporates under proper power. Complements `late_feb_trough_coherence.ipynb`'s structural
+  finding rather than competing with it. Caveats: trajectory completion rates differ noticeably by
+  level/case (400 hPa: 21/25 March vs. 12/25 Late Feb completed 10 days; 600 hPa: 7/25 March vs.
+  18/25 Late Feb), so the compared distributions are not perfectly matched samples of
+  full-duration parcels; still one pair of cases, not population-level; same kinematic-trajectory
+  limitations as every notebook in this sub-thread.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -2928,11 +2961,22 @@ alone would produce).
   with proper power at that one level (n=25) found the 500 hPa contrast does not hold up**
   (p=0.30), weakening rather than confirming the claim; the pooled result is not directly
   invalidated but should be read with real skepticism pending a similarly-powered re-test of
-  the other two levels. Both analyses agree Late Feb's inflow traces back to *equally or more*
-  equatorial latitudes than March's -- separating "reached the deep tropics" (both cases do)
-  from "underwent genuine precipitating ascent en route" (unconfirmed which case does this more,
-  pending that re-test) -- leaving `late_feb_trough_coherence.ipynb`'s structural finding as the
-  more load-bearing piece of "why not Late Feb" evidence for now; a persistent NW-Pacific
+  the other two levels. **[Resolved, 2026-11-27]** That re-test, run independently at both
+  remaining levels with the same n=25 power, found the pooled result's significance traces almost
+  entirely to 400 hPa: there the contrast is real and strong (dtheta p=0.0002, March mean=18.14K
+  vs. Late Feb mean=2.00K, if anything larger than the original 9-seed estimate), while 600 hPa
+  stays null for warming (p=0.35, consistent with 500 hPa) and is significant for moisture change
+  but in the *opposite* direction from the WCB hypothesis (March's parcels gain moisture, Late
+  Feb's lose it). **Net: this is a real, validated, upper-tropospheric-specific (400 hPa only)
+  diabatic-forcing asymmetry, not a broad multi-level warm-conveyor-belt signature** -- a
+  narrower claim than the original pooled framing, but a genuine positive result surviving proper
+  power, unlike most other case-study leads in this thread. Both analyses still agree Late Feb's
+  inflow traces back to *equally or more* equatorial latitudes than March's -- separating "reached
+  the deep tropics" (both cases do) from "underwent genuine precipitating ascent en route" (now
+  confirmed March does this more, specifically at 400 hPa) -- so `late_feb_trough_coherence.ipynb`'s
+  structural finding and this 400 hPa diabatic-forcing asymmetry now stand as two independent,
+  complementary pieces of "why not Late Feb" evidence, rather than one superseding the other; a
+  persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
