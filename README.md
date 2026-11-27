@@ -1397,6 +1397,39 @@ Section 8's own numbers.
   doesn't capture. Caveats: a per-year (not full-climatology) anomaly convention leaves
   Z300's secular trend unremoved (same caveat as the WAF notebooks); the LONG/SHORT
   threshold is one reasonable choice, not swept.
+- **`CA_ridging_persistence_gap_depth_vs_early_slope.ipynb`** -- *motivation:*
+  generalizes `shallow_trough_analogs.ipynb`'s 3-case qualitative finding to the full
+  fit-period record: for all 19 Z500/T700 gaps, joins trough depth (`gap_min_sanom`)
+  with the *following* episode's own early DT-pressure slope
+  (`dt_pressure_early_slope.ipynb`'s established method, swept 4-10 days), then tests
+  via partial correlation (same method as `gap_trough_depth.ipynb` Section 6b/6c)
+  whether either predicts duration independent of the other. No new fetch. **Status:
+  finished -- for Z500, the two predictors are genuinely independent and both survive
+  controlling for the other; for T700, they're collinear and neither does.** Z500:
+  trough depth and early slope are uncorrelated with each other (rho=-0.05 to -0.25,
+  never significant across all 7 windows), and both independently predict the
+  following episode's duration -- trough depth's partial correlation stays at
+  rho=0.46-0.60 (CI excludes zero at 6 of 7 windows) and early slope's at rho=-0.50 to
+  -0.57 (CI excludes zero at every window). Notably, the Z500 early-slope raw
+  relationship here (rho up to -0.59, restricted to gap-following episodes) is
+  considerably stronger than `dt_pressure_early_slope.ipynb`'s own population-wide
+  (all events) Z500 null -- not a contradiction (different populations tested), but a
+  real, specific finding that the early-slope mechanism may behave differently for
+  episodes following another episode in the same season vs. a season's first episode,
+  worth its own follow-up. T700: the two predictors are significantly correlated with
+  each other at longer windows (rho=-0.49 to -0.57, p=0.01-0.035, 7-10 days), and
+  neither partial correlation excludes zero at any window. **March sits at the
+  extreme tail of both confirmed-independent Z500 axes simultaneously** -- 95th
+  percentile shallowest trough *and* 0th percentile most-deepening early slope among
+  the 19 gap-following episodes -- a genuine double extreme (not one extreme counted
+  twice, since the axes are confirmed orthogonal), plausibly part of why March
+  persisted so far beyond `gap_trough_depth.ipynb`'s single-predictor historical fit
+  (which only used trough depth and missed March's duration by 10.7 days). Caveats:
+  n=19 is small for a two-predictor model; the 7-window sweep shares one underlying
+  series and overlapping ranges, not 7 independent tests; restricted to
+  gap-following episodes by construction (says nothing about season-opening
+  episodes); the double-extreme framing for March is n=1, not a joint statistical
+  test across the record.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
@@ -1983,8 +2016,12 @@ alone would produce).
   (Z300/DT-pressure/500hPa-T all separate cleanly by outcome in the days right after the
   preceding ridge ends, with DT-pressure cleanly isolating March's own gap as more blocked
   than the typical long-duration composite itself) -- not just a CA-box scalar coincidence,
-  giving the residual a specific, testable interpretation rather than leaving it unexplained);
-  a persistent NW-Pacific blocked regime dating to roughly Feb 5-10
+  giving the residual a specific, testable interpretation rather than leaving it unexplained;
+  and, for Z500 specifically, trough depth and the following episode's own early DT-pressure
+  slope turn out to be genuinely independent predictors (not collinear, unlike T700), with
+  March sitting at the extreme tail of *both* simultaneously -- a real double extreme,
+  plausibly part of why it outran a single-predictor historical fit); a persistent NW-Pacific
+  blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
   trajectory diverging from Late Feb specifically around days 3-6 (T700 only -- the clearest
