@@ -2799,6 +2799,40 @@ Section 8's own numbers.
   corridor); this characterizes coherence within March's own ensemble, not a comparison against
   Late Feb's (already shown scattered by a different measure in the prior notebook); same
   kinematic-trajectory limitations as every notebook in this sub-thread.
+- **`CA_ridging_persistence_warming_trough_overlay.ipynb`** -- *motivation:*
+  `400hpa_warming_decomposition.ipynb`'s conclusion assumed the trajectory-based warming
+  "complements rather than duplicates" `late_feb_trough_coherence.ipynb`'s trough-object finding,
+  without actually checking the spatial relationship. Re-runs the identical 25-seed march_day5
+  400 hPa ensemble with exact calendar timestamps, then reuses `trough_coherence_population.ipynb`'s
+  validated connected-component trough tracker -- extended to return the object's full spatial mask,
+  not just its centroid -- to classify each seed's own warming location as within, upstream (west),
+  or downstream (east) of the trough tracked across March's full 19-day episode (seeded cleanly at
+  day 0, tracked gap-free every day). No new fetch. **Status: finished -- a clean, complete result:
+  0/25 seeds warm within or downstream of the tracked trough; 17/25 (68%) are upstream (west), 8/25
+  (32%) flank it (same longitude band, different latitude, outside the mask).** Warming magnitude
+  is similar in both groups (mean 1.09 vs. 1.00 K/step), so this isn't driven by a subset behaving
+  differently. Many "upstream" seeds sit within 0.03-2 degrees of the trough's own western edge --
+  essentially touching its boundary from the west, not far removed. Warming-moment latitudes
+  (16.3-46.1N, mostly 17-33N) sit well south of the trough's own ~45N centroid. **Net: the
+  trajectory-based warming and the tracked trough genuinely are spatially distinct features, not
+  two views of the same event** -- consistent with Davis (2026)'s "Anti-AR" framing (an AR-like
+  moisture stream feeding diabatic heating into the ridge *from upstream*, separate from the
+  trough's own dynamics), now given a specific spatial signature rather than staying qualitative.
+  **Flagged, not resolved: an apparent tension with the concurrently-developed
+  `warming_segment_coherence.ipynb`**, which independently finds the same corridor sits "the
+  classic baroclinic-zone location for ascent *ahead of* a trough" (i.e., downstream) --
+  the opposite directional claim from this notebook's upstream/flanking-only classification, even
+  though the two notebooks agree on timing, ascent, and overall geographic coherence. The likely
+  explanation is a difference in operational definition (this notebook's single, continuity-tracked,
+  population-level trough object vs. a qualitative read of the local Z300/PV pattern that may
+  describe a different or more local feature), not a computational error in either -- a direct
+  side-by-side reconciliation (overlaying this notebook's tracked boundary onto the companion
+  notebook's corridor map) is a well-defined, specific follow-up, not attempted here. Caveats: PV
+  (500-50 hPa coverage only) is shown for context, not used in the classification itself, since a
+  majority of seeds' warming-moment pressure is below 500 hPa; the "flanking" category isn't
+  subdivided by latitude side and could in principle sit east of the trough's *local* axis even
+  within its overall longitude span (a plausible partial contributor to the tension above); single
+  case (March only), not population-level; not yet run for Late Feb as a contrast.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
