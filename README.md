@@ -1342,6 +1342,35 @@ Section 8's own numbers.
   than resolves, the central open question: a favorable gap structure existed before
   March, consistent with the broader record, but by itself does not get March to 19
   days.
+- **`CA_ridging_persistence_shallow_trough_analogs.ipynb`** -- *motivation:* targets
+  the unexplained 10.7-day residual above directly. Finds real historical episodes
+  whose preceding gap was as shallow as, or shallower than, March's own (gap_min_sanom
+  >= March's -0.16, minus a margin) but whose resulting episode had ordinary, not
+  record, duration -- then compares their early PV (dynamic-tropopause pressure) and
+  Z500 trajectories against March's, reusing the validated diagnostics from
+  `CA_ridging_persistence_dt_pressure_evolution.ipynb` / `CA_ridging_persistence_dt_pressure_early_slope.ipynb`.
+  No new fetch (the PV/theta fetch already covers 1990-2026). **Status: finished --
+  DT-pressure's early trajectory, not Z500's own, differentiates March from genuine
+  analogs with equally favorable preceding-gap structure.** Three analogs found: 2004
+  (gap_min_sanom=+0.82, even shallower than March's -0.16 -- the single shallowest gap
+  on record -- yet only a 9-day following episode), 1990 (-0.31, 6 days), 2003 (-0.47,
+  9 days). March's own early (days 0-6) DT-pressure slope is -0.13 (still deepening);
+  2004 and 2003 show the *opposite* sign (+0.21, +0.09, both relaxing), consistent with
+  `dt_press_early_slope.ipynb`'s logic that a relaxing early trajectory goes with an
+  ordinary outcome even after an equally shallow preceding trough. 1990 is a near-null
+  case (-0.01, an order smaller than March's -0.13), not a genuine counter-example.
+  **Z500's own early trajectory does not discriminate at all** -- all four cases
+  (March plus all three analogs) cluster near zero (+0.10, +0.01, -0.03, -0.03) --
+  reinforcing from an independent angle that the DT-pressure diagnostic carries an
+  early signal the box-mean Z500 series itself does not show as clearly. Net: this
+  does not resolve the 10.7-day residual numerically, but gives it a specific, testable
+  physical interpretation (2 of 3 analogs' early-relaxing DT-pressure trajectories vs.
+  March's deepening one) -- real, if modest, independent corroboration of the
+  `dt_press_early_slope` lead beyond the single original Late-Feb-vs-March pairing.
+  Caveats stated plainly: n=3 is a small, hand-selected sample (one threshold choice,
+  not swept), and this is "2 clear + 1 ambiguous," not 3-for-3 -- a population-level
+  test of early-trajectory shape specifically among shallow-gap episodes remains the
+  natural next step.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
@@ -1921,8 +1950,11 @@ alone would produce).
   gap length, modestly favoring trough depth as the more fundamental quantity, not
   conclusively; a leave-one-season-out check found the relationship broadly present across
   the record, not a few-season artifact, but a weak out-of-sample predictor that still
-  underpredicts March's own duration by 2.3x the worst historical miss); a persistent
-  NW-Pacific blocked regime dating to roughly Feb 5-10
+  underpredicts March's own duration by 2.3x the worst historical miss -- but three genuine
+  historical analogs with an equally shallow preceding trough and ordinary duration show
+  relaxing, not deepening, early DT-pressure trajectories in 2 of 3 cases, giving that
+  residual a specific, testable interpretation rather than leaving it unexplained); a
+  persistent NW-Pacific blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
   trajectory diverging from Late Feb specifically around days 3-6 (T700 only -- the clearest
