@@ -1430,6 +1430,68 @@ Section 8's own numbers.
   gap-following episodes by construction (says nothing about season-opening
   episodes); the double-extreme framing for March is n=1, not a joint statistical
   test across the record.
+- **`CA_ridging_persistence_gap_recovery_rate.ipynb`** -- *motivation:* turns
+  `gap_dynamics_composite.ipynb`'s qualitative finding (the long-duration group's
+  circulation barely leaves its ridging state during the gap, rather than the
+  short-duration group's genuine reset) into an explicit atmospheric-memory scalar:
+  `recovery_rate(N) = 1 - sanom(gap_start + N days) / preceding_peak_sanom`, for
+  N in {2,3,4,5} days, anchored on the preceding episode's own `peak_sanom`
+  (`lib.find_events`'s established field). Guards against the exact window-
+  contamination bug `dt_pressure_early_slope.ipynb` found (NaN whenever N >= gap_days,
+  applied from the start, not retrofitted). Tests population-wide correlation with
+  following-episode duration, partial correlation against `gap_min_sanom` and
+  `gap_days` jointly, a leave-one-season-out check, and where WY2026's own three gaps
+  land -- then three further checks (fixed-sample lag comparison, spatial pattern
+  persistence, separation from next-ridge development) interrogate whether the
+  population result should be trusted at face value. No new fetch. **Status:
+  finished -- the base population result is real but weak and does not clear
+  significance; the three follow-up checks complicate the memory interpretation more
+  than they confirm it, and point toward "faster regeneration of the next ridge"
+  rather than "passive decay of the old one" as the better-supported framing.** Z500
+  `recovery_rate` is wrong-signed at 2 days (rho=+0.41, p=0.095), null at 3 (rho=+0.07),
+  and only turns hypothesis-consistent at 4 days (rho=-0.34, p=0.18) and 5 days
+  (rho=-0.46, p=0.065) -- never clearing nominal significance. The 5-day result
+  survives partial correlation against `gap_min_sanom`/`gap_days` far better than
+  `gap_days` itself survived against `gap_min_sanom` (retains 88-96% of its raw
+  magnitude vs. `gap_days`'s collapse to rho=-0.01 in `gap_trough_depth.ipynb` Section
+  6c) and is direction-stable under leave-one-season-out (no sign flips across 14
+  refits, though only 2 of 14 reach p<0.05). T700 shows no signal at any lag.
+  **Check 1 (fixed-sample lag comparison) undercuts the "noise at short lags, signal
+  at long lags" story that made the lag pattern look coherent**: recomputed on the
+  identical 17-event sample at every lag (not one that drifts as short gaps drop out),
+  the 2-day result does not weaken, it strengthens and becomes nominally significant
+  (rho=+0.506, p=0.038) -- in the wrong direction. **Check 3 (separation from
+  next-ridge development) is the most damaging finding**: by day 3, 5 of 6 LONG events
+  (83%) already show a rising (rebuilding) local slope vs. 5 of 11 SHORT (45%), widening
+  to 60% vs. 9-18% by days 4-5; restricting the recovery_rate-duration correlation to
+  only events still unambiguously decaying/flat at day N recovers no clean memory
+  signal at any lag (day 2 rho=+0.39 wrong-signed, day 3 rho=+0.69 p=0.083 strongly
+  wrong-signed, day 4 rho=+0.06 null, day 5 rho=-0.22 right-signed but n=13, far from
+  significant) -- the days-4/5 population signal substantially overlaps with events
+  that have already started rebuilding, not ones still passively decaying, meaning the
+  signal does not clearly exist *before* the subsequent ridge begins developing.
+  `t_min_day` (the gap's own minimum day) is earlier for LONG (median day 8) than
+  SHORT (median day 10), consistent with turning around sooner, but LONG's own values
+  are bimodal (1, 1, 2, 8, 17, 18, 84), not one clean pattern. **Check 2 (spatial
+  pattern persistence) is the clearest partial survivor**: pattern correlation between
+  each event's own peak-day Z300 anomaly map and its day-N map (path-box domain) is
+  indistinguishable between groups at day 2 (0.304 vs. 0.306) but separates by day 3
+  (0.312 vs. 0.172) and day 4 (0.215 vs. 0.095) -- LONG's upper-level pattern does
+  decorrelate more slowly, consistent with the residual anomaly staying roughly in
+  place rather than the amplitude effect alone being spatially incoherent -- but
+  magnitudes are modest (never above ~0.31) and individual-event behavior is not
+  uniform (1996 shows the pattern reversing, 1999/2003 show genuine persistence).
+  **Net: not a confirmed new predictor; the most defensible reading given all three
+  checks is "some long-duration-following gaps regenerate a similarly-located ridge
+  unusually early" rather than "the old ridge's anomaly simply persists and fades,"**
+  a related but mechanistically distinct claim this notebook did not set out to test
+  directly -- a specific, falsifiable follow-up (does earlier regeneration *onset*,
+  not amplitude-decay, predict duration?) rather than a resolution. For the record,
+  WY2026: March's gap sits at the 29th percentile of `recovery_rate_5d` (correct
+  direction, not an extreme); the Late Feb gap (76th percentile) preceded a short
+  7-day episode (consistent); the Jan gap (71st percentile) preceded a moderately long
+  8-day episode (runs against the grain). The anchor choice (peak- vs.
+  last-day-anchored) makes no difference at any lag.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
