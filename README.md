@@ -3015,6 +3015,36 @@ Section 8's own numbers.
   (real trajectory kinematics, not an inconsistent method); n=25 per case, single-pair
   comparison, not population-level; same kinematic-trajectory limitations as every notebook in
   this sub-thread.
+- **`CA_ridging_persistence_pv_banded_comparison.ipynb`** -- *motivation:*
+  `march_vs_latefeb_pv_change.ipynb` found March's PV response strongly distinguishes it from
+  Late Feb, but also found the two ensembles' "earliest observable" points average 2.18 vs. 6.44
+  days before arrival -- the two cases' dPV values were integrated over different-length,
+  differently-positioned observable windows, a real confound the single-number comparison could
+  not rule out. This controls for it directly: bins each trajectory's PV change into matched
+  pressure bands (entry/exit PV averaged over up to 6 chronologically-first/last valid samples
+  within each band) and compares March against Late Feb band by band. One data-coverage
+  constraint stated up front: the PV field covers only 500-50 hPa, so the requested 700-500 hPa
+  band is not observable at all -- only 500-400, 400-300, 300-200 hPa are testable, and a band is
+  compared only where both cases have >=5 adequately-sampled trajectories (>=6 valid steps
+  in-band). No new fetch, reuses the identical 25+25-seed ensembles. **Status: finished -- the
+  difference survives properly controlling for the flagged confound, independently, in both
+  bands where a fair comparison is possible -- this strengthens, not just reproduces, the prior
+  finding.** 500-400 hPa: March n=25 median=-0.095 PVU (72% destructive, within-case p=0.0056) vs.
+  Late Feb n=25 median=+0.065 PVU (28% destructive, p=0.1283, not distinguishable from zero);
+  between cases, Mann-Whitney p=0.0028. 400-300 hPa: March n=24 median=-0.132 PVU (75%
+  destructive, p=0.0004) vs. Late Feb n=22 median=-0.005 PVU (50% destructive, almost exactly at
+  chance, p=0.8987); between cases, p=0.0203. 300-200 hPa: correctly excluded, not forced -- only
+  1 of March's 25 trajectories has adequate sampling there (vs. 9 of Late Feb's), consistent with
+  March's ensemble being seeded and arriving at 400 hPa while several of Late Feb's
+  already-upper-tropospheric parcels spend real time above it. Net: the PV-dynamical distinction
+  between the two episodes is not an artifact of comparing mismatched vertical layers -- both
+  independently-testable bands clear p<0.05 on their own, with Late Feb's own within-band change
+  indistinguishable from zero in both. Caveats: n=24-25 per band per case (individual
+  trajectories lacking adequate within-band sampling are dropped transparently, reported via
+  `n_in_band`); entry/exit PV averaging over up to 6 samples is a smoothing choice, not uniquely
+  correct; a parcel re-entering a band is handled via all in-band samples, not an isolated single
+  crossing; same Lagrangian-not-isolated-diabatic-tendency limitation as every PV notebook in
+  this sub-thread; single-pair comparison, not population-level.
 - **`CA_ridging_persistence_dual_trough_lifecycle.ipynb`** -- *motivation:*
   `trough_location_reconciliation.ipynb`'s unconstrained daily scan explicitly flagged a
   well-defined open follow-up: it "cannot say whether the southern object is itself
@@ -3311,8 +3341,11 @@ alone would produce).
   gridded Eulerian tendency estimate, which stayed genuinely inconclusive) cleanly separates the
   two cases, March showing consistent PV destruction (88% of seeds, p=0.0001) and Late Feb none
   (44%, not distinguishable from zero), March vs. Late Feb directly p=0.0002 -- three independent
-  methods (structural, thermodynamic, PV-dynamical) now agreeing in the same direction; a
-  persistent NW-Pacific
+  methods (structural, thermodynamic, PV-dynamical) now agreeing in the same direction -- and the
+  PV difference survives controlling for a real confound the two ensembles' different vertical
+  sampling could have produced: binned into matched pressure bands, March still clears p<0.05
+  against Late Feb independently at both 500-400 hPa (p=0.0028) and 400-300 hPa (p=0.0203), with
+  Late Feb's own within-band change indistinguishable from zero in both; a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
