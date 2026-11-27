@@ -2730,6 +2730,42 @@ Section 8's own numbers.
   18/25 Late Feb), so the compared distributions are not perfectly matched samples of
   full-duration parcels; still one pair of cases, not population-level; same kinematic-trajectory
   limitations as every notebook in this sub-thread.
+- **`CA_ridging_persistence_400hpa_warming_decomposition.ipynb`** -- *motivation:*
+  `400_600hpa_dense_ensemble.ipynb` found a strong 400 hPa diabatic-warming contrast but only
+  reported start/end summary deltas per seed. This notebook decomposes the mechanism: the full
+  per-step pressure, vertical velocity, potential temperature, and specific-humidity history of
+  the same 50 trajectories (25 seeds x 2 cases, 400 hPa only), re-run with full history retained
+  instead of only start/end deltas, re-ordered to forward-chronological (origin -> arrival) time.
+  No direct precipitation field exists over the trajectory domain
+  (`trajectory_fields_202602-202604.nc` carries only u/v/w/t/q), so the project's established
+  dtheta>0-and-dq<0 WCB-like proxy stands in for precipitation exposure rather than a new fetch.
+  **Status: finished -- March's warming is a broadly distributed, ensemble-wide, consistently-timed
+  ascent event; Late Feb's is a scattered, partially-compensating mixed population with no shared
+  mechanism. A mechanistic explanation, not merely a re-confirmation, of the population contrast.**
+  **100% of March's seeds (25/25) warm** (median=17.10K, IQR=[12.04, 22.58], min=5.64K -- the mean
+  is representative of the whole ensemble, not outlier-driven); Late Feb's median is **negative**
+  (-1.96K, IQR=[-9.29, 16.42]), only 48% of its seeds warm at all -- a genuinely bimodal
+  population where the positive mean (2.00K) is not representative of a typical trajectory.
+  Warming concentrates during ascent (w < -0.05 Pa/s) in both cases, with non-ascending phases
+  partially clawing warming back (March: ascent contributes +25.7K against a net +18.1K; Late Feb:
+  +12.4K against a net +2.0K) -- the same qualitative mechanism operates in both, but March's
+  per-seed ascent-attributed fraction is tightly consistent (IQR [1.25, 2.00]) while Late Feb's is
+  wide and includes near-zero/negative values (IQR [-0.06, 1.79]); both spend a similar fraction of
+  time ascending (31.2% vs. 27.0%), so the asymmetry is in warming-per-ascending-step, not
+  ascent frequency. The single largest warming step occurs, for March, at a tightly clustered
+  74-75% of the way from origin to arrival (IQR [0.71, 0.82], std=0.14) at a consistent
+  mid-tropospheric pressure (mean 556 hPa) -- **100% of March's seeds have this step coincide with
+  active ascent** (w < -0.1 Pa/s) -- while Late Feb's analogous event is scattered across the
+  entire trajectory (IQR [0.26, 0.92], std=0.36) and coincides with ascent in only 76% of seeds.
+  The full-trajectory WCB-proxy fractions exactly reproduce the earlier start/end-based numbers
+  (loose 0.92/0.40, strict 0.72/0.28), confirming those were not an endpoint artifact.
+  **Interpretation: March's circulation organized a consistent, reliable diabatic-heating pathway
+  into the ridge-building air that essentially every sampled parcel experienced; Late Feb's did
+  not.** Caveats: "ascent" uses a single instantaneous w threshold, not the only possible
+  definition; attribution ratios exceeding 100% reflect real partial compensation, not an error;
+  precipitation exposure remains a proxy, not a direct field; still one pair of cases (400 hPa
+  only), not population-level; same kinematic-trajectory limitations as every notebook in this
+  sub-thread.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
