@@ -2275,6 +2275,46 @@ Section 8's own numbers.
   hPa, producing a 100x-too-fast, obviously unphysical ascent on every seed -- caught by
   inspecting one trajectory's raw per-step path, not by any summary statistic, before
   these numbers were produced.)
+- **`CA_ridging_persistence_pulse_trajectory_seeds.ipynb`** -- *motivation:*
+  `dipole_bilateral_coherence.ipynb`'s moisture-flux-convergence refinement still ended
+  on the same caveat as the original IVT coincidence: "not linked to actual latent
+  heating... the way the back-trajectory notebook's own seeds were." `back_trajectory.ipynb`
+  already has the right tool (genuine kinematic trajectories) but its six seeds
+  (March 12/20/27 x 700/500 hPa) don't land on either of this project's two identified
+  reinforcement-pulse days. Adds four new, targeted seeds at exactly the two pulse peak
+  days (March 16, day 5; March 24, day 13) x both levels, reusing the exact data/
+  integrator, no new fetch. **Two OOM kernel deaths on direct reuse of the original
+  notebook's all-5-interpolators-at-once approach** forced a real restructuring: integrate
+  each trajectory's position path using only u/v/w interpolators (~16.5 GB peak), free
+  them, then build t/q interpolators (~11 GB) and attach theta/humidity to the
+  already-computed paths as a second pass -- never holding more than 3 of 5 full-resolution
+  arrays at once, which this environment's background load could no longer accommodate for
+  all 5 simultaneously on direct reuse. **Status: finished -- genuine diabatic ascent
+  coincides strongly with the day-12-13 pulse, only weakly with the day-5 pulse, closing
+  the gap both the IVT and MFC analyses left open.** The day-13 (500 hPa) seed reaches
+  minimum latitude 0.4N -- genuinely equatorial, the lowest of any seed in this project --
+  with theta rising +10.6K and humidity collapsing -5.35 g/kg: a textbook WCB signature
+  comparable in magnitude to (not weaker than) the original notebook's two confirmed seeds
+  (+13.8K/-4.45 g/kg, +4.0K/-6.99 g/kg). The day-5 (500 hPa) seed shows only a weak, marginal
+  version (+2.8K/-0.28 g/kg) -- an order of magnitude smaller, consistent with (not
+  contradicting) `day5_dipole_intensification.ipynb`'s own finding of no WAF pulse there.
+  Both new 700 hPa seeds show ordinary moist advection (no WCB), extending a now-very-
+  consistent pattern: across ten 700/500 hPa seeds computed for this episode, the WCB
+  signature has appeared only at 500 hPa, and only at three of five 500 hPa seed times.
+  Net: sharpens this project's emerging two-mechanism picture -- the day-5 pulse shows no
+  WAF convergence, no MFC forcing signal, and only a weak trajectory-based moisture
+  signature (internally-generated standing-dipole intensification), while the day-12-13
+  pulse shows a real WAF spike, a displaced new trough system, and now a strong genuine
+  diabatic-ascent signature from an actual equatorial-origin parcel (moisture/wave-forced
+  reinforcement, structurally different from the first). Caveats: two of the four new
+  trajectories exited the fetched domain's western longitude boundary before completing
+  the full 10-day backward integration (the day-13/500hPa seed's signature is based on a
+  nearly-complete 9.3-of-10-day path, not meaningfully weakened); single-trajectory-per-
+  seed-time, no seed-location sensitivity ensemble (the same limitation
+  `back_trajectory.ipynb` itself could not run in this memory-constrained environment);
+  the WCB binary classification (theta up AND humidity down) is a simple rule applied to a
+  continuous signal -- the real finding is the order-of-magnitude gap between the day-13
+  and day-5 seeds, not just which side of the cutoff each falls on.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -2485,8 +2525,13 @@ alone would produce).
   WAF convergence spike, the largest of the whole episode -- the two pulses differ in
   character, amplification of an existing pattern versus a new disturbance arriving,
   though neither finding reopens the population-level null that WAF convergence does
-  not predict duration across the full record; a persistent NW-Pacific
-  blocked regime dating to roughly Feb 5-10
+  not predict duration across the full record -- and genuine kinematic trajectories seeded
+  at each pulse's peak day confirm the asymmetry directly: the day-12-13 pulse's 500 hPa
+  seed shows one of the strongest warm-conveyor-belt (diabatic ascent) signatures in the
+  whole project (equatorial origin, 0.4N; theta +10.6K; humidity -5.35 g/kg), while the
+  day-5 pulse's own 500 hPa seed shows only a weak, marginal version of the same signature
+  -- moisture/wave-forced reinforcement versus internally-generated intensification; a
+  persistent NW-Pacific blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
   trajectory diverging from Late Feb specifically around days 3-6 (T700 only -- the clearest
