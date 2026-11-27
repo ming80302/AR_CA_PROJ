@@ -2766,6 +2766,39 @@ Section 8's own numbers.
   precipitation exposure remains a proxy, not a direct field; still one pair of cases (400 hPa
   only), not population-level; same kinematic-trajectory limitations as every notebook in this
   sub-thread.
+- **`CA_ridging_persistence_warming_segment_coherence.ipynb`** -- *motivation:*
+  `400hpa_warming_decomposition.ipynb` answered the *temporal* and *vertical* coherence
+  questions (warming clusters at a consistent ~74-75% trajectory fraction and ~556 hPa mean
+  pressure) but not the *geographic* one -- knowing the warming happens at a consistent timing
+  and pressure doesn't establish the 25 parcels pass through the same *place*, which is the
+  specific question needed to call this one real synoptic feature rather than 25 scattered
+  ascent events. Re-integrates the identical 25-seed (5x5 grid, 400 hPa, March 16) ensemble
+  with full per-step history, identifies each seed's own warming segment via an independent
+  1-day sliding-window scan (a different method than the prior notebook's single-step
+  approach, a mild cross-check), and maps the segments' lon/lat against the Z300/PV anomaly
+  field. No new fetch. **Status: finished -- the 25 trajectories warm in a geographically
+  coherent corridor, not along scattered, unrelated pathways, and that corridor sits in a
+  physically sensible location (the leading edge of a trough).** Warming-segment midpoints
+  cluster tightly (lon mean=207.3E std=13.2 deg, lat mean=27.5N std=8.3 deg) against a fetched
+  domain an order of magnitude larger (140-250E, 15-65N) -- visually a tight, fan-like bundle
+  funneling from the subtropics/tropics toward the CA box, not 25 independent tracks. The
+  corridor threads the boundary between a cold/trough anomaly and the warm/ridging anomaly
+  approaching the CA box in the Z300 field, and near a tongue of depressed DT-pressure adjacent
+  to higher values in the PV field -- the classic baroclinic-zone location for ascent ahead of
+  a trough, not an arbitrary region. Temporal clustering reinforces this: 24 of 25 strong
+  seeds warm on March 12-14 (one outlier March 6), matching the prior notebook's independently-
+  derived ~74-75%-trajectory-fraction clustering -- two different methods agreeing on both when
+  and where. Mean vertical velocity during the segment is strongly negative for every seed
+  (-0.386 Pa/s), consistent with the prior notebook's 100%-ascent-coincidence finding. Net:
+  gives the 400 hPa diabatic-warming result (the one trajectory asymmetry in this sub-thread
+  that survives proper power) a fuller physical picture -- not just "March's inflow warms
+  more," but "via a shared ascent corridor at a consistent location, pressure, and timing," the
+  signature of one real synoptic event, not 25 coincidentally similar numbers. Caveats: the
+  sliding-window segment method is one reasonable choice among several; the "most common date"
+  map represents the majority but not all segments (one outlier sits well outside the main
+  corridor); this characterizes coherence within March's own ensemble, not a comparison against
+  Late Feb's (already shown scattered by a different measure in the prior notebook); same
+  kinematic-trajectory limitations as every notebook in this sub-thread.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
