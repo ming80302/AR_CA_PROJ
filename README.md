@@ -2830,6 +2830,27 @@ alone would produce).
   percentile of domain loading, not one of the pattern's strong centers of action) -- a
   peripheral, moderately-coupled feature of the same broad covariability, not a re-discovery of
   EOF1's own strongest signal nor a fully independent one.
+- **[Added 2026-11-27] Two more case-study leads joined `gap_days`/`dt_press_early_slope` in not
+  surviving generalization to the full population, the same recurring pattern in this thread.**
+  `CA_ridging_persistence_dipole_bilateral_coherence.ipynb` found March's day-5 ridge-trough
+  dipole intensification (vs. three matched analogs) coincided with a moisture-flux-convergence
+  episode uniquely timed to precede/coincide with the ridge's amplification rather than follow
+  its collapse -- tested against the full 48-episode record with two scalar constructions
+  (early-window MFC slope; pre-vs-post-peak MFC split), both direction-stable under
+  leave-one-season-out but neither clearing nominal significance (rho=-0.19/p=0.19 and
+  rho=+0.20/p=0.19), and March itself not an outlier on either (71st/39th percentile). Separately,
+  `CA_ridging_persistence_trough_coherence_population.ipynb` built an automated (not hand-seeded)
+  version of the bilateral trough-object tracker, validated exactly against all four already-
+  published case-study results, then tested trough-object persistence against all 48 episodes:
+  one construction (days with a trackable object) is **wrong-signed** (rho=-0.12, p=0.40), the
+  other (displacement rate) is correctly-signed but equally weak (rho=-0.09, p=0.56) -- most
+  episodes, regardless of eventual duration, already have *some* coherent upstream trough most of
+  the time (fit-period median 8 of 10 days), so "a trough exists nearby" turns out to be
+  commonplace, not the rare discriminating property the narrow 4-analog comparison made it look.
+  Neither case-study finding is wrong -- March's dipole and trough genuinely are more persistent
+  and better-timed than its matched analogs' -- but neither generalizes into a validated
+  population-level predictor of *which* episodes run long, the same gap this thread has now found
+  between a clean small-n contrast and a population-scale test on four separate occasions.
 
 **Bottom line on the mechanism thread overall, as of 2026-11-26.** No single explanation for
 *why* March 2026's circulation specifically turned into a 19-day record -- as opposed to merely
