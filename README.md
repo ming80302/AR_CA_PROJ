@@ -1830,13 +1830,35 @@ Section 8's own numbers.
   bilateral structural persistence distinguishes March from its analogs, but why
   March's trough specifically managed to cohere where the analogs' didn't remains
   open, with the MFC-timing coincidence the one candidate lead surfaced here, not a
-  confirmed mechanism. Caveats: n=4 (single case vs. three analogs), not
-  population-level; the -150m threshold and 12-degree max-jump are reasonable, not
-  objectively derived, choices, the same caveat `blocking_object_tracking.ipynb`
-  carries for its own threshold; MFC is a CA-box mean, not linked to actual latent
-  heating or precipitation the way the back-trajectory notebook's own seeds were;
-  "convergence precedes amplification, divergence follows maturity" is read from one
-  case plus one counter-timed analog, not tested as a general rule across the record.
+  confirmed mechanism. **[Added 2026-11-27] Tested against the full population, the
+  moisture-convergence-timing lead does not generalize as a scalar predictor, and
+  March is not an outlier on either construction tried.** Two operationalizations of
+  "convergence early, divergence later" against the full 48-event 1990-2026 Z500
+  record, no new fetch: `mfc_early_slope` (linear slope of MFC over a duration-capped
+  days-0-6 window) gives rho=-0.192 (p=0.192, n=48, 90% CI [-0.417, +0.061]) --
+  correct direction, not significant, March at the 71st percentile (not extreme).
+  `mfc_pre_post_diff` (mean MFC before vs. after each episode's own peak-intensity
+  day) gives rho=+0.204 (p=0.185, n=44, 90% CI [-0.056, +0.422]) -- same tier, March
+  at the 39th percentile, actually below the population median in the hypothesized
+  direction. Both are direction-stable under leave-one-season-out (no sign flips
+  across 29 refits for either) -- consistent with a real but weak population-wide
+  tendency, not noise -- but neither clears even nominal significance, and neither
+  places March in an extreme tail. The narrow 3-day hump (days 3-5 positive, sandwiched
+  between a divergent start and a divergent crash) that distinguished March in the
+  4-case comparison gets diluted by both a linear slope and a whole-window pre/post
+  average, which is the specific reason this doesn't survive generalization cleanly.
+  Net: the moisture lead is real and consistently-signed under every construction and
+  robustness check tried, but it is population-level null and March is not an
+  outlier on it -- a meaningfully more modest conclusion than the 4-case comparison
+  suggested on its own, and the same evidentiary tier as several other weak-but-real
+  leads elsewhere in this project. Caveats: n=4 (single case vs. three analogs) for
+  the original comparison, not population-level; the -150m threshold and 12-degree
+  max-jump are reasonable, not objectively derived, choices, the same caveat
+  `blocking_object_tracking.ipynb` carries for its own threshold; MFC is a CA-box
+  mean, not linked to actual latent heating or precipitation the way the
+  back-trajectory notebook's own seeds were; the population test used two specific
+  scalar constructions of "early convergence, later divergence," not an exhaustive
+  search over possible operationalizations.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
