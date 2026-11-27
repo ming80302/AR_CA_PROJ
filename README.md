@@ -1278,18 +1278,30 @@ Section 8's own numbers.
   explicitly as a lead worth a larger/more rigorous follow-up
   (n=19 is small, doesn't survive correction, T700 doesn't confirm), not a settled
   explanation -- but the most promising candidate this mechanism thread has produced.
-  **[Checked 2026-11-26] Two robustness additions, both reassuring -- this lead holds up
-  better under scrutiny than the moisture-conveyor lead did.** A year-clustered
-  bootstrap CI for the Z500 event-level result (resampling whole seasons, not
-  individual gaps, since the 19 gaps come from only 16 seasons) gives [0.150, 0.756],
-  essentially unchanged from the naive gap-level CI [0.105, 0.769] -- the pooled-gap
-  test wasn't overstating its precision. More importantly, March's own gap-shallowness
-  claim was re-benchmarked against real historical seasons rather than pooled gaps:
-  comparing WY2026's own shallowest gap against the 16-18 real historical multi-episode
-  seasons' own shallowest single gap (not a pool of 19 individual gaps treating
-  same-season gaps as independent), WY2026 still ranks at the **94th percentile** (Z500)
-  / 83rd (T700) -- a smaller, more defensible claim than the original pooled 95th
-  percentile, but it survives intact.
+  **[Checked 2026-11-26] Three fresh-eyes additions: two reassuring, one that tempers
+  the lead's specificity.** A year-clustered bootstrap CI for the Z500 event-level
+  result (resampling whole seasons, not individual gaps, since the 19 gaps come from
+  only 16 seasons) gives [0.150, 0.756], essentially unchanged from the naive
+  gap-level CI [0.105, 0.769] -- the pooled-gap test wasn't overstating its precision.
+  March's own gap-shallowness claim also survives being re-benchmarked against real
+  historical seasons rather than pooled gaps: comparing WY2026's own shallowest gap
+  against the 16-18 real historical multi-episode seasons' own shallowest single gap,
+  WY2026 still ranks at the **94th percentile** (Z500) / 83rd (T700) -- a smaller, more
+  defensible claim than the original pooled 95th percentile, but it survives intact.
+  **But a parsimonious partial-correlation check (adding one control at a time at
+  n=19, rather than one multi-predictor regression) found `gap_min_sanom` (trough
+  depth) and `gap_days` (gap length) are nearly collinear (rho=-0.84)** -- a longer
+  gap mechanically gives the circulation more days to reach a lower minimum, so
+  "shallow trough" and "short gap" are close to the same signal here, not two
+  independent dimensions of "did the circulation reset." Once gap length is
+  partialled out, trough depth's relationship with the following episode's duration
+  drops from rho=+0.51 to **rho=+0.30 (90% CI [-0.08, +0.64], no longer excluding
+  zero)**, while gap length itself has a similar-magnitude raw relationship
+  (rho=-0.44, p=0.062). This cannot distinguish "a shallow trough enables
+  persistence" from "a short gap enables persistence" at this sample size -- the
+  prior-gap-structure signal still looks real, but *which* specific quantity (depth
+  vs. length) is doing the explanatory work is unresolved, and "trough depth,
+  specifically" should not be stated more strongly than "gap structure, broadly."
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
@@ -1860,9 +1872,12 @@ alone would produce).
   (2 of 6 seeds) warm-conveyor-belt latent-heating signature.
 - **The closest things to a surviving lead:** a shallow pre-March trough (the one mechanism
   where March's own case confirms, not contradicts, a population relationship, though n=19 and
-  not Bonferroni-robust -- and the one lead in this list that *held up*, not weakened, when
-  re-benchmarked against real historical seasons rather than pooled events: still 94th
-  percentile among other seasons' own shallowest gap); a persistent NW-Pacific blocked regime dating to roughly Feb 5-10
+  not Bonferroni-robust; held up when re-benchmarked against real historical seasons rather
+  than pooled events (still 94th percentile among other seasons' own shallowest gap), but a
+  parsimonious partial-correlation check found trough depth is nearly collinear with gap
+  length (rho=-0.84) and loses its CI's exclusion of zero once gap length is controlled for --
+  a real prior-gap-structure signal, but unresolved whether depth or length specifically is
+  doing the work); a persistent NW-Pacific blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
   trajectory diverging from Late Feb specifically around days 3-6 (T700 only -- the clearest
