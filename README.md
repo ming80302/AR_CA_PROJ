@@ -1994,6 +1994,58 @@ Section 8's own numbers.
   coherence is measured through the trough's own future, but a window-length sensitivity
   sweep was not performed); `trough_mean_disp` drops the one event found only once (n=47
   of 48).
+- **`CA_ridging_persistence_recovery_march_vs_latefeb.ipynb`** -- *motivation:* every
+  prior March-vs-Late-Feb comparison in this sub-thread tested one diagnostic at a time
+  (trough-object area only: `late_feb_trough_coherence.ipynb`; trajectory-based moisture
+  only: `500hpa_dense_ensemble.ipynb`) -- none applied this project's full spatial
+  toolkit (Z300/wind, DT-pressure/WAF, moisture-flux convergence, the ridge-trough
+  saddle diagnostic) side by side to the two episodes at the same days, the comparison
+  this project's most-repeated open question actually calls for. Reuses every validated
+  piece of code from this sub-thread verbatim; evaluates both episodes at the *identical*
+  fixed reference points already established for March specifically
+  (`day5_dipole_intensification.ipynb`'s upstream-ridge and CA-adjacent-ridge points)
+  rather than re-picking Late-Feb-specific "optimal" boxes, a deliberate choice to avoid
+  the subjective-box-tuning risk this sub-thread's own trough-coherence work was built to
+  avoid. No new fetch. **Status: finished -- Late Feb is not inert: it attempts its own
+  ridge-trough dipole re-intensification around days 1-4, closely paralleling March's
+  early build-up, but the attempt fails and reverses starting day 4-5 while March's
+  succeeds and continues; the clearest concrete correlate of the asymmetry is upstream
+  wave amplitude, not local forcing.** Z300/DT-pressure box-means agree cleanly: both
+  episodes look similar at onset (days 0-2), Late Feb's Z300 peaks early (day 4, +172m)
+  then decays to near-zero by day 7-9 while its DT-pressure relaxes sharply from day 5
+  into genuinely unblocked territory (+53.7 hPa by day 7); March dips to its own low
+  point at day 3 (+99m, briefly *weaker* than Late Feb's contemporaneous value) then
+  surges to +250-302m by days 5-9 while its DT-pressure deepens from day 4 to its single
+  most-blocked value (-86.7 hPa) at day 6 -- confirmed visually in the spatial maps, not
+  a box-mean artifact (day 6 shows an isolated, intense trough dominating the CA-adjacent
+  region for Late Feb vs. a large, intense ridge for March). **The ridge-trough dipole
+  diagnostic reframes the open question as "sustained vs. aborted," not "intensification
+  vs. none":** Late Feb's own saddle shallows substantially over days 1-3 (-420m to -88m)
+  while its CA-center rises (109m to 163m by day 4) -- a genuine attempted build-up
+  closely paralleling March's -- but it reverses starting day 4-5: CA-center falls to a
+  genuinely negative -25m by day 7 (a true sign flip) as the saddle re-deepens to -259 to
+  -285m. March's analogous attempt, beginning around day 3-4, does not reverse: CA-center
+  climbs to 298m by day 6 and stays strongly positive through day 9. **The far-upstream
+  reference point (54.2N/170E) is dramatically stronger throughout March's episode than
+  Late Feb's**: March runs 342-457m across all 10 days (never below 300m); Late Feb runs
+  18-204m at the *identical* fixed point across the same days (often below 100m) -- a
+  factor of 2-4 weaker throughout, not just during the critical transition, despite both
+  episodes being classified as the same persistent NW-Pacific regime
+  (`dt_pressure_evolution.ipynb`) -- a real, measurable difference in the broader wave
+  pattern's amplitude, and a specific, falsifiable candidate for why March's attempted
+  recovery had more standing-wave support to draw on. WAF convergence shows no clean,
+  sustained pulse distinguishing either episode's critical transition days, consistent
+  with this project's standing refutation of active wave-energy injection. MFC shows a
+  difference in character, not magnitude: Late Feb's single-day spike (day 1, +14.3) is
+  larger than anything March reaches, but arrives early (3 days before its own Z300 peak)
+  and is followed by eight consecutive dry days; March's smaller pulse (days 3-5,
+  +1.88 peak) arrives closer to its own critical inflection -- sharpening, not
+  contradicting, the already-established population-null MFC-timing lead. Caveats: n=1
+  paired case study, the same tier as every other March-vs-Late-Feb comparison in this
+  thread; both episodes evaluated at March's own fixed reference points, not
+  independently re-verified local maxima for Late Feb; the upstream-amplitude finding is
+  a single-point comparison, not domain-wide or population-level; WAF/MFC box-means are
+  noisy at daily resolution, already documented elsewhere in this project.
 - **`CA_ridging_persistence_gap_spatial_pattern.ipynb`** -- *motivation:* a direct
   methodological refinement of the gap-depth result above, proposed to resolve an
   ambiguity its CA-box scalar can't: a shallow `gap_min_sanom` is consistent with two
