@@ -1790,6 +1790,41 @@ listed alongside the gap-depth lead here no longer qualifies: see the **[Superse
 note further below -- the genuine full-circle test found that relationship collapses to null at
 the headline wavenumber and is sign-unstable across k=4-8.)
 
+**TL;DR of the mechanism thread, as of 2026-11-26.** After ~15 hypotheses tested against this
+single case, no single confirmed cause has been found -- read every item below with the
+project-level multiple-hypothesis caveat at the top of this README in mind (testing this many
+hypotheses against one case means finding one or two nominal "winners" is close to what chance
+alone would produce).
+
+- **Ruled out (tested, not supported):** moisture/AR strength (not anomalous -- weaker than
+  WY2026's own January episode, and the seasonal-timing "sweet spot" hypothesis is reversed, not
+  just absent); upstream jet *speed* (March's was below average, opposite the population
+  relationship); wave reinforcement/WAF convergence; trough equatorward reach -> DT-theta warmth;
+  land-atmosphere feedback (both inter- and within-episode, runs backwards from the hypothesis);
+  stratosphere-troposphere coupling (the cleanest null in the thread); MJO phase and amplitude
+  (directly contradicts the "inactive MJO" claim -- March's was active); quasi-resonant
+  amplification (jet-waveguide structure has a confirmed *backwards* relationship, and the
+  headline wavenumber isn't even a real spectral peak in the data); Kona-low subsidence
+  (disconfirmed by sequence -- the ridge built before the Kona low deepened); compound
+  conjunction of multiple extremes (formally rejected -- joint elevation isn't actually rare).
+- **Genuine extremes about March, with no confirmed explanation:** DT-theta (a 36-year record,
+  but a transient day-13 pulse arriving after peak intensity, so not what started the episode);
+  DT-pressure/blocking intensity (the single most blocked tropopause-height event in 36 years);
+  jet/waveguide structure (the most extreme diagnostic in the thread, but its only confirmed
+  relationship runs backwards); soil moisture (driest on record during the episode). Back-
+  trajectories confirm the inflow genuinely traced to the deep tropics, with a real but partial
+  (2 of 6 seeds) warm-conveyor-belt latent-heating signature.
+- **The closest things to a surviving lead:** a shallow pre-March trough (the one mechanism
+  where March's own case confirms, not contradicts, a population relationship, though n=19 and
+  not Bonferroni-robust); a persistent NW-Pacific blocked regime dating to roughly Feb 5-10
+  (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
+  sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
+  trajectory diverging from Late Feb specifically around days 3-6 (T700 only -- the clearest
+  early discriminator found, but a single paired case study, substantially weakened after a
+  window-contamination bug fix); and moisture-pathway consistency across all four WY2026
+  episodes even though the dynamical wave shape wasn't, suggesting a persistent background
+  moisture conveyor rather than a repeating wave pattern.
+
 **Bottom line on the mechanism thread overall, as of 2026-11-26.** No single explanation for
 *why* March 2026's circulation specifically turned into a 19-day record -- as opposed to merely
 describing how it differed day by day -- has been fully confirmed, and the one lead that briefly
