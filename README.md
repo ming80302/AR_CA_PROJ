@@ -3437,6 +3437,43 @@ Section 8's own numbers.
   box used for both cases (a deliberate choice to remove box-selection confound) is not perfectly centered
   on either case's own exact daily centroid; what generates the apparent local source in March is not
   identified here.
+- **`CA_ridging_persistence_northern_trough_trajectory_diabatic.ipynb`** -- *motivation:*
+  `northern_trough_pv_budget.ipynb` found a real local non-advective PV source bracketing March's
+  regeneration but, by construction, could not say whether it reflects stratospheric descent or diabatic
+  heating. Seeds a 5x5 grid of genuine kinematic back-trajectories (300 hPa, identical box, each case's own
+  AT day) and tests both candidates directly: net descent (the intrusion signature) vs. a per-step
+  heating-destroys-PV correlation (the already-validated diabatic signature from `diabatic_pv_tendency.
+  ipynb`, extended to the northern trough's own region for the first time). **A real memory-management bug
+  was caught and fixed before any result was trusted**: a first version loaded u, v, w, t, and a derived
+  vorticity field in one pass (the same structure `diabatic_pv_tendency.ipynb` uses) and its kernel was
+  OOM-killed -- `del` on a raw array name does not free memory once a `RegularGridInterpolator` built from
+  it holds its own reference to the same object, a real general gotcha. Restructured into an explicit
+  three-phase pattern (integrate with u/v/w only, free them completely, then sample vorticity, then theta),
+  and a second OOM (numpy's ordinary arithmetic operators silently allocate full-size temporaries) required
+  a further rewrite using in-place operations throughout and loading u/v one at a time rather than together.
+  No new fetch. **Status: finished -- genuine, validated evidence on two different axes that does not
+  reduce to one clean story, and is weaker on the net-PV question this notebook was built to resolve than
+  the Eulerian budget it followed up on.** A real kinematic difference: the majority of March's
+  trajectories trace back to higher-altitude (150-250 hPa) air descending toward arrival, while the
+  majority of Late Feb's trace back to lower-altitude (600-900 hPa) air ascending toward arrival -- a
+  population-level difference (Mann-Whitney p=0.0083 on net pressure change), though neither case is
+  kinematically uniform (a substantial minority of each ensemble behaves like the other case's majority).
+  Late Feb's significant net cooling (median -17.6 K, p=0.0015) is consistent with ordinary adiabatic
+  ascent; March's more modest net warming (+7.9 K) comes with no significant net pressure change
+  (p=0.9158) -- warming unaccompanied by descent is at least consistent with genuine diabatic heating. The
+  per-step diabatic relationship itself is real and cluster-bootstrap-validated in *both* cases (March
+  rho=-0.276, Late Feb rho=-0.123, both CIs exclude zero) -- present in both, roughly twice as strong in
+  March, not a clean present/absent distinction. But the net dPV comparison between cases -- the question
+  motivating this whole notebook -- is only marginal (Mann-Whitney p=0.0625), weaker than both the kinematic
+  comparison here and `northern_trough_pv_budget.ipynb`'s own Eulerian differentiation. Net: real new
+  detail on two axes (kinematic pathway, diabatic sensitivity), neither of which alone or together cleanly
+  proves what generates the local PV source -- a genuine advance in physical specificity that trades the
+  Eulerian budget's cleaner statistical separation for kinematic and mechanistic nuance. Caveats: only 2 of
+  25 seeds per case survive the full 10-day integration window (300 hPa flow near this latitude moves much
+  faster than the 400 hPa corridor ensembles used elsewhere in this project), so "earliest observable" lead
+  times vary far more across seeds here (28-715 valid steps) than in prior trajectory work; single
+  case-pair, one level, one seed day per case, not population-tested; the PV-sampling lat/lon-mask caveat
+  was not re-verified by direct re-integration this time.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -3727,7 +3764,17 @@ alone would produce).
   own equivalent day and instead swings to a sustained PV *sink* in the week after its collapse while
   March's box stays a net source through its own equivalent week -- a real, differentiated result,
   though it identifies a correlate of the regeneration (and of Late Feb's failure), not yet its cause,
-  and the same daily-resolution noise caveats as the rest of this Eulerian PV-budget family apply; a persistent NW-Pacific
+  and the same daily-resolution noise caveats as the rest of this Eulerian PV-budget family apply.
+  **[Added 2026-11-27] A genuine kinematic trajectory follow-up tried to identify what generates that
+  local source and found real evidence on two axes that does not reduce to one clean answer.**
+  `CA_ridging_persistence_northern_trough_trajectory_diabatic.ipynb` seeded back-trajectories directly in
+  the northern-trough box at each case's own regeneration-or-collapse day: March's parcels majority-trace
+  to higher-altitude descending air, Late Feb's to lower-altitude ascending air (a real population-level
+  kinematic difference, p=0.0083), and the already-established diabatic heating-destroys-PV relationship
+  turns out to hold in *both* cases, not just March (roughly twice as strong in March, not a clean
+  present/absent split). The net-PV comparison this notebook was actually built to resolve, though, is only
+  marginal (p=0.0625) -- weaker than either the kinematic finding here or the Eulerian budget's own
+  differentiation. Net: two more genuine, partial clues about the regeneration, not a resolved mechanism; a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
