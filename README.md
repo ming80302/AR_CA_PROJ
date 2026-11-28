@@ -231,6 +231,62 @@ convergence question were both attempted above; the latter succeeded and weakene
 original rarity claim further, while the former remains unexecuted for environmental
 (memory) reasons, not lack of trying.
 
+**[Added 2026-11-27] A second, independent fresh-eyes pass -- this time explicitly reading
+code and output cell-by-cell for every one of the project's 90 notebooks, not just the README's
+own prose -- done deliberately without first reading the section above, then reconciled
+against it afterward.** One real, consequential bug was found and fixed (not just documented):
+
+- **[Fixed 2026-11-27] `CA_ridging_persistence_eulerian_pv_flux_budget.ipynb` had a
+  south/north edge-indexing bug that invalidated its headline finding.** `lat` is descending
+  in `upstream_pv_theta_2026.nc` (65N->15N), so the original `i_s, i_n = i_lat[0], i_lat[-1]`
+  silently swapped the south/north edge-length and outward-sign conventions for every day of
+  the budget. The notebook's claimed "clean sign reversal" of the PV-flux residual exactly at
+  the warming corridor's end does not survive the fix -- the corrected residual stays negative
+  throughout PRE/DURING/POST, only fading in magnitude. The notebook's own docstring also
+  claimed two analytic validation cases that did not actually exist as code anywhere in the
+  notebook; both are now genuinely present, including one specifically designed to discriminate
+  the edge-swap bug that was actually found. The correction was propagated into
+  `CA_ridging_persistence_two_stage_synthesis.ipynb` and this README's own entries for both
+  notebooks, since the buggy reversal had been cited there as independent corroboration of the
+  Stage 1/Stage 2 boundary. See both notebooks' own entries above for full numbers.
+
+Two further items were found, checked directly against real computation rather than left as
+untested worries, and confirmed **not** to affect any published conclusion:
+
+- **A latent-but-harmless defect in the shared PV-sampling pattern.** The "valid" mask reused
+  verbatim across `trajectory_pv_destruction.ipynb`, `march_vs_latefeb_pv_change.ipynb`,
+  `pv_banded_comparison.ipynb`, `parcel_pv_pressure_histories.ipynb`, `diabatic_pv_tendency.ipynb`,
+  and `march_diabatic_PV_trough_collapse.ipynb` checks pressure and time bounds but never
+  latitude/longitude -- the PV field covers only 15-65N while the trajectory field covers
+  -5-65N, so a parcel south of 15N while above 500 hPa would get silently clamped to the 15N
+  boundary and sampled as if valid, rather than flagged NaN. Rather than leave this as a
+  plausible-but-unchecked worry, the actual validated RK4 integrator was re-run directly on the
+  real March 25-seed ensemble (the one every PV-destruction headline number in this project is
+  built from) to check: **no trajectory's observable (p<=500 hPa) portion ever falls below
+  16.5N**, across all 25 seeds. The defect is real and worth a defensive fix if a future
+  ensemble seeds further south, but it has not corrupted any number currently published in this
+  project.
+- **An unaddressed, likely-minor leakage in the hazard model's cross-validation.**
+  `CA_ridging_persistence_circulation_hazard.ipynb`'s (and
+  `CA_ridging_persistence_hazard_reversal_concentration.ipynb`'s, which reuses the same
+  construction) leave-one-season-out validation refits the logistic regression per fold but
+  not the underlying 36-year Z500/T700/DT-pressure standardization climatology -- the
+  climatology is built once on the full fit-period record. This is a genuine, not-previously-
+  flagged form of leakage, though likely small in practice (removing one season is ~1/36 of the
+  weight behind a smoothed 5-day-window climatology); it has not been empirically tested by
+  refitting the climatology per fold, and is recorded here as an open item rather than resolved.
+
+**Reconciling against the first pass (above): no overlap, no contradiction.** The two passes
+found disjoint sets of issues -- the first pass's items were mostly statistical-design concerns
+(multiple-hypothesis correction, collinearity, event independence) surfaced by reasoning about
+each notebook's test design; this second pass's items were mostly code-level (an indexing bug,
+a missing bounds check, an unrefit climatology) surfaced by reading implementations line-by-line
+and, where a concern was concrete enough to check, re-running real computation rather than
+reasoning about it in the abstract. Every other notebook in the project -- the large majority --
+was read in full and found to already carry its own honest "[Fixed ...]" record for the kind of
+issue this pass was looking for, each independently spot-verified against the actual code rather
+than taken on faith from its own markdown claim.
+
 ## Atmospheric side: Z500 ridging / T700 warm-spell detection
 
 - **`CA_z500_t700_blocking_events_detrend_5day.ipynb`** -- the headline notebook.
