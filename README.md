@@ -3715,6 +3715,41 @@ Section 8's own numbers.
   confirm or refute representativeness against the Eulerian budget; a genuine reconciliation needs
   trajectories seeded directly on the boundary line itself with a meaningfully longer required lead
   time, not a box-spanning interior grid.
+- **`CA_ridging_persistence_northern_trough_3d_pv_budget.ipynb`** -- *motivation:*
+  `northern_trough_pv_budget.ipynb`'s residual, by construction, only accounts for horizontal
+  (N/S/E/W) edge fluxes at a single 300 hPa level -- vertical advection, true diabatic heating, and
+  numerical error are all lumped into one number. Three structural hypotheses for what that residual
+  reflects had already struck out (wave-activity link: not supported; intrusion cross-section:
+  disconfirmed by formal tracking; back-trajectory reconciliation: negative for a diagnosed reason).
+  Given `northern_trough_trajectory_diabatic.ipynb` already found March's parcels majority-trace to
+  higher-altitude *descending* air, tests the most literal candidate directly: extends the box to a
+  genuine 250-400 hPa pressure volume (bracketing the existing 300 hPa box) and adds the vertical PV
+  flux (omega*PV) through its top/bottom surfaces -- omega borrowed from
+  `trajectory_fields_202602-202604.nc` (not in the PV file), resampled to daily mean. Deliberately not
+  a repeat of `subtropical_trough_pv_budget.ipynb`'s noise-dominated failure: that attempt needed a
+  *derivative* of an already-noisy diagnosed omega field; `omega*PV` at a boundary is just a
+  *product*, structurally identical to the `u*PV`/`v*PV` terms already in use. **Status: finished --
+  strongly supported for March, only partially supported for Late Feb; the first of four structural
+  hypotheses in this sub-thread to land a real, large effect rather than a clean disconfirmation.**
+  Two new code paths (depth integration, vertical flux) were validated against 3 synthetic cases
+  first; the first version of the combined test failed by ~0.17% from its own derivation error (a
+  spatially-uniform synthetic wind does not satisfy *spherical* mass continuity -- meridians converge
+  poleward, so a uniform v leaves a small mass imbalance a flat-plane derivation misses), fixed with
+  a v(lat)=v0/cos(lat) wind and reduced to exact agreement -- caught before trusting any real-data
+  result. On real data, March's residual collapses almost to zero at exactly the two days originally
+  flagged as the headline source signal: March 16 (+3.62 -> +0.81 PVU/day, 77.5% shrinkage), March 17
+  (the regeneration day itself, +1.97 -> -0.008, 99.6% shrinkage -- indistinguishable from zero).
+  Phase-averaged shrinkage: PRE 95.1%, AT 99.6%, POST 83.0%. Late Feb's residual only shrinks by
+  roughly half: Feb 28 (collapse day, +0.73 -> +0.36, 50.3%), March 1 (the sink's actual peak day,
+  -1.97 -> -0.96, 51.3%, same sign, still clearly negative) -- phase-averaged shrinkage 47-63%
+  throughout, never approaching March's near-total collapse. Net: March's "local PV source" was, to
+  good approximation, mislabeled vertical advection of descending high-PV air all along, directly
+  confirming the trajectory notebook's descending-air finding from an independent, non-Lagrangian
+  side; Late Feb's sink retains a real residual vertical advection alone does not explain -- an open
+  target, asymmetric in a meaningful way rather than a loose end. Caveats: omega comes from a
+  different file at different native resolution (hourly, resampled) than the PV/wind fields it is
+  combined with; only 3 levels (250/300/400 hPa) support the pressure integration, the coarsest the
+  existing data allows; single pair of cases, not population-tested.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
