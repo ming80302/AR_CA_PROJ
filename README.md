@@ -3474,6 +3474,41 @@ Section 8's own numbers.
   times vary far more across seeds here (28-715 valid steps) than in prior trajectory work; single
   case-pair, one level, one seed day per case, not population-tested; the PV-sampling lat/lon-mask caveat
   was not re-verified by direct re-integration this time.
+- **`CA_ridging_persistence_northern_trough_vertical_structure.ipynb`** -- *motivation:* every PV
+  diagnostic in this project so far has been single-level -- 300 hPa for the Eulerian budget, whatever
+  pressure a parcel happens to occupy for the trajectory work -- even though `upstream_pv_theta_2026.nc`
+  already has 11 fetched levels (500-50 hPa) unused in this specific way. Proposed and built as a direct
+  alternative to repeating the heating-vs-PV correlation test: does the northern trough's own vertical PV
+  structure show a descending high-PV feature right at March's regeneration, and does the descending
+  trajectories' own PV character (not just their existence) look stratospheric? Two parts, no new fetch:
+  (1) box-mean PV at each of the 11 levels, by day, for both cases (cheap, Eulerian); (2) the same
+  memory-safe trajectory integrator as `northern_trough_trajectory_diabatic.ipynb`, this time skipping
+  theta/vorticity entirely (not testing heating correlation), with the full pressure-vs-PV trace per seed
+  and geographic pressure-longitude cross-sections of the gridded field with trajectory positions
+  overlaid. **Status: finished -- the most visually and physically compelling result in this regeneration
+  sub-thread so far, converging across three independent angles.** (1) March's box-mean PV at 250 hPa
+  jumps from ~4.5 to ~7.0 PVU on days 3-5, with 300 hPa following 1-2 days later (days 6-7) -- elevated PV
+  appearing first aloft, then one level down, consistent with a layer actually descending through the
+  column; Late Feb's own 250/300 hPa columns stay low through its own AT day with no comparable
+  descending-timing pattern. (2) The full pressure-vs-PV trace (not just two endpoint summaries) shows
+  March's descending trajectories clustering tightly at 5-7 PVU -- high and comparatively conserved, the
+  signature of already-stratospheric air -- while Late Feb's own descending subset occupies a lower, more
+  diffuse 1-5 PVU range; this is a difference in the *character* of the descending air, not just how much
+  of each ensemble descends (15/25 March vs. 5/25 Late Feb). (3) Geographic cross-sections at the
+  trough's own latitude (51.5N) show a real, coherent high-PV intrusion around 215-235E on March 15-16,
+  and by March 17 (the regeneration day) the descending trajectory arrival points sit directly at the
+  eastern edge of that same elevated-PV region, with a visible band of 4-5 PVU air extending down to meet
+  them -- a specific, visually compelling spatial-temporal coincidence, not a vague resemblance. Net:
+  sharpens, without fully proving, the prior two notebooks' more ambiguous results -- the local PV source
+  and the kinematic descent finding now have a specific, visible, structurally coherent feature behind
+  them. Caveats: no formal feature-tracking algorithm was applied to confirm the day 15-16 intrusion and
+  the day 17 arrival band are literally the same propagating structure (the natural next upgrade from
+  "visually coincident" to "confirmed"); Late Feb's own cross-section was not shown (a scope choice), so
+  its apparent lack of a comparable intrusion is inferred from Parts 1-2a, not directly visualized; the
+  descending/ascending classification uses a simple |dpressure| > 20 hPa threshold on the same
+  heterogeneous-length trajectories flagged in the prior notebook; the gridded PV field is daily, limiting
+  how finely the 1-2 day descent timing can actually be resolved; single case, one level, one location,
+  not population-tested.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -3774,7 +3809,22 @@ alone would produce).
   turns out to hold in *both* cases, not just March (roughly twice as strong in March, not a clean
   present/absent split). The net-PV comparison this notebook was actually built to resolve, though, is only
   marginal (p=0.0625) -- weaker than either the kinematic finding here or the Eulerian budget's own
-  differentiation. Net: two more genuine, partial clues about the regeneration, not a resolved mechanism; a persistent NW-Pacific
+  differentiation. Net: two more genuine, partial clues about the regeneration, not a resolved mechanism.
+  **[Added 2026-11-27] A follow-up built specifically to examine vertical PV structure -- not another
+  heating correlation -- converged on the most compelling evidence yet.**
+  `CA_ridging_persistence_northern_trough_vertical_structure.ipynb` found, across three independent
+  angles, that March's regenerating trough looks like it is fed by a genuine descending stratospheric
+  intrusion: box-mean PV at 250 hPa rises first (days 3-5), with 300 hPa following 1-2 days later, a
+  level-by-level descending-timing signature Late Feb does not show; March's own descending trajectories
+  carry high, comparatively conserved PV (5-7 PVU, the stratospheric-air signature) while Late Feb's
+  descending subset is lower and more diffuse (1-5 PVU); and a geographic cross-section shows a real,
+  coherent high-PV intrusion near the trough's own longitude on March 15-16 that the descending
+  trajectories' own arrival points sit directly at by March 17, the regeneration day itself. No single
+  piece proves the mechanism on its own (no formal feature-tracking confirms the intrusion and the
+  arrival band are literally one propagating structure), but three different diagnostics now agree in the
+  same direction for March specifically, with Late Feb showing a weaker or absent version of each -- this
+  is now the project's most specific, structurally coherent account of what feeds the regeneration, even
+  though it still falls short of a population-tested, fully proven mechanism; a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
