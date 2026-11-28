@@ -3574,6 +3574,42 @@ Section 8's own numbers.
   trustworthy of the two results and agrees with the tracker regardless; the map panel's cartopy
   projection did not render correctly (a plotting bug, not a data issue -- the printed centroid table
   carries the real evidence); single case, one threshold family, one tracked window.
+- **`CA_ridging_persistence_trough_internal_structure.ipynb`** -- *motivation:* with the external-source
+  hypothesis disconfirmed, the user's own explicit redirection reframed the question as internal: not
+  what approached the trough, but what changed *inside* it. Every prior PV-by-level diagnostic
+  (`northern_trough_vertical_structure.ipynb`) sampled a fixed geographic box, never the tracked
+  object's own centroid, so the trough's actual internal structure had never really been measured.
+  Re-runs `dual_trough_lifecycle.ipynb`'s exact continuity tracker (full Jan-Apr baseline) fresh in
+  this notebook to get both cases' own day-by-day centroids in one place, then tests two new
+  diagnostics at the trough's own tracked position, weighted toward the 2-4 days *approaching* each
+  case's own area/pixel-count minimum (not just the minimum day, where Late Feb's object has already
+  collapsed to 109 px): (1) vertical PV profile at the tracked centroid across all 11 levels: (2)
+  boundary-mean |Z300 gradient| ("edge sharpness") at the tracked object's own mask boundary, a
+  classical measure of resistance to erosion. **A real bug was caught and fixed before any conclusion
+  was drawn**: the first version passed a 2-D cos(latitude) array as `np.gradient`'s longitude-spacing
+  argument, which raises `ValueError: distances must be either scalars or 1d` -- caught via the raw
+  execution log (cell outputs were empty, the now-familiar failure signature), fixed by computing the
+  gradient with scalar equatorial spacing on both axes and applying the convergence correction to the
+  raw zonal gradient afterward. **Status: finished -- a genuine disconfirmation of the internal-
+  structure hypothesis as stated, not a weaker version of it.** In the pre-minimum approach window
+  (the trustworthy part, both tracks large and stable), the two vertical PV profiles are not
+  meaningfully different -- both sit around 5-8 PVU at 300-250 hPa on closely overlapping curves, no
+  sign of March carrying a deeper or more extensive high-PV column. The edge-sharpness result runs
+  **opposite** to the hypothesis: March's boundary gradient declines monotonically across its entire
+  4-day approach (0.477 to 0.220 m/km, i.e. progressively blurring well before its own minimum), while
+  Late Feb's *increases* over the same relative window (0.383 to 0.432 to 0.420 m/km) and only
+  collapses (to 0.198) on its own minimum day, coincident with the object shrinking to 109 px -- Late
+  Feb's trough holds a sharper edge longer than March's does, not the reverse. The one place a real
+  contrast appears is on each case's own minimum day itself, and even there it cuts against the
+  hypothesis: Late Feb's minimum-day profile shows broad, multi-level PV erosion relative to its own
+  prior four days, while March's is level-selective (300-400 hPa holds or strengthens, only the upper
+  column erodes) -- but this comparison is confounded by large (though in-radius) centroid jumps for
+  both cases right at their own minima, raising a real possibility that the "minimum day" object is
+  not cleanly the same feature as the days before it. Net: this sub-thread has now tested an external-
+  source story and two internal-structure stories for the March/Late Feb contrast and found no
+  positive, structurally-grounded explanation for either; the Eulerian PV-budget result
+  (`northern_trough_pv_budget.ipynb`) remains the strongest standing evidence that *something* real
+  distinguishes the two cases, without yet explaining the mechanism behind it.
 - **`CA_ridging_persistence_northern_trough_box_inventory_reconciliation.ipynb`** -- *motivation:*
   `northern_trough_sink_day_trajectory.ipynb`'s conclusion flagged, but never directly tested, the
   biggest open gap in this sub-thread: the Eulerian budget's flux-convergence residual
@@ -3947,6 +3983,20 @@ alone would produce).
   pooled-event null) -- though the pathway's *persistence* across the specific gaps between
   episodes was unremarkable (62nd percentile), so this is a real but more modest signal than
   first stated, not as clean a "persistent background moisture conveyor" story.
+  **[Added 2026-11-27] A direct test of internal trough structure (at the tracked centroid, not a
+  fixed box, and weighted toward the days approaching each case's own minimum) also disconfirms,
+  and the edge-sharpness result runs opposite to expectation.**
+  `CA_ridging_persistence_trough_internal_structure.ipynb` found no meaningful difference between
+  March's and Late Feb's vertical PV profile at the trough's own tracked centroid during the
+  pre-minimum approach window, and found March's own boundary-gradient "edge sharpness" *declines*
+  monotonically across its 4-day approach to minimum (0.477 to 0.220 m/km) while Late Feb's
+  *increases* over the same relative window (0.383 to 0.432 m/km), only collapsing abruptly on its
+  own minimum day -- the reverse of a "March stays structurally coherent" story. Combined with
+  `dt_pressure_intrusion_tracking.ipynb`'s disconfirmation of the external-source hypothesis, this
+  sub-thread has now tested an external-source story and two internal-structure stories for the
+  March/Late Feb contrast and found no positive, structurally-grounded mechanism for either; the
+  Eulerian PV-budget differentiation (`northern_trough_pv_budget.ipynb`) remains the strongest
+  standing evidence that something real distinguishes the two cases, without yet explaining why.
 - **Ruled out (quantified, wrong direction):** a visually-flagged North Pacific subpolar cool
   patch (55-62N, 170-220E) is real and is this thread's first genuine March-vs-Late-Feb
   separator in the SST/background-state sub-thread (March -1.39 sanom vs. Late Feb's -0.35) --
