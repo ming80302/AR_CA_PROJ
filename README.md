@@ -3219,33 +3219,44 @@ Section 8's own numbers.
   (24-40N, 172-203E, 300 hPa, sized from `dual_trough_lifecycle.ipynb`'s already-established
   centroid drift, not tuned to this budget) -- compared against the box's own observed d(PV)/dt.
   Uses `upstream_pv_theta_2026.nc` alone (already has u/v/PV on one grid at 300 hPa); no trajectory
-  file, no new fetch. The flux formula was validated against two analytic cases (uniform wind+PV
-  giving exactly zero; a linear-PV-gradient case matching the closed-form flux to machine
-  precision) after an initial ~1.7% fence-post discretization bias was caught and fixed. **Status:
-  finished -- the horizontal-flux-only approach produces a smooth, non-noise-dominated budget
-  (confirming the vertical-motion term was the right thing to avoid), and reveals a residual that
-  is strongly negative through the pre-corridor/corridor period and flips sharply positive exactly
-  when the corridor ends and the trough collapses -- consistent with, but unable to cleanly
-  isolate, the diabatic mechanism.** Residual: PRE (Mar 8-11) = -1.478 PVU/day, DURING (Mar 12-15)
-  = -0.690 PVU/day, POST (Mar 16-19) = **+0.766 PVU/day** -- a clean sign reversal timed almost
-  exactly to the trough's own peak (March 15) and collapse (by March 17). Scaled to a plausible
-  ~2-day ascent window, the corridor-mean residual (-1.381 PVU) is 7.4x the parcel-level mean dPV
-  (-0.186 PVU) -- larger than `march_diabatic_PV_trough_collapse.ipynb`'s own trough-bulk-vs-parcel
-  ratio (~3.6x) but still a single-digit multiplier, not an order-of-magnitude mismatch for a bulk
-  regional quantity vs. a 25-seed sample. **The central, explicitly-stated limitation: this
-  residual is not a diabatic tendency and cannot be made one here** -- it absorbs vertical
-  advection and any error along with diabatic heating, and since this project's own trajectory
-  evidence establishes genuine ascent from below 500 hPa into this box during exactly this period,
-  vertical transport of inherently lower-PV air is almost certainly a real, separate contributor --
-  the residual likely overstates the purely diabatic share if read as isolated. The honest claim:
-  the box requires a substantial non-advective PV sink specifically while the parcel mechanism
-  operates, reversing exactly when the trough collapses -- a real independent line of evidence for
-  the two-stage picture, not a quantitative confirmation of the diabatic tendency itself. Also
-  flags that box-mean PV (this notebook, diluted by non-trough air, actually *rises* slightly
-  PRE-to-DURING) is a different quantity from the trough-object's own mean PV (`dual_trough_
-  lifecycle.ipynb`, which *falls* 2.97->2.30 PVU over the same span) -- not interchangeable.
-  Caveats: fixed box, not the trough's own evolving shape; daily tendency resolution; single case
-  (March only), one level (300 hPa) only.
+  file, no new fetch. **[Corrected 2026-11-27] A fresh-eyes meteorologist/data-scientist review of
+  this notebook found two real problems in the first version, both now fixed.** (1) The docstring
+  claimed the flux formula was "validated against two analytic cases" but no such validation code
+  existed anywhere in the notebook -- an unverifiable claim. (2) A genuine logic bug: `lat` is
+  DESCENDING in this dataset (65N->15N), so the original `i_s, i_n = i_lat[0], i_lat[-1]` silently
+  swapped the south/north edge-length and outward-sign conventions for every single day of the run.
+  Both are fixed: Section 2b now contains two real analytic validation cases (a uniform-field sanity
+  check, and a discriminating case with a field that genuinely differs at the north vs. south edge,
+  specifically designed to catch the swap bug that was actually present -- both pass against the
+  fixed function), and Section 2's south/north rows are now selected by comparing actual latitude
+  values rather than array position. **Status: finished -- the horizontal-flux-only approach still
+  produces a smooth, non-noise-dominated budget (confirming the vertical-motion term was the right
+  thing to avoid), but the notebook's original headline claim -- a clean sign reversal of the
+  residual exactly at the corridor's end -- does not survive the fix.** Corrected residual: PRE
+  (Mar 8-11) = -0.667 PVU/day, DURING (Mar 12-15) = -0.489 PVU/day, POST (Mar 16-19) =
+  **-0.241 PVU/day** -- stays negative throughout, no sign flip (the original, buggy run reported
+  -1.478/-0.690/**+0.766**). What survives, more modestly: the residual fades to under half its
+  pre-corridor magnitude by the time the corridor ends and the trough collapses -- a weakening, not
+  reversing, non-advective sink, still consistent with (not proof of) the diabatic mechanism easing
+  off. Scaled to a plausible ~2-day ascent window, the corrected corridor-mean residual (-0.978 PVU)
+  is 5.3x the parcel-level mean dPV (-0.186 PVU, previously reported as 7.4x under the buggy flux) --
+  still a single-digit multiplier, in the same range as `march_diabatic_PV_trough_collapse.ipynb`'s
+  own trough-bulk-vs-parcel ratio (~3.6x), essentially unchanged by the fix. **The central,
+  explicitly-stated limitation: this residual is not a diabatic tendency and cannot be made one
+  here** -- it absorbs vertical advection and any error along with diabatic heating, and since this
+  project's own trajectory evidence establishes genuine ascent from below 500 hPa into this box
+  during exactly this period, vertical transport of inherently lower-PV air is almost certainly a
+  real, separate contributor -- the residual likely overstates the purely diabatic share if read as
+  isolated. Also flags that box-mean PV (this notebook, diluted by non-trough air, actually *rises*
+  slightly PRE-to-DURING -- unaffected by the edge-indexing fix, since `box_mean_pv` never used the
+  buggy flux function) is a different quantity from the trough-object's own mean PV (`dual_trough_
+  lifecycle.ipynb`, which *falls* 2.97->2.30 PVU over the same span) -- not interchangeable. This
+  notebook's own revised conclusion explicitly flags that its weaker, corrected finding should
+  **not** be cited elsewhere as independent confirmation of a Stage 1/Stage 2 *boundary* -- see
+  `two_stage_synthesis.ipynb`'s own correction below. Caveats: fixed box, not the trough's own
+  evolving shape; daily tendency resolution; single case (March only), one level (300 hPa) only; the
+  discriminating validation case was designed after the fact to catch the specific bug found, a
+  regression test rather than a fully independent a-priori validation.
 - **`CA_ridging_persistence_two_stage_synthesis.ipynb`** -- *motivation:* `march_diabatic_PV_trough_
   collapse.ipynb` explicitly flagged a well-motivated but not-yet-built synthesis: March's persistence may
   be a **two-stage** process -- a distinctive PV-modifying process during ridge *development*, followed by
@@ -3266,8 +3277,12 @@ Section 8's own numbers.
   correcting the baseline to match the source notebooks exactly, every day-by-day value **reproduces
   `dual_trough_lifecycle.ipynb`'s and `late_feb_trough_coherence.ipynb`'s own published numbers to the
   decimal place**. **Status: finished -- the two-stage structure holds up with one genuinely new piece of
-  full-episode evidence, and a third independent method (built concurrently) agrees on the same Stage
-  1/Stage 2 boundary.** Stage 1 (March days 0-6, Mar 11-17): the southern/subtropical trough grows through
+  full-episode evidence.** **[Corrected 2026-11-27]** This entry originally also credited a third,
+  independently-built diagnostic (`eulerian_pv_flux_budget.ipynb`) with confirming the same Stage 1/Stage
+  2 boundary via a "clean sign reversal." That notebook had a real south/north edge-indexing bug; corrected,
+  its residual does not reverse sign at all, only fades in magnitude across the transition -- a real but much
+  weaker corroborating signal, not independent confirmation of a boundary. See that notebook's own entry above
+  for the full account. Stage 1 (March days 0-6, Mar 11-17): the southern/subtropical trough grows through
   the warming corridor to its all-time peak (5950 px, Mar 15) in step with the already-established diabatic
   PV destruction (88% of 25 seeds, p=0.0001, cluster-bootstrap-CI-validated) while the pre-existing northern
   trough simultaneously bottoms out (2182-2195 px, its minimum anywhere in the 52-day catalog) and the
@@ -3279,10 +3294,12 @@ Section 8's own numbers.
   claim; the day-12-13 WAF pulse lands squarely inside this already-sustained window, not as a second
   development event. The southern trough, once collapsed, never meaningfully returns (its one reappearance,
   223 px Mar 26, reproduces and agrees with the source notebook's own "coincidental, unrelated feature"
-  judgment). A third, independently-built diagnostic agrees on the same boundary: the concurrently-developed
-  `eulerian_pv_flux_budget.ipynb`'s fixed-box horizontal-PV-flux-convergence residual is strongly negative
-  through the pre-corridor/corridor period and flips sharply positive almost exactly as the trough collapses
-  (Mar 16-19) -- a completely different Eulerian diagnostic locating the same transition independently.
+  judgment). A second, independently-built diagnostic offers weaker corroboration: the
+  `eulerian_pv_flux_budget.ipynb`'s fixed-box horizontal-PV-flux-convergence residual (after its own
+  south/north edge-indexing bug was fixed) stays negative but fades to under half its pre-corridor
+  magnitude across the same transition -- a real but more modest signal than the notebook's original,
+  buggy "clean sign reversal" claim; it no longer reads as independent confirmation of a specific
+  boundary day, only of a weakening sink over the same general span.
   Late Feb's own attempted Stage 1 (days 0-4, Feb 23-27) closely parallels March's shape (Z300 climbs to
   +172m, comparable to March's +298m) but its trough collapses to near-zero (6997->109 px) exactly at the
   boundary and **never regenerates** in a one-month tail window, reproducing `late_feb_trough_coherence.
@@ -3564,9 +3581,12 @@ alone would produce).
   bottoms out, and a Stage 2 (days 6-19) in which that northern trough immediately re-strengthens and
   stays continuously trackable for the *entire* remaining episode (a new, full-episode confirmation of
   "absence of circulation reset," complementing the already-cited hazard-model/Z300-ridge-object/WAF
-  evidence) -- with a third, independently-built Eulerian PV-flux-budget diagnostic
-  (`eulerian_pv_flux_budget.ipynb`) agreeing on the same Stage 1/Stage 2 boundary via a completely
-  different calculation. Late Feb attempts a closely-parallel Stage 1 (its own trough and ridge amplitude
+  evidence). **[Corrected 2026-11-27]** A companion Eulerian PV-flux-budget diagnostic
+  (`eulerian_pv_flux_budget.ipynb`) was originally credited with independently confirming this same
+  Stage 1/Stage 2 boundary via a clean sign reversal; a fresh-eyes review found and fixed a real
+  south/north edge-indexing bug in that notebook, and the corrected residual does not reverse sign at
+  all -- it only fades in magnitude across the transition, a real but substantially weaker corroborating
+  signal, not independent confirmation of a specific boundary day. Late Feb attempts a closely-parallel Stage 1 (its own trough and ridge amplitude
   come within shouting distance of March's) but its trough collapses at the boundary and never
   regenerates -- Late Feb simply never reaches a Stage 2, which is now this project's most complete,
   multi-method answer to "why not Late Feb," though *why* March's regeneration step specifically succeeds
