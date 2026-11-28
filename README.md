@@ -3610,6 +3610,48 @@ Section 8's own numbers.
   positive, structurally-grounded explanation for either; the Eulerian PV-budget result
   (`northern_trough_pv_budget.ipynb`) remains the strongest standing evidence that *something* real
   distinguishes the two cases, without yet explaining the mechanism behind it.
+- **`CA_ridging_persistence_trough_regeneration_population.ipynb`** -- *motivation:* every result in
+  the northern-trough sub-thread, including the real differentiating ones, is a comparison of
+  exactly two episodes. `trough_coherence_population.ipynb` already tested trough-object
+  *coherence/persistence* (days found, mean displacement) at population scale and found it does not
+  predict duration. This notebook tests a conceptually different property specific to this
+  sub-thread's own finding -- not whether a trough is present, but whether it collapses and
+  rebounds, since March's own trough contracts then roughly triples in one day while Late Feb's
+  collapses to 109 px and is never reacquired. Reuses `trough_coherence_population.ipynb`'s
+  `nearest_component`/`trough_object_for_day` tracker verbatim (same fixed 45N/205E reference,
+  20-degree seed radius with 5-day onset fallback, 12-degree max jump, fixed 10-day post-onset
+  window -- deliberately not scaled to each episode's own duration, to avoid leaking the predicted
+  quantity into the predictor's own measurement window), adding only a new per-day pixel-count
+  series and a `rebound_fraction` feature (largest pixel-count in the `L` days after the window's
+  own minimum, divided by the window's own max -- normalized by the window max rather than the
+  minimum itself, since a tiny minimum like Late Feb's 109 px would make a minimum-denominator
+  ratio blow up or be ill-defined), swept over `L` in {1, 2, 3}, applied to the same 48-event
+  1990-2026 Z500 catalog. **Status: finished -- validates exactly against both known cases, but
+  regeneration does not predict duration at population scale either, joining trough coherence as a
+  second northern-trough tracking property that fails to generalize.** Validation reproduces the
+  exact per-day series already established in `trough_internal_structure.ipynb` for both cases
+  before any new conclusion was drawn. Population-wide (fit-period n=46 of 48, two episodes
+  excluded for never finding a trackable trough): `rebound_fraction` vs. duration is essentially
+  flat at every lag -- rho=+0.023 (L=1, p=0.882), +0.034 (L=2, p=0.823), +0.084 (L=3, p=0.581),
+  all 90% CIs straddling zero, and leave-one-season-out sign stability only emerges at L=3 (0/29
+  flips, still negligible in magnitude) after being unstable at L=1 (7/29) and L=2 (4/29). A
+  secondary threshold-based boolean version agrees: 24-35% of fit-period episodes qualify as
+  "regenerated," and its correlation with duration is weak and wrong-signed at every L, mirroring
+  `trough_coherence_population.ipynb`'s own wrong-signed `trough_days_found` result. March's own
+  score is a genuine, substantial outlier (87th-93rd percentile), visible in the scatter plot as
+  the record's single longest episode sitting near the top of the rebound-fraction axis too -- but
+  several short-duration fit-period episodes cluster at equally high rebound fractions, and several
+  episodes spanning the full duration range sit at rebound_fraction=0 exactly like Late Feb, so the
+  individual contrast does not translate into a population relationship. Net: joins `gap_days`,
+  early DT-pressure slope, `recovery_rate`, and trough coherence as this project's fifth
+  clean-looking two-case lead that substantially weakens or disappears at population scale --
+  March's regeneration was real and genuinely distinguished it from Late Feb on every diagnostic
+  applied to these two cases specifically, but it is not, on its own, a property that explains why
+  some CA ridging episodes persist far longer than others across the 36-year record. Caveats: the
+  fixed reference point and threshold are inherited, not re-derived for this specific test; the
+  fixed 10-day window makes regeneration after day 9 invisible to this metric by construction for
+  longer episodes; n=46 rules out a strong population relationship but not a weak one with full
+  confidence.
 - **`CA_ridging_persistence_northern_trough_box_inventory_reconciliation.ipynb`** -- *motivation:*
   `northern_trough_sink_day_trajectory.ipynb`'s conclusion flagged, but never directly tested, the
   biggest open gap in this sub-thread: the Eulerian budget's flux-convergence residual
@@ -3997,6 +4039,19 @@ alone would produce).
   March/Late Feb contrast and found no positive, structurally-grounded mechanism for either; the
   Eulerian PV-budget differentiation (`northern_trough_pv_budget.ipynb`) remains the strongest
   standing evidence that something real distinguishes the two cases, without yet explaining why.
+  **[Added 2026-11-28] A population-scale test of the regeneration pattern itself -- not mere
+  trough presence, which `trough_coherence_population.ipynb` already ruled out -- also fails to
+  generalize.** `CA_ridging_persistence_trough_regeneration_population.ipynb` built a
+  `rebound_fraction` metric (collapse-then-rebound in trough object area, normalized by the
+  tracking window's own peak) on top of the same validated auto-seeded tracker, applied across all
+  48 Z500 episodes in the 1990-2026 record. March's own score is a genuine outlier (87th-93rd
+  percentile), but population-wide the correlation with episode duration is flat and
+  non-significant at every lag tested (rho=+0.02 to +0.08, all p>0.5), and a threshold-based
+  "regenerated" boolean is weak and wrong-signed, mirroring trough coherence's own wrong-signed
+  result. This is now the fifth clean two-case lead in this project (after `gap_days`, early
+  DT-pressure slope, `recovery_rate`, and trough coherence) to substantially weaken or disappear at
+  population scale -- the regeneration finding is real for March specifically, but is not a
+  property that explains persistence duration across the historical record more broadly.
 - **Ruled out (quantified, wrong direction):** a visually-flagged North Pacific subpolar cool
   patch (55-62N, 170-220E) is real and is this thread's first genuine March-vs-Late-Feb
   separator in the SST/background-state sub-thread (March -1.39 sanom vs. Late Feb's -0.35) --
