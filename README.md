@@ -3682,6 +3682,41 @@ Section 8's own numbers.
   did not measure the right thing. A genuine population test of this lead needs a box that
   re-centers daily on the continuity-tracked centroid (not a single static box per episode) -- a
   real follow-up build, not a quick patch, not yet done.
+- **`CA_ridging_persistence_pv_budget_moving_box_population.ipynb`** -- *motivation:* builds the
+  moving-box follow-up the static-auto-box notebook explicitly left undone: a box that re-centers
+  daily on the continuity-tracked centroid rather than staying fixed at the seed day's position.
+  Addresses a real control-volume subtlety directly rather than glossing over it -- a box that
+  translates day to day needs its own motion subtracted from the edge-normal wind before computing
+  flux (the standard moving-control-volume/Galilean correction), or part of the apparent residual
+  would just be an artifact of the box moving through a PV gradient, not real flux through the
+  edges. Days after the tracker loses the object freeze the box at its last known position (zero
+  box velocity during the freeze), the same convention the original fixed-box notebook implicitly
+  used. Written after `northern_trough_3d_pv_budget.ipynb` (a concurrent-session notebook) found
+  that March's horizontal-only residual mostly collapses once vertical advection is accounted for
+  -- so this notebook's conclusion is framed as testing whether net local PV change near the
+  trough's own minimum predicts duration, not literally "a non-advective PV source," since the
+  latter framing is now known to be mostly wrong for March specifically. **Status: finished --
+  validation partially succeeds (a real improvement over the static box), population-wide result is
+  null, joining the other northern-trough structural tests.** March's own validation reproduces the
+  hand-placed box's result well (day-5 residual +3.710 vs. the original +3.62), confirming the
+  Galilean correction works for a genuinely-translating tracked object (box velocity reaches
+  -12.07/+2.75 m/s on its fastest-moving days). Late Feb's validation does not match the original
+  finding, for a diagnosable reason distinct from the static box's complete miss: the continuity
+  tracker follows Late Feb's object as it drifts from 42.3N (day 0) to 31.6-38.8N (days 2-5) --
+  well south of the hand-placed box's own 46-58N range -- so the auto-tracked "northern trough" may
+  not be the same physical feature the original case study characterized, for this specific
+  episode. Population-wide (fit-period n=46): rho=+0.029 (p=0.846), 90% CI=[-0.222, +0.290], LOSO
+  range [-0.051, +0.110], 3/29 sign flips -- flat, no relationship. March remains a genuine outlier
+  (98th percentile, visibly isolated in the scatter plot as both the longest episode and near the
+  highest residual), but the rest of the fit-period cloud shows no trend. This is now the sixth
+  northern-trough structural/kinematic property tested at population scale (after coherence,
+  regeneration, and the invalid static-box attempt) to show no relationship with duration -- and
+  given the concurrent 3D-budget finding that this horizontal-only quantity is mostly not a real
+  non-advective source for March anyway, this null is the less surprising, more expected outcome,
+  not a new disconfirmation. Caveats: the Late Feb tracker-drift issue limits confidence in that
+  specific validation case; box size and the 45N/205E reference are inherited, not re-derived; the
+  box-velocity estimate uses simple forward/backward differences, not smoothed, which could add
+  noise on days the tracked position jumps between distinct candidate objects.
 - **`CA_ridging_persistence_northern_trough_box_inventory_reconciliation.ipynb`** -- *motivation:*
   `northern_trough_sink_day_trajectory.ipynb`'s conclusion flagged, but never directly tested, the
   biggest open gap in this sub-thread: the Eulerian budget's flux-convergence residual
@@ -4131,6 +4166,22 @@ alone would produce).
   that measured the wrong region, caught before being trusted, not a test that measured the right
   thing and found nothing. The PV-budget-residual lead itself remains untested at population scale,
   pending a version of this box that re-centers daily on the tracked centroid.
+  **[Added 2026-11-28] That moving-box version was built next, with a Galilean (box-velocity)
+  correction to keep the flux budget valid for a translating control volume -- it validates far
+  better than the static box, but still finds no population-level relationship.**
+  `CA_ridging_persistence_pv_budget_moving_box_population.ipynb` re-centers the box daily on the
+  continuity-tracked centroid (frozen at its last known position once the object is lost) and
+  subtracts the box's own translation velocity from the edge-normal wind before computing flux --
+  the standard correction needed so a moving box's apparent residual does not just reflect the box
+  passing through a PV gradient. March's validation now reproduces the hand-placed box's own result
+  well (+3.710 vs. the original +3.62 PVU/day); Late Feb's does not, for a diagnosable reason (the
+  tracker follows its object drifting from 42N to 32-39N over the window, likely a different
+  feature than the hand-placed box characterized). Population-wide: rho=+0.029 (p=0.846, n=46,
+  fit-period), flat, no relationship -- March remains a genuine 98th-percentile outlier with no
+  population trend around it. Given the concurrent `northern_trough_3d_pv_budget.ipynb` finding that
+  this horizontal-only quantity is mostly not a real non-advective source for March in the first
+  place (it collapses once vertical advection is added), this null is the expected, unsurprising
+  outcome, not a new disconfirmation of a lead that was never quite what it looked like.
 - **Ruled out (quantified, wrong direction):** a visually-flagged North Pacific subpolar cool
   patch (55-62N, 170-220E) is real and is this thread's first genuine March-vs-Late-Feb
   separator in the SST/background-state sub-thread (March -1.39 sanom vs. Late Feb's -0.35) --
