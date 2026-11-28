@@ -3652,6 +3652,36 @@ Section 8's own numbers.
   fixed 10-day window makes regeneration after day 9 invisible to this metric by construction for
   longer episodes; n=46 rules out a strong population relationship but not a weak one with full
   confidence.
+- **`CA_ridging_persistence_pv_budget_residual_population.ipynb`** -- *motivation:* two structural
+  properties of the northern trough (coherence, regeneration) have now failed to generalize at
+  population scale; the one result that still stands is not geometric at all --
+  `northern_trough_pv_budget.ipynb`'s Eulerian flux-convergence residual, a real local
+  non-advective PV source bracketing March's regeneration that Late Feb's equivalent window lacks.
+  This notebook attempts to test that specific lead across the full 48-event record, auto-centering
+  a box of the same size as the original hand-placed one (12 degrees lat x 14 degrees lon) on each
+  episode's own seed-day centroid from the already-validated tracker, then testing whether a
+  residual peak within the 3 days bracketing each episode's own area-minimum day
+  (`peak_residual_near_min`) predicts duration. No new fetch (`upstream_pv_theta_<year>.nc`, PV/u/v
+  at 11 levels, already fetched for the full 1990-2026 record). **Status: inconclusive, not a
+  disconfirmation -- the validation step caught a real design flaw before the population number
+  could be trusted, exactly the discipline this is supposed to catch.** Validating against both
+  known cases revealed the auto-centered box does not reproduce the hand-placed box's own finding,
+  and the reason is directly diagnosable: the box is centered on each episode's own day-0 centroid
+  and held static, but March's own trough object is not stationary -- it moves from (56.35N,
+  226.24E) on day 0 to (59.57N, 211.82E) by day 5 (7.4 degrees west of the auto-box's own edge) and
+  to (51.54N, 207.60E) by day 6, the regeneration day itself, well outside the box altogether. The
+  auto-box's residual at these two days is strongly *negative* (-6.89, -1.52 PVU/day), the opposite
+  sign from the hand-placed box's own +3.62/+1.97 finding, because by day 5-6 it is measuring a
+  different region entirely, not the one the regeneration actually happens in. Both validation
+  cases are affected (Late Feb's auto-box center, 42.34N/219.88E, is similarly displaced from the
+  hand-placed box's own ~52N/209E center), so the population-wide number computed here (rho=-0.079,
+  p=0.600, n=46) is not reported as a real test of the lead -- it measures the wrong region for at
+  least the two cases where ground truth is known, and there is no reason the other 46 are exempt.
+  Net: this is explicitly NOT added to this project's list of leads that die at population scale --
+  that list is reserved for tests that measured the right thing and still found nothing; this one
+  did not measure the right thing. A genuine population test of this lead needs a box that
+  re-centers daily on the continuity-tracked centroid (not a single static box per episode) -- a
+  real follow-up build, not a quick patch, not yet done.
 - **`CA_ridging_persistence_northern_trough_box_inventory_reconciliation.ipynb`** -- *motivation:*
   `northern_trough_sink_day_trajectory.ipynb`'s conclusion flagged, but never directly tested, the
   biggest open gap in this sub-thread: the Eulerian budget's flux-convergence residual
@@ -4052,6 +4082,20 @@ alone would produce).
   DT-pressure slope, `recovery_rate`, and trough coherence) to substantially weaken or disappear at
   population scale -- the regeneration finding is real for March specifically, but is not a
   property that explains persistence duration across the historical record more broadly.
+  **[Added 2026-11-28] An attempt to test the one lead that had NOT yet failed at population
+  scale -- the Eulerian PV-budget residual -- came back inconclusive rather than confirming or
+  disconfirming, because its own validation step caught a real box-design flaw first.**
+  `CA_ridging_persistence_pv_budget_residual_population.ipynb` auto-centered a box on each
+  episode's own seed-day centroid to scale the hand-placed-box PV-budget-residual diagnostic to
+  all 48 episodes, but validating against the two known cases first showed the auto-box does not
+  reproduce the hand-placed box's own finding -- it reverses it (March's auto-box residual is
+  strongly negative at the regeneration day, not positive) because March's trough object moves
+  10+ degrees of longitude over its own lifecycle and a box fixed at its day-0 position no longer
+  contains the object by the time regeneration happens. Unlike every other population test in this
+  thread, this one is explicitly not counted as a lead that failed to generalize -- it is a test
+  that measured the wrong region, caught before being trusted, not a test that measured the right
+  thing and found nothing. The PV-budget-residual lead itself remains untested at population scale,
+  pending a version of this box that re-centers daily on the tracked centroid.
 - **Ruled out (quantified, wrong direction):** a visually-flagged North Pacific subpolar cool
   patch (55-62N, 170-220E) is real and is this thread's first genuine March-vs-Late-Feb
   separator in the SST/background-state sub-thread (March -1.39 sanom vs. Late Feb's -0.35) --
