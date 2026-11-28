@@ -110,6 +110,9 @@ def extract_an_sfc_var(year, varcode, varname, out_name):
         if not flnms:
             print(f'WARNING: no files found for {yyyymm} ({varcode})')
             continue
+        assert len(flnms) == 1, (
+            f'expected exactly one monthly file for {yyyymm} ({varcode}), found {len(flnms)}: {flnms}'
+        )
         with xr.open_dataset(flnms[0], engine='netcdf4') as ds:
             da = ds[varname].sel(
                 latitude=slice(LAT_N, LAT_S),

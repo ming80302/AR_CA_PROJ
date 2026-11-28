@@ -94,6 +94,8 @@ def extract_var(varcode, grid, varname, out_name):
             if START_DATE <= d <= END_DATE:
                 kept.append((f, yyyymmdd))
         if not kept:
+            print(f'WARNING: {len(flnms)} file(s) found for {yyyymm} ({varcode}) but none fall '
+                  f'within [{START_DATE.date()}, {END_DATE.date()}] -- 0 days kept for this month')
             continue
         tasks = [(f, varname) for f, _ in kept]
         with ProcessPoolExecutor(max_workers=8) as ex:

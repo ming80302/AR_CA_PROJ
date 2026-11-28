@@ -10,7 +10,7 @@
 
 #PBS -N get_upstream_pv_theta
 #PBS -A P66770001
-#PBS -l select=1:ncpus=8
+#PBS -l select=1:ncpus=8:mem=64GB
 #PBS -l walltime=08:00:00
 #PBS -q casper
 #PBS -J 1990-2025

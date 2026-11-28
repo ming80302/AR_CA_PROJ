@@ -3987,6 +3987,23 @@ fetch scripts as PBS job arrays (one task per water year) on Casper.
 full 1990-2025 record (36 years, ~15 GB total, confirmed on a real run); 2026 was fetched once
 separately, predating the array.
 
+**[Fixed 2026-11-27]** A fresh-eyes software-engineering review found all 7 `job_array_get_*.pbs`
+scripts relied entirely on Casper's per-core memory default with no explicit `mem=` request --
+inconsistent with this project's own documented OOM lesson (`job_execute_notebook.pbs`/
+`job_execute_back_trajectory.pbs`'s header comments), which explicitly request memory for exactly
+that reason. All 7 now request an explicit, conservative (not empirically re-profiled) memory
+amount scaled to their own `ncpus`. The same review found `job_array_get_precip_sf_ca.pbs` and
+`job_array_get_z500_t700_ca.pbs` (the two oldest array scripts) activated the shared conda
+environment by bare name (`conda activate claude_test`) instead of the full path every other job
+script uses -- a real risk of silently resolving a different environment depending on conda's own
+search config; both now match the full-path convention. The two notebook-execution job scripts
+also now set `TMPDIR` for consistency with every fetch-array script (previously only the fetch
+scripts did). None of the array scripts check exit codes across array indices after completion --
+`check_array_logs.sh <job_name_prefix> <first_year> <last_year>` (new) greps each expected
+per-year log for missing files or common failure signatures (traceback, killed/OOM, an empty-fetch
+warning) and reports both separately, a lightweight substitute for manually scanning 36-37 logs by
+hand.
+
 ## Running the notebooks
 
 Execute with the `my_npl2026a` kernel, e.g.:

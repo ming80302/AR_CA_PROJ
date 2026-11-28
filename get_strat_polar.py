@@ -130,9 +130,18 @@ def main():
     # a 36-year pull), this would silently mislabel every U-derived series with the wrong
     # calendar dates, with no error raised (same bug class check_day_strs_match exists to
     # catch elsewhere in this project, e.g. get_z500_t700_ca.py/get_upstream_pv_theta.py).
-    # Each variable now gets its own time index built from its own day list, and the two are
-    # combined via an outer-join xr.merge (aligns by actual date, not by position) after an
-    # explicit mismatch check.
+    # Each variable now gets its own time index built from its own day list -- fixing the
+    # original bug (dates are now correctly matched by calendar day, not position), verified
+    # with a synthetic mismatched-date test. [Fixed 2026-11-27] This comment previously claimed
+    # the two variables are combined via "an outer-join xr.merge," which is not what the code
+    # below does and overstated what's retained: `out` is built via sequential item assignment
+    # (`out[name] = dataarray`), not xr.merge. The FIRST variable assigned below (U) fixes the
+    # dataset's own time axis; Z (assigned after) is then silently reindexed onto U's axis --
+    # any date present only in Z's own day list is dropped entirely (not NaN-padded and kept,
+    # the way a true outer join would), while a date present only in U's day list surfaces as
+    # NaN for the Z-derived variables instead. check_day_strs_match (next line) only prints a
+    # warning on a count/date mismatch -- it does not raise or otherwise stop a drop from
+    # happening, so a mismatch is visible to a human reading the log, not prevented.
     check_day_strs_match(all_strs)
     z_time = pd.to_datetime(all_strs['Z'], format='%Y%m%d')
     u_time = pd.to_datetime(all_strs['U'], format='%Y%m%d')

@@ -36,6 +36,15 @@
 #   combined_sierra_stations.csv        -- id, name, lat, lon, elev_ft, source
 #   combined_sierra_swe_wy1990-2026.csv -- long-format: station_id, date,
 #     swe_mm, source, duration
+#
+# Note: combined_sierra_swe_wy1990-2026.csv is NOT guaranteed unique on
+# (station_id, date) -- a CDEC station that reports both a daily sensor
+# reading ('D') and a manual survey ('M') on the same calendar date produces
+# two rows for that station-day, differing only in `duration`. This is
+# intentional (the column exists precisely so a downstream consumer can tell
+# the two apart), not a bug, but a consumer that assumes one row per
+# station-day will silently double-count SWE on any such date -- group/filter
+# by `duration` first if that matters for your use case.
 
 import pandas as pd
 

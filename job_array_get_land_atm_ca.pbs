@@ -9,7 +9,7 @@
 
 #PBS -N get_land_atm_ca
 #PBS -A P66770001
-#PBS -l select=1:ncpus=4
+#PBS -l select=1:ncpus=4:mem=32GB
 #PBS -l walltime=01:00:00
 #PBS -q casper
 #PBS -J 1990-2025

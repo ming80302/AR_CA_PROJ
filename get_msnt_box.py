@@ -47,7 +47,8 @@ LON_E = SIERRA_LON_E - 360.0
 # [Fixed 2026-11-26] was '2026-05-31', the same stale value get_snotel_box.py's own
 # END_DATE was fixed from (commit 42d0e8f) -- that fix never propagated to this sibling
 # script, silently truncating two months of post-melt recovery data for the southern
-# Sierra (MSNT) network specifically. Deferred: re-fetch not yet run.
+# Sierra (MSNT) network specifically. Re-fetch has since been run: msnt_box_swe_wy1990-2026.csv
+# now carries data through 2026-07-31.
 BEGIN_DATE = '1989-10-01'
 END_DATE = '2026-07-31'
 

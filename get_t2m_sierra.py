@@ -54,6 +54,7 @@ def main():
         if not flnms:
             print(f'WARNING: no files found for {yyyymm}')
             continue
+        assert len(flnms) == 1, f'expected exactly one monthly file for {yyyymm}, found {len(flnms)}: {flnms}'
         with xr.open_dataset(flnms[0], engine='netcdf4') as ds:
             da = ds.VAR_2T.sel(
                 latitude=slice(LAT_N, LAT_S),

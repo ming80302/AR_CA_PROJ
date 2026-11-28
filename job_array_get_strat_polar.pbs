@@ -6,11 +6,16 @@
 ### precedes and helps explain California ridging persistence. A single test
 ### year (2026) ran interactively first (~8 min, physically sensible values,
 ### including a visible final-warming transition into April) before
-### committing to the full array.
+### committing to the full array. Unlike job_array_get_upstream_wavenumber.pbs
+### (which explicitly excludes its own already-tested year from the array),
+### this array intentionally re-includes 2026 (1990-2026, not 1990-2025) for
+### simplicity -- the re-fetch is idempotent and a single year's cost is
+### negligible against the full 37-year array, so there was no reason to
+### special-case it out.
 
 #PBS -N get_strat_polar
 #PBS -A P66770001
-#PBS -l select=1:ncpus=8
+#PBS -l select=1:ncpus=8:mem=64GB
 #PBS -l walltime=02:00:00
 #PBS -q casper
 #PBS -J 1990-2026
