@@ -3509,6 +3509,38 @@ Section 8's own numbers.
   heterogeneous-length trajectories flagged in the prior notebook; the gridded PV field is daily, limiting
   how finely the 1-2 day descent timing can actually be resolved; single case, one level, one location,
   not population-tested.
+- **`CA_ridging_persistence_northern_trough_sink_day_trajectory.ipynb`** -- *motivation:*
+  `northern_trough_trajectory_diabatic.ipynb` tested March's regeneration day (March 17) against Late
+  Feb's *collapse* day (February 28), finding only a marginal net-dPV contrast (Mann-Whitney p=0.0625)
+  -- weaker than the Eulerian budget's clean separation. But February 28's own Eulerian residual is
+  unremarkable; the sink actually *peaks* the day after, March 1 (-1.97 PVU/day, "the single most
+  negative value in either series" per `northern_trough_pv_budget.ipynb`). Tests whether seeding at the
+  sink's own peak day sharpens the Lagrangian signal, reusing the identical box, level, 5x5 grid, RK4
+  integrator, PV/theta sampling, and `lib.bootstrap_by_cluster` significance testing verbatim, with
+  both original cases reproduced in the same run (under identical bootstrap/seed ordering) alongside the
+  new `latefeb_sink` case for direct, same-run comparability. **Status: finished -- the hypothesis was
+  wrong in an interesting way: the sink's peak day does not sharpen a PV loss, it flips to a significant
+  PV GAIN.** Both reproductions match the original notebook's published numbers exactly (march_at
+  dPV=+0.707 p=0.0318; latefeb_at dPV=-0.069 p=0.8949), confirming consistency. The new `latefeb_sink`
+  case (seeded March 1) shows a highly significant net PV gain (median +0.540 PVU, Wilcoxon p=0.0009 --
+  the most significant within-case dPV result of the three), reached via net ascent (dpressure=-39.4 hPa,
+  p=0.0023) and net cooling (dtheta=-12.11 K, only 24% warmed) -- the opposite kinematic signature from
+  `latefeb_at`, and the shift between the two Late Feb seed days is itself significant (Mann-Whitney
+  dPV p=0.0130). Strikingly, `march_at` and `latefeb_sink` converge on a statistically indistinguishable
+  net PV-gain magnitude (Mann-Whitney p=1.0000) despite opposite kinematic paths (dpressure
+  Mann-Whitney p=0.0232 still significant) -- March's gain rides on net descent/warming, consistent with
+  `northern_trough_vertical_structure.ipynb`'s descending stratospheric intrusion, while Late Feb's
+  sink-day gain rides on net ascent/cooling, inconsistent with adiabatic transport of pre-existing high
+  PV and more consistent with genuine diabatic generation. The per-step heating-destroys-PV relationship
+  holds in all three cases including the new one (latefeb_sink rho=-0.123, 90% seed-cluster CI=
+  [-0.183,-0.060]; pooled across 75 seeds rho=-0.168, CI=[-0.210,-0.121]) -- now validated in a third,
+  independently-seeded case. Caveats, stated explicitly in the notebook: this does not resolve what
+  generates the northern trough's local PV source/sink -- if anything it sharpens the puzzle, since the
+  Eulerian budget's clean source/sink separation does not map onto an equally clean Lagrangian one; the
+  Eulerian residual and this 10-day back-trajectory sample likely reflect different populations of air
+  (only 0/25 latefeb_sink and 2/25 of each other case's seeds survive the full 10 days), so this evidence
+  should be read as a parallel, partially independent diagnostic, not a direct explanation of the
+  Eulerian sink.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
