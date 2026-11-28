@@ -3374,6 +3374,38 @@ Section 8's own numbers.
   threshold/12-deg max-jump caveats from the whole trough-tracking sub-thread, and the single near-max-jump
   step diagnosed while debugging the baseline bug is a reminder this tracker's continuity logic is not
   perfectly robust at exactly the threshold it is capped at.
+- **`CA_ridging_persistence_trough_handoff_waf_link.ipynb`** -- *motivation:* `two_stage_synthesis.ipynb`
+  closed by naming this project's sharpest remaining open question: the southern trough's collapse and
+  the northern trough's regeneration pivot at almost exactly the same moment (March 15-17), but that
+  notebook explicitly flagged this as temporal coincidence only, not a demonstrated dynamical link. Tests
+  one concrete candidate directly: does wave activity released as the southern trough collapses actually
+  propagate toward the northern trough's region, using the project's own established WAF diagnostic
+  (`compute_waf`, reused verbatim from `day12_13_pulse_mechanism.ipynb`) over the handoff window (March
+  14-18), with both trough locations cited from `dual_trough_lifecycle.ipynb`'s own published table (the
+  tracker itself not recomputed). No new fetch. **Status: finished -- the specific hypothesis (a direct
+  WAF-mediated energy transfer from the collapsing southern trough to the regenerating northern trough)
+  is not supported: the southern trough is a genuine wave-activity source as it collapses, but its energy
+  disperses predominantly eastward into the downstream ridge, not poleward toward the northern trough.**
+  The southern box shows wave-activity divergence (a real source) on all 5 days of the handoff window,
+  strongest as the trough peaks and begins collapsing -- this part holds up, and is itself a new finding
+  (no previous notebook established the southern trough as a WAF source). But the direction is wrong: the
+  geometric bearing from the southern box to the northern box is 28.5 deg (NNE), while the southern box's
+  own mean WAF vector bearing runs 80-116 deg (E to ESE) on every single day -- 51-88 degrees off, never
+  close to aligned -- confirmed visually in the unit-vector maps, which show arrows near the southern
+  trough pointing consistently into the adjacent downstream ridge, not toward the regenerating northern
+  trough. The northern box's own convergence signal is correspondingly mixed (positive 3 of 5 days,
+  including a swing to the series' most negative value the day after the regeneration), and the March vs.
+  Late Feb control shows only a weak contrast (+0.04 vs. -0.67 x1e-5, both near zero) -- not the dramatic
+  difference a real discriminating mechanism would be expected to produce. Net: this closes off one
+  specific, concrete candidate mechanism with a result specific enough to trust, while leaving the central
+  "why does March's northern trough specifically regenerate" question open -- a negative result that
+  narrows the search rather than resolving it. Caveats: inherits the WAF basic-state circularity caveat
+  from `day5_dipole_intensification.ipynb`/`day12_13_pulse_mechanism.ipynb`, not re-resolved here; the
+  single straight-line bearing comparison would miss a genuinely curved wave-train path, though the
+  full-domain maps give some visual coverage beyond the single-vector summary; single case, one level (300
+  hPa), 5-day window; the Late Feb control box is this notebook's own adaptation with no southern-trough
+  equivalent established for Late Feb anywhere in this project, so it is a partial, not fully symmetric,
+  comparison.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -3646,7 +3678,15 @@ alone would produce).
   come within shouting distance of March's) but its trough collapses at the boundary and never
   regenerates -- Late Feb simply never reaches a Stage 2, which is now this project's most complete,
   multi-method answer to "why not Late Feb," though *why* March's regeneration step specifically succeeds
-  remains open, same as every lead in this thread; a persistent NW-Pacific
+  remains open, same as every lead in this thread. **[Added 2026-11-27] One concrete candidate for that
+  regeneration mechanism has since been tested and ruled out.**
+  `CA_ridging_persistence_trough_handoff_waf_link.ipynb` asked whether wave activity released as the
+  southern trough collapses (March 15-17) directly propagates toward the northern trough's region --
+  it does not: the southern trough is confirmed as a genuine wave-activity source as it collapses (a new
+  finding), but its energy disperses eastward into the downstream ridge, 51-88 degrees off the direct
+  bearing toward the northern trough on every day tested, confirmed visually in the WAF vector maps. This
+  closes off one specific mechanism rather than confirming one, leaving the regeneration itself exactly as
+  open as before but with one fewer plausible explanation to consider; a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
