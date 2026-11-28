@@ -3406,6 +3406,37 @@ Section 8's own numbers.
   hPa), 5-day window; the Late Feb control box is this notebook's own adaptation with no southern-trough
   equivalent established for Late Feb anywhere in this project, so it is a partial, not fully symmetric,
   comparison.
+- **`CA_ridging_persistence_northern_trough_pv_budget.ipynb`** -- *motivation:* `trough_handoff_waf_link.
+  ipynb` ruled out the most obvious external-forcing candidate for the northern trough's regeneration
+  (wave activity imported from the collapsing southern trough); every diabatic/PV diagnostic this project
+  has built targeted the southern trough and the warming corridor, so the northern trough's own local
+  environment at the moment it regenerates had never been tested. Applies the now-validated, bug-fixed
+  Eulerian PV-flux-convergence budget from `eulerian_pv_flux_budget.ipynb`, reused verbatim, to one fixed
+  box (46-58N, 202-216E, identical for both cases by design) spanning both March's regeneration (day 6)
+  and Late Feb's collapse (day 5), a genuine between-case comparison this diagnostic has not had before.
+  No new fetch. **Status: finished -- a real, visually clear difference between the two cases, in the
+  direction the hypothesis predicted: the first local (not imported/external) signal this project has
+  found associated with the northern trough's fate.** March shows the two highest residual values in its
+  entire 15-day series bracketing its own regeneration (March 16, +3.62 PVU/day; March 17 itself, the
+  regeneration day, +1.97) -- a sharp climb from a near-zero/negative baseline, visually the clearest
+  feature of its whole series. Late Feb's own AT-day value (Feb 28, +0.73) is unremarkable relative to its
+  neighbors, not a peak -- but the cleaner contrast is what follows: the day right after (March 1) swings
+  to -1.97, the most negative value in either series, and Late Feb's box stays a net PV *sink* through the
+  following week (mean -1.64) while March's stays a net *source* over its own equivalent week (mean
+  +0.58). Late Feb's region doesn't just fail to regenerate -- its PV signature is actively eroding in the
+  days right after, while March's keeps gaining PV through the week after its own regeneration. Net:
+  local non-advective (plausibly diabatic, though this diagnostic cannot isolate that term) PV generation
+  is directionally consistent with March's successful regeneration, and its replacement by an active local
+  sink is directionally consistent with Late Feb's permanent collapse -- a genuine, differentiated lead,
+  though it identifies a *correlate* of the regeneration, not yet its cause. Caveats: single calendar day
+  per "AT" phase, 2-3 days per PRE/POST phase -- the same daily-resolution noise sensitivity as every
+  other notebook in this Eulerian PV-budget family, and none of this is a formal significance test;
+  March's peak precedes its regeneration day by one day rather than landing exactly on it; the residual
+  absorbs vertical advection and numerical error along with any diabatic signal, the same standing
+  limitation as `eulerian_pv_flux_budget.ipynb`; single case-pair, not population-tested; the identical
+  box used for both cases (a deliberate choice to remove box-selection confound) is not perfectly centered
+  on either case's own exact daily centroid; what generates the apparent local source in March is not
+  identified here.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -3686,7 +3717,17 @@ alone would produce).
   finding), but its energy disperses eastward into the downstream ridge, 51-88 degrees off the direct
   bearing toward the northern trough on every day tested, confirmed visually in the WAF vector maps. This
   closes off one specific mechanism rather than confirming one, leaving the regeneration itself exactly as
-  open as before but with one fewer plausible explanation to consider; a persistent NW-Pacific
+  open as before but with one fewer plausible explanation to consider. **[Added 2026-11-27] A follow-up
+  pointed the project's own diabatic-PV toolkit at the northern trough itself for the first time** (every
+  prior PV diagnostic targeted the southern trough) and found the first local, rather than imported,
+  signal associated with the regeneration:
+  `CA_ridging_persistence_northern_trough_pv_budget.ipynb` applies the bug-fixed Eulerian PV-flux budget
+  to one identical box for both March and Late Feb. March shows the two highest non-advective PV-source
+  values in its whole series bracketing its own regeneration day; Late Feb shows no comparable peak at its
+  own equivalent day and instead swings to a sustained PV *sink* in the week after its collapse while
+  March's box stays a net source through its own equivalent week -- a real, differentiated result,
+  though it identifies a correlate of the regeneration (and of Late Feb's failure), not yet its cause,
+  and the same daily-resolution noise caveats as the rest of this Eulerian PV-budget family apply; a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
