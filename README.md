@@ -3574,6 +3574,39 @@ Section 8's own numbers.
   trustworthy of the two results and agrees with the tracker regardless; the map panel's cartopy
   projection did not render correctly (a plotting bug, not a data issue -- the printed centroid table
   carries the real evidence); single case, one threshold family, one tracked window.
+- **`CA_ridging_persistence_northern_trough_box_inventory_reconciliation.ipynb`** -- *motivation:*
+  `northern_trough_sink_day_trajectory.ipynb`'s conclusion flagged, but never directly tested, the
+  biggest open gap in this sub-thread: the Eulerian budget's flux-convergence residual
+  (`northern_trough_pv_budget.ipynb`) and the back-trajectory ensembles' net-dPV results
+  (`northern_trough_trajectory_diabatic.ipynb`, `northern_trough_sink_day_trajectory.ipynb`) "likely
+  reflect different populations of air," inferred from how few seeds (0-2/25) survive the full 10-day
+  integration -- never checked directly. Builds a fixed-box PV inventory and a gross
+  inflow/outflow transport budget (extending the existing net-flux-convergence method -- same box,
+  edges, and line-integral convention, just split by the sign of each point's flow direction instead of
+  collapsed straight to a net residual), then finds where each of the same three cases' back-
+  trajectories physically cross into the box and compares each trajectory's own PV at that crossing to
+  the gridded field's flux-weighted inflow-PV concentration. Deliberately kept kinematic -- no
+  re-derivation of the heating-rate/vertical-velocity term `subtropical_trough_pv_budget.ipynb` already
+  found noise-dominated. **Status: finished -- the new transport-budget logic validates cleanly, but
+  the direct reconciliation is negative, for a diagnosable methodological reason rather than evidence
+  of a true physical population split.** The gross decomposition matches a hand-computed synthetic case
+  exactly and matches the existing net-flux function on real data to 1.8e-7 relative precision (pure
+  floating-point roundoff). The inventory reproduces the known structure (March's inflow-PV-
+  concentration jumps 1.84->2.41->3.68->4.23 PVU across Mar 15-18, bracketing the known Mar 16-17
+  source event). The motivating vertical-blindness concern is falsified: 23-25/25 trajectories per case
+  cross into the box within 50 hPa of the 300 hPa budget level, not vertically out of its view. But
+  crossings happen almost immediately before arrival (median lead time 0.14-0.17 days, max 0.57 days)
+  -- a seeding-grid artifact, since the 5x5 seed grid's own outer ring sits exactly on the box edges --
+  so "crossing PV" is mostly a near-instantaneous local point sample next to wherever a seed happens to
+  drift, not a sample of genuine upstream-advected inflow air. Given that, none of the three cases'
+  Eulerian inflow-PV-concentration point estimates fall inside the trajectory crossing-PV's 90%
+  bootstrap CI (march_at: trajectory median +5.196 PVU vs. Eulerian +2.407; latefeb_at: +0.529 vs.
+  +0.789; latefeb_sink: +1.331 vs. +0.763) -- direction isn't even consistent across cases, consistent
+  with uncontrolled local point sampling rather than a convergent estimate of the same quantity. Net:
+  stated plainly rather than forced into agreement -- this specific trajectory design cannot yet
+  confirm or refute representativeness against the Eulerian budget; a genuine reconciliation needs
+  trajectories seeded directly on the boundary line itself with a meaningfully longer required lead
+  time, not a box-spanning interior grid.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
