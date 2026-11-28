@@ -3541,6 +3541,39 @@ Section 8's own numbers.
   (only 0/25 latefeb_sink and 2/25 of each other case's seeds survive the full 10 days), so this evidence
   should be read as a parallel, partially independent diagnostic, not a direct explanation of the
   Eulerian sink.
+- **`CA_ridging_persistence_dt_pressure_intrusion_tracking.ipynb`** -- *motivation:*
+  `northern_trough_vertical_structure.ipynb`'s own cross-section explicitly named a formal,
+  continuity-constrained object tracker (the same kind already used for the Z300 troughs throughout
+  this project) as the natural way to upgrade "visually coincident" to "confirmed as one propagating
+  feature." Tracks dynamic-tropopause-pressure (DT-pressure) anomaly directly -- the standard diagnostic
+  for how far the tropopause has descended -- reusing `dual_trough_lifecycle.ipynb`'s exact
+  continuity-tracker code verbatim, applied to a different field. No new fetch. **A real bug was caught
+  and fixed before any conclusion was drawn**: a first threshold choice (-50 hPa, by loose analogy to
+  the Z300 tracker's own -150 m) merged the localized feature into a single ~12,000-pixel blob spanning
+  a huge swath of the basin, whose centroid landed nowhere near the actual feature -- the resulting
+  track came back empty, caught immediately rather than silently trusted. Tightened to -90 hPa
+  (justified by an explicit threshold sweep shown in the notebook). **Status: finished -- a genuine
+  disconfirmation of the prior notebook's spatial-coincidence claim, not a weaker version of it.** The
+  formal track does not converge on the trough's own location: its March 17 centroid (45.72N, 241.21E)
+  sits **24.18 degrees** from the Z300 trough's own published centroid (51.54N, 207.60E), and the
+  tracked centroid moves steadily *east*, away from the trough, across the whole window. A more direct,
+  threshold-free check agrees: the DT-pressure anomaly exactly at the trough's own published centroid
+  is only modestly negative on March 14-15 (-23.5, -26.0 hPa) then flips to **strongly positive** --
+  +67.7 (Mar 16), +75.9 (Mar 17, the regeneration day itself), +174.7 hPa (Mar 18) -- the opposite sign
+  from an intrusion, exactly where and when one was expected. A Late Feb control search finds
+  comparable, even larger, DT-pressure depression features near its own reference point throughout its
+  own window, undermining any simple "March has an intrusion, Late Feb doesn't" reading. Net: the
+  visually compelling cross-section does not survive formal tracking -- the trajectory notebooks' own
+  kinematic and diabatic findings are unaffected (they describe the parcels' own history, not whether a
+  specific Eulerian feature converges on a specific point), but the specific "this feature becomes that
+  trough" claim should now be read as not confirmed, and likely wrong as literally stated. A genuine,
+  useful correction narrowing what can honestly be claimed, not a wasted notebook. Caveats: the tracked
+  centroid's position is still threshold-sensitive (the same caveat every trough tracker in this project
+  carries); the continuity tracker's "largest object in range" rule can be fooled by an elongated
+  object's centroid sitting far from its own leading edge -- the threshold-free point-check is the more
+  trustworthy of the two results and agrees with the tracker regardless; the map panel's cartopy
+  projection did not render correctly (a plotting bug, not a data issue -- the printed centroid table
+  carries the real evidence); single case, one threshold family, one tracked window.
 - **`CA_ridging_persistence_ivt_seasonality.ipynb`** -- *motivation:* a fresh-eyes
   hypothesis proposed that March is a unique "sweet spot" where upstream ARs are still
   strong enough to feed ridge-building heat, unlike early season (strong ARs, weak melt)
@@ -3856,7 +3889,20 @@ alone would produce).
   arrival band are literally one propagating structure), but three different diagnostics now agree in the
   same direction for March specifically, with Late Feb showing a weaker or absent version of each -- this
   is now the project's most specific, structurally coherent account of what feeds the regeneration, even
-  though it still falls short of a population-tested, fully proven mechanism; a persistent NW-Pacific
+  though it still falls short of a population-tested, fully proven mechanism.
+  **[Corrected 2026-11-27] The formal feature-tracking named above as the natural next step was built,
+  and it disconfirms the cross-section's own spatial-coincidence claim.**
+  `CA_ridging_persistence_dt_pressure_intrusion_tracking.ipynb` tracked the intrusion directly (the same
+  continuity-constrained tracker used for the Z300 troughs, applied to DT-pressure anomaly) and found
+  it does *not* converge on the trough's own location -- its March 17 centroid sits 24 degrees from the
+  Z300 trough's published centroid, moving steadily away from it, not toward it. A threshold-free check
+  agrees: the DT-pressure anomaly exactly at the trough's own centroid is strongly *positive* (elevated,
+  the opposite of an intrusion) on the regeneration day itself. The trajectory notebooks' own kinematic
+  and diabatic findings stand (they describe the parcels' own history, not this specific spatial claim),
+  but "the cross-section's intrusion becomes the regenerating trough" should now be read as not
+  confirmed and likely wrong as literally stated -- a genuine correction, in keeping with this project's
+  standing practice of building the more rigorous test rather than resting on a visually suggestive one;
+  a persistent NW-Pacific
   blocked regime dating to roughly Feb 5-10
   (Late Feb and March are two phases of one longer-lived blocked state -- necessary-looking, not
   sufficient, since Late Feb sat in the same regime but only lasted 7 days); DT-pressure's early
