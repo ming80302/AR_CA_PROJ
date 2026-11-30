@@ -452,9 +452,9 @@ than taken on faith from its own markdown claim.
   does not need such strong dynamics and February does not have sufficient incoming solar
   radiation" -- a sweet-spot hypothesis, but (unlike the already-rejected AR-ridging sweet
   spot above) not involving IVT. Uses the Sierra-box SSRD record fetched specifically to
-  test it (`get_ssrd_sierra.py`). **Status: finished, seven rounds of testing (including
-  a degrees-of-freedom correctness fix, Section 9g, and two explicit month-stratified
-  tests, Sections 9i-9j). Net result: a real, robust, population-level "sunshine helps
+  test it (`get_ssrd_sierra.py`). **Status: finished, eight rounds of testing (including
+  a degrees-of-freedom correctness fix and its own follow-up recalibration, Sections
+  9g-9g2, and two explicit month-stratified tests, Sections 9i-9j). Net result: a real, robust, population-level "sunshine helps
   trigger melt" effect, net of calendar date -- and the hypothesis's specific three-way
   "mechanism" claim (solar energy working differently in March than February or April)
   is now actively disconfirmed, though March's realized conditions remain descriptively
@@ -538,7 +538,26 @@ than taken on faith from its own markdown claim.
   `dof=n-2-k` is used). Net practical impact: **Section 9d's significant-cell count
   drops from 9/12 to 8/12** (P80/D5, n=87, flips from p=0.049 to p=0.051, right on the
   boundary); Section 9f's count is unchanged at 9/12; the headline cell's
-  non-significance (already the conclusion pre-fix) is unaffected. **Section 9h**
+  non-significance (already the conclusion pre-fix) is unaffected.
+  **[Section 9g2, added 2026-12, per a second fresh-eyes review] The dof fix itself was
+  validated against the wrong scenario.** Section 9g's null simulation used continuous
+  Gaussian data; every `matched`-outcome test in this notebook actually has a **binary**
+  y, never checked. Re-run with a binary y at this notebook's real class balance (n=30,
+  19 matched): both the pre-fix and post-fix parametric tests are already *conservative*
+  (empirical FPR ~3.1-3.5% at nominal p=0.05, not the ~5.6-6.1% found for continuous
+  data), and the dof correction makes an already-conservative test slightly more so. A
+  cluster-respecting permutation test was built instead (shuffling whole water-year
+  blocks, not individual episodes, to avoid reintroducing the non-independence problem
+  `bootstrap_by_cluster` exists to fix) and validated well-calibrated for this exact
+  scenario (FPR 4.7%/10.3% at nominal 5%/10%). Applied to every partial-correlation test
+  in the notebook: **Section 9d's count returns to 9/12** (P80/D5 flips back to
+  significant, permutation p=0.046 vs. parametric p=0.051 -- the same cell the dof fix
+  had flipped out, now flipped back in, via a properly-validated test); Section 9f's
+  count is unchanged at 9/12 under either test; the headline cell stays non-significant
+  under both (parametric p=0.071-0.095, permutation p=0.057-0.087) -- the one cell that
+  initially read right at the p=0.05 boundary at low permutation precision was rechecked
+  up to n_perm=50,000 and confirmed to be Monte Carlo noise, not a real result.
+  **Section 9h**
   renders both sweeps as a 4x3 (percentile x min-duration) grid shaded by -log10(p),
   black-boxing every cell that clears p<0.05 and dashing the project's own fixed
   headline cell (P90/D5) in blue -- visually, the headline cell sits at the edge of a
@@ -564,7 +583,8 @@ than taken on faith from its own markdown claim.
   reading -- accumulated solar energy over a prolonged, dynamically-forced episode,
   independent of season and not a duration-selection artifact -- is supported by a real,
   cluster-robust, population-level signal across most of a systematic sensitivity sweep
-  (8-9 of 12 cells, correctly calculated). **But this is now understood to be evidence
+  (9 of 12 cells in both sweeps, under the properly-calibrated cluster-permutation test
+  of Section 9g2). **But this is now understood to be evidence
   for a generic, continuous, season-pooled solar-energy effect, not confirmed evidence
   for the specific claim that March is a unique three-way regime** -- the one direct
   test of that claim (the outcome's month-by-month shape) shows a plateau shared with
