@@ -452,11 +452,13 @@ than taken on faith from its own markdown claim.
   does not need such strong dynamics and February does not have sufficient incoming solar
   radiation" -- a sweet-spot hypothesis, but (unlike the already-rejected AR-ridging sweet
   spot above) not involving IVT. Uses the Sierra-box SSRD record fetched specifically to
-  test it (`get_ssrd_sierra.py`). **Status: finished, five rounds of testing (including a
-  degrees-of-freedom correctness fix, Section 9g). Net result: strongly and robustly
-  supported at the population level, the clearest positive result in this notebook -- but
-  the project's own single fixed headline definition (P90, 5-day, n=30) itself still falls
-  just short of conventional significance.**
+  test it (`get_ssrd_sierra.py`). **Status: finished, seven rounds of testing (including
+  a degrees-of-freedom correctness fix, Section 9g, and two explicit month-stratified
+  tests, Sections 9i-9j). Net result: a real, robust, population-level "sunshine helps
+  trigger melt" effect, net of calendar date -- and the hypothesis's specific three-way
+  "mechanism" claim (solar energy working differently in March than February or April)
+  is now actively disconfirmed, though March's realized conditions remain descriptively
+  distinctive for reasons not yet explained.**
   The descriptive tercile-gate pattern (Section 9) remains the most visually striking
   result: splitting the candidate catalog into intensity x climatological-insolation
   terciles, the **lowest insolation tercile matched zero melt events (0/10) regardless
@@ -496,21 +498,70 @@ than taken on faith from its own markdown claim.
   `dof=n-2-k` is used). Net practical impact: **Section 9d's significant-cell count
   drops from 9/12 to 8/12** (P80/D5, n=87, flips from p=0.049 to p=0.051, right on the
   boundary); Section 9f's count is unchanged at 9/12; the headline cell's
-  non-significance (already the conclusion pre-fix) is unaffected.
+  non-significance (already the conclusion pre-fix) is unaffected. **Section 9h**
+  renders both sweeps as a 4x3 (percentile x min-duration) grid shaded by -log10(p),
+  black-boxing every cell that clears p<0.05 and dashing the project's own fixed
+  headline cell (P90/D5) in blue -- visually, the headline cell sits at the edge of a
+  mostly-significant grid, not off on its own.
+  **[Section 9i, added 2026-12 per a fresh-eyes review] An explicit month-stratified
+  test, and a genuinely mixed answer.** Every test above tests a continuous,
+  season-pooled relationship -- a weaker, different claim than the hypothesis's actual
+  three-way structure. Tested directly: match rate by month is a monotonic plateau, not
+  a March-specific hump (0% Jan, 67% Feb, **100% each for Mar/Apr/May**) -- March is not
+  distinctively different from April or May on the outcome that matters, consistent with
+  "generic sunshine helps, continuously across the season." But the *realized* solar
+  anomaly during March's own qualifying episodes is genuinely, non-circularly elevated
+  above both February's and April's (Feb +0.46, **Mar +2.38**, Apr +1.09 MJ/m^2/day,
+  Kruskal-Wallis p=0.013), not explained by dynamical intensity (flat across months,
+  p=0.92) or episode duration (differs, but doesn't track the same pattern) -- and not
+  driven by the 2026 case (the 5 March episodes are 2002/04/07/15/17, entirely
+  fit-period years; 2026 is deliberately out-of-sample here). The `matched ~ month x
+  insolation` interaction model that would test the claim directly cannot be fit at all
+  (singular matrix) -- March, April, and May all sit at 100% match rate, leaving zero
+  within-month outcome variance to estimate a month-specific slope against, a structural
+  ceiling-effect limitation of this catalog, not a power problem.
   **Bottom line:** "not involving IVT" is confirmed. The hypothesis's most literal
   reading -- accumulated solar energy over a prolonged, dynamically-forced episode,
   independent of season and not a duration-selection artifact -- is supported by a real,
   cluster-robust, population-level signal across most of a systematic sensitivity sweep
-  (8-9 of 12 cells, correctly calculated). The one cell that matters most for this
-  project's own reporting conventions is consistent with, but has not itself cleared,
-  that result; it is underpowered at n=30, not contradicted by anything found here. A
-  further extension to June was considered and rejected: the melt-event record has
-  **zero June-onset events across 1990-2025** (Sierra snowpack is typically already gone
-  by June), so it would dilute rather than strengthen the candidate catalog. Read as
-  **directionally confirmed at population scale, with the single headline case just
-  short of the line** -- closing that last gap would need either a few more years of
-  record or acceptance of a slightly looser catalog definition, not another statistical
-  reframing of the same data.
+  (8-9 of 12 cells, correctly calculated). **But this is now understood to be evidence
+  for a generic, continuous, season-pooled solar-energy effect, not confirmed evidence
+  for the specific claim that March is a unique three-way regime** -- the one direct
+  test of that claim (the outcome's month-by-month shape) shows a plateau shared with
+  April and May, not a March-only peak, even though March's own realized solar
+  conditions are themselves unusually elevated for reasons this notebook cannot fully
+  isolate. The one cell that matters most for this project's own reporting conventions
+  is consistent with, but has not itself cleared, the pooled population-level result; it
+  is underpowered at n=30, not contradicted by anything found here. A further extension
+  to June was considered and rejected: the melt-event record has **zero June-onset
+  events across 1990-2025** (Sierra snowpack is typically already gone by June), so it
+  would dilute rather than strengthen the candidate catalog.
+  **[Section 9j, added 2026-12] The month x insolation interaction, retried where it's
+  actually estimable.** Rather than leave Section 9i's ceiling-effect limitation as an
+  open question, rebuilt the catalog at P75/D3 (checked first: every month Jan-May has
+  genuine outcome variance there, no ceiling or floor anywhere) and reran the
+  interaction model restricted to the hypothesis's literal three months (Feb/Mar/Apr,
+  n=106). It converges cleanly. March's and April's solar-energy slopes are both
+  statistically indistinguishable from February's (p=0.36, p=0.95), and a
+  likelihood-ratio test confirms this isn't merely underpowered: adding month-specific
+  slopes does not improve the fit over a shared-slope model (p=0.604). April does have a
+  higher baseline match probability than February regardless of solar anomaly (a flat
+  intercept shift, p=0.026, the already-established "April needs less help" effect), but
+  there is no evidence solar energy's effect itself is March-specific.
+  Read as **a real, generic solar-energy effect, directionally supported at population
+  scale -- and the hypothesis's specific March-sweet-spot *mechanism* (solar energy
+  working differently in March than in February or April) is now actively disconfirmed,
+  not merely unconfirmed, at the one setting where it is actually testable** (one
+  specific looser catalog, not yet swept across the full P75-P85 grid). The descriptive
+  March-specific solar-anomaly hump (Section 9i) remains real and unexplained by this
+  result -- it describes *which* episodes get selected into the headline catalog, not a
+  different causal mechanism acting on them. **Deliberately out of scope here (new
+  caveat 8):** *why* March's five qualifying episodes happen to draw on anomalously
+  sunny conditions in the first place is a separate, not-yet-started question -- a
+  synoptic composite (upstream cloud-cover/ridge-field structure for the March events
+  vs. the February ones) is the natural next step, to distinguish a real
+  atmospheric-pattern effect from a small-n (n=5) coincidence; that is a mechanistic
+  case-study question, not a further statistical reframing of this notebook's data.
 
 **Bottom line on the declining melt-triggering-threshold hypothesis (both notebooks above).**
 Supported, and sharpened in the process. The specific claim -- January near-impossible, April
