@@ -444,7 +444,23 @@ than taken on faith from its own markdown claim.
   quantity, rather than stepping down specifically at the April calendar boundary.
   Zero new fetch -- `t2m_sierra_<year>.nc` only covers Jan-Apr, so this doesn't reach the
   17 May-onset events in the full 58-event melt record (likely the gradient's tail end).
-- **`CA_snowmelt_solar_dynamics_sweetspot.ipynb`** -- *motivation:* an externally-proposed
+- **`CA_snowmelt_solar_dynamics_sweetspot.ipynb`** -- **[Superseding finding, 2026-12,
+  Section 9k, read this first]** This notebook never loaded actual Z500/T700 data --
+  "dynamics" throughout meant a local Sierra-box T2M exceedance (`peak_sanom`) reused
+  from a sibling notebook. Checked directly against this project's own Z500/T700 ridge
+  record: `peak_sanom` barely tracks the real ridge (rho=0.15-0.29, ns), while the
+  "solar" variable (`ssrd_anom_at_episode`) tracks it strongly instead (rho up to 0.83)
+  -- physically expected, since ridge-driven subsidence both warms the column and
+  suppresses cloud cover, one process with two readouts. Controlling for the *actual*
+  ridge amplitude collapses the SSRD-vs-melt-triggering correlation from rho=0.30
+  (day-of-year-controlled) to rho=-0.05 to +0.07 (p=0.76-0.83, both parametric and
+  cluster-permutation) -- indistinguishable from zero. Every population-level "solar
+  effect" result below is a real, carefully-validated statistical finding, but should be
+  read as **"a radiative proxy for ridge strength predicts melt, net of calendar date,"
+  not as independent evidence for the two-ingredient (dynamics + solar) mechanism the
+  hypothesis proposes** -- this notebook's own data cannot distinguish that from one
+  ingredient (ridge strength) appearing twice under two different names and measurement
+  qualities. *motivation:* an externally-proposed
   hypothesis for the same Feb->Mar->Apr gradient above, but appealing to incoming solar
   radiation specifically rather than Guo and He's cold-content mechanism: "a prolonged
   March Z500/T700 anomaly may combine strong dynamical forcing over a long period and
