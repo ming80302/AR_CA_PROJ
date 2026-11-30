@@ -444,6 +444,73 @@ than taken on faith from its own markdown claim.
   quantity, rather than stepping down specifically at the April calendar boundary.
   Zero new fetch -- `t2m_sierra_<year>.nc` only covers Jan-Apr, so this doesn't reach the
   17 May-onset events in the full 58-event melt record (likely the gradient's tail end).
+- **`CA_snowmelt_solar_dynamics_sweetspot.ipynb`** -- *motivation:* an externally-proposed
+  hypothesis for the same Feb->Mar->Apr gradient above, but appealing to incoming solar
+  radiation specifically rather than Guo and He's cold-content mechanism: "a prolonged
+  March Z500/T700 anomaly may combine strong dynamical forcing over a long period and
+  increased solar radiation to bring the snowpack to the melting point and beyond; April
+  does not need such strong dynamics and February does not have sufficient incoming solar
+  radiation" -- a sweet-spot hypothesis, but (unlike the already-rejected AR-ridging sweet
+  spot above) not involving IVT. Uses the Sierra-box SSRD record fetched specifically to
+  test it (`get_ssrd_sierra.py`). **Status: finished, five rounds of testing (including a
+  degrees-of-freedom correctness fix, Section 9g). Net result: strongly and robustly
+  supported at the population level, the clearest positive result in this notebook -- but
+  the project's own single fixed headline definition (P90, 5-day, n=30) itself still falls
+  just short of conventional significance.**
+  The descriptive tercile-gate pattern (Section 9) remains the most visually striking
+  result: splitting the candidate catalog into intensity x climatological-insolation
+  terciles, the **lowest insolation tercile matched zero melt events (0/10) regardless
+  of intensity**, while mid/high terciles matched 67-100% of the time. But climatological
+  insolation is (Section 3) almost perfectly collinear with day-of-year (rho=0.9999), so
+  this restates the project's already-confirmed seasonal decline in physical units, not
+  independent evidence for solar forcing -- confirmed again on the full n=58 Jan-May
+  record (Section 7: raw rho=-0.41, p=0.0013, year-clustered CI [-0.61,-0.17] excluding
+  zero; day-of-year-partial rho=-0.15, p=0.26, year-clustered CI [-0.37,0.14] straddling
+  zero).
+  **The season-independent SSRD-anomaly chain (Sections 8c/9c/9e) is where the real
+  signal lives.** On the n=30 headline candidate catalog (19 matched/11 unmatched),
+  `peak_sanom` alone has no bivariate association with matching (MWU p=0.76) while
+  `ssrd_anom_at_episode` does (MWU p=0.0076). Its day-of-year-partial correlation --
+  mean rate rho=0.32, p=0.090; cumulative (`rate x duration_days`, operationalizing the
+  hypothesis's own "over a long period" language) rho=0.32, p=0.095; duration-controlled
+  too, rho=0.35, p=0.071 -- never itself clears p<0.05, but all three year-clustered 90%
+  CIs now sit at [-0.05 to -0.06, 0.62-0.66], barely touching zero rather than
+  comfortably straddling it the way the pre-extension version did (CI lower bound
+  -0.25).
+  **The population-level power sweeps are where this clears significance.** Across the
+  12-cell (percentile x min-duration) grid: the mean-rate version (Section 9b) clears
+  2/12 cells; the cumulative-energy version controlling day-of-year (Section 9d) clears
+  **8/12** cells (P75/D3-D5, P80/D3-D4, P85/D3-D4, P90/D3); the same version additionally
+  controlling for `duration_days` (Section 9f) clears **9/12** cells -- essentially
+  unchanged by the duration control, since `duration_days` alone does not predict
+  matching (rho=0.024, p=0.898) and barely correlates with `cumulative_ssrd_anom`
+  (rho=0.021), ruling out the obvious duration-selection confound. Every significant
+  cell in both sweeps clears a year-clustered 90% CI excluding zero.
+  **[Section 9g, fixed 2026-12] A real degrees-of-freedom bug, confirmed and corrected.**
+  Both partial-correlation helpers had inherited `scipy.stats.spearmanr`'s own
+  `dof=n-2`, not accounting for the `k` covariates already consumed building the
+  residuals being correlated (`k=1` for the single-covariate helper, `k=2` for the
+  two-covariate one) -- a genuine, previously unflagged anti-conservative bias, confirmed
+  by a null simulation (n=25, 5000 draws: empirical false-positive rate ~5.6-6.1% at
+  nominal p=0.05 and ~11-12% at nominal p=0.10 pre-fix, vs. ~5.0-5.1%/~10.1-10.3% once
+  `dof=n-2-k` is used). Net practical impact: **Section 9d's significant-cell count
+  drops from 9/12 to 8/12** (P80/D5, n=87, flips from p=0.049 to p=0.051, right on the
+  boundary); Section 9f's count is unchanged at 9/12; the headline cell's
+  non-significance (already the conclusion pre-fix) is unaffected.
+  **Bottom line:** "not involving IVT" is confirmed. The hypothesis's most literal
+  reading -- accumulated solar energy over a prolonged, dynamically-forced episode,
+  independent of season and not a duration-selection artifact -- is supported by a real,
+  cluster-robust, population-level signal across most of a systematic sensitivity sweep
+  (8-9 of 12 cells, correctly calculated). The one cell that matters most for this
+  project's own reporting conventions is consistent with, but has not itself cleared,
+  that result; it is underpowered at n=30, not contradicted by anything found here. A
+  further extension to June was considered and rejected: the melt-event record has
+  **zero June-onset events across 1990-2025** (Sierra snowpack is typically already gone
+  by June), so it would dilute rather than strengthen the candidate catalog. Read as
+  **directionally confirmed at population scale, with the single headline case just
+  short of the line** -- closing that last gap would need either a few more years of
+  record or acceptance of a slightly looser catalog definition, not another statistical
+  reframing of the same data.
 
 **Bottom line on the declining melt-triggering-threshold hypothesis (both notebooks above).**
 Supported, and sharpened in the process. The specific claim -- January near-impossible, April
@@ -4574,7 +4641,8 @@ summary:
 | `get_station_precip_box.py` | NRCS AWDB + CDEC | station-measured precipitation, for the dry/wet cross-check |
 | `get_upstream_pacific.py` | ERA5 pressure levels + surface + vertically-integrated | `upstream_pacific_<year>.nc` (Z300, U300, V300, MSLP, SST, cloud cover, IVT components) over a wide Pacific-North America domain, for the mechanism composite notebook |
 | `get_upstream_pv_theta.py` | ERA5 pressure levels | `upstream_pv_theta_<year>.nc` (PV, T, U, V on an 11-level 500-50 hPa bracket), for locating the dynamic tropopause |
-| `get_t2m_sierra.py` | ERA5 surface | `t2m_sierra_<year>.nc` (Sierra-box 2m temperature, 1990-2026), for the Guo-and-He-style local-heatwave comparison (`CA_t2m_local_heatwave_vs_snowmelt.ipynb`) |
+| `get_t2m_sierra.py` | ERA5 surface | `t2m_sierra_<year>.nc` (Sierra-box 2m temperature, 1990-2026, **[Extended 2026-12] Jan-May**, grown from Jan-Apr), for the Guo-and-He-style local-heatwave comparison (`CA_t2m_local_heatwave_vs_snowmelt.ipynb`, which still filters to its own Jan-Apr window -- the extension is additive, not disruptive) and the solar-dynamics sweet-spot test below, which now uses the full Jan-May window |
+| `get_ssrd_sierra.py` | ERA5 accumulated surface-forecast | `ssrd_sierra_<year>.nc` (Sierra-box daily-total surface solar radiation downwards, 1990-2026, **[Extended 2026-12] Jan-May**, grown from Jan-Apr), for the solar-radiation x dynamics sweet-spot test (`CA_snowmelt_solar_dynamics_sweetspot.ipynb`) |
 | `get_mjo_enso_pdo_indices.py` | NOAA PSL (public, no ERA5/station data) | `oni_index.csv`, `pdo_index.csv`, `omi_index.csv` -- ENSO/PDO/MJO background-state indices, for `CA_ridging_persistence_background_state.ipynb` |
 | `get_upstream_wavenumber_test.py` | ERA5 pressure levels | `upstream_wavenumber_test_2026.nc` -- single-year size/cost check (Z300/U300/V300, full 0-360E circle) ahead of the full-record fetch below; confirmed the ~15 GB estimate to within 5% (416.8 MB for one year) |
 | `get_upstream_wavenumber.py` | ERA5 pressure levels | `upstream_wavenumber_<year>.nc` (Z300, U300, V300 over a full longitude circle, 15-65N), for `CA_ridging_persistence_quasi_resonance.ipynb` Section 7's genuine zonal wavenumber decomposition -- replaces the 140-250E regional-sector proxy used in that notebook's Sections 2-5b |

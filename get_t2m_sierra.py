@@ -3,8 +3,15 @@
 #
 # Extract daily-mean 2m air temperature (K), cosine-latitude-weighted box average
 # over the Sierra sub-box (same bounds as CA_snowmelt_events_detrend_5day.ipynb's
-# SIERRA_LAT_S/LAT_N/LON_W/LON_E), for January-April of a single year, from the
+# SIERRA_LAT_S/LAT_N/LON_W/LON_E), for January-May of a single year, from the
 # ERA5 surface analysis archive.
+#
+# [Extended 2026-12] MONTHS grown from Jan-Apr to Jan-May to let
+# CA_snowmelt_solar_dynamics_sweetspot.ipynb's candidate catalog grow past its n=25
+# ceiling at the project's fixed (not loosened) P90/5-day definition -- the melt-event
+# record has 17 May-onset events invisible to every Jan-Apr-only test. Existing
+# downstream notebooks are unaffected: they all filter to months 1-4 explicitly rather
+# than relying on this file's own date range.
 #
 # Built to replicate the local-temperature heatwave definition used in Guo and He
 # (2026, Environ. Res. Lett. 21 194013, "Heatwaves drive rapid snowmelt and disrupt
@@ -36,7 +43,7 @@ dir_o = '/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking/'
 LAT_S, LAT_N = 34.5, 40.0
 LON_W, LON_E = 239.0, 243.5
 
-MONTHS = [1, 2, 3, 4]
+MONTHS = [1, 2, 3, 4, 5]
 
 
 def main():
@@ -69,7 +76,7 @@ def main():
     out.attrs['description'] = 'daily-mean 2m air temperature, Sierra-box cosine-weighted average'
     out.attrs['script'] = 'get_t2m_sierra.py'
     out.attrs['box'] = f'lat {LAT_S}-{LAT_N}, lon {LON_W}-{LON_E} (Sierra, matches snowmelt notebook)'
-    out.attrs['months'] = 'Jan-Apr'
+    out.attrs['months'] = 'Jan-May'
 
     print(flnm_o)
     out.to_netcdf(flnm_o)

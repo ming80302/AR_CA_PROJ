@@ -2,8 +2,12 @@
 # Ming Ge / Claude, Nov 2026
 #
 # Extract daily-total surface solar radiation downwards (SSRD, J/m^2), Sierra-box
-# cosine-latitude-weighted average, for January-April of a single year, from the
+# cosine-latitude-weighted average, for January-May of a single year, from the
 # ERA5 accumulated surface-forecast archive.
+#
+# [Extended 2026-12] MONTHS grown from Jan-Apr to Jan-May, same reason and same
+# non-breaking guarantee as get_t2m_sierra.py's equivalent extension -- see that
+# script's header.
 #
 # Built to test a "solar radiation x dynamics sweet spot" hypothesis for the
 # Feb->Mar->Apr decline in the synoptic anomaly needed to trigger Sierra rapid
@@ -41,7 +45,7 @@ dir_o = '/glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking/'
 LAT_S, LAT_N = 34.5, 40.0
 LON_W, LON_E = 239.0, 243.5
 
-MONTHS = [1, 2, 3, 4]
+MONTHS = [1, 2, 3, 4, 5]
 
 
 def load_half_day_total(year, month, varcode, varname):
@@ -127,7 +131,7 @@ def main():
                                  'Sierra-box cosine-weighted average, 06Z-06Z day')
     ssrd.attrs['script'] = 'get_ssrd_sierra.py'
     ssrd.attrs['box'] = f'lat {LAT_S}-{LAT_N}, lon {LON_W}-{LON_E} (Sierra, matches t2m_sierra box)'
-    ssrd.attrs['months'] = 'Jan-Apr'
+    ssrd.attrs['months'] = 'Jan-May'
     ssrd.attrs['day_convention'] = '06Z to 06Z(next day), sum of two 12-hour ERA5 forecast accumulations'
 
     print(flnm_o)
