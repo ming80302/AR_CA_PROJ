@@ -459,6 +459,46 @@ than taken on faith from its own markdown claim.
   "mechanism" claim (solar energy working differently in March than February or April)
   is now actively disconfirmed, though March's realized conditions remain descriptively
   distinctive for reasons not yet explained.**
+
+  **Summary, in two parts:**
+
+  **Part 1: the generic solar-energy effect holds up.** Claim: beyond what calendar date
+  alone explains, extra solar energy helps trigger melt -- a continuous, season-pooled
+  effect.
+  - Section 8: matched episodes were measurably sunnier than their seasonal normal than
+    unmatched ones (Mann-Whitney p=0.0076); dynamical intensity alone (`peak_sanom`) has
+    no bearing on matching at all (p=0.76) -- insolation does the discriminating, not
+    dynamics.
+  - Section 9 (tercile heatmap): the lowest insolation tercile matched 0/10 episodes
+    regardless of intensity -- though this specific figure is confounded with season
+    (insolation is almost exactly day-of-year, Section 3) and isn't independent evidence
+    on its own.
+  - Sections 9d/9f (power-sweep heatmap, Section 9h): the real population-level evidence.
+    Cumulative solar-energy anomaly (rate x episode duration) predicts melt-triggering in
+    8 of 12 (day-of-year control) to 9 of 12 (day-of-year + duration control) catalog
+    settings, every significant cell cluster-robust (year-clustered CI excludes zero).
+    These 8-9 cells come from three 12-cell sensitivity sweeps (36 comparisons total) run
+    without a multiple-comparisons correction -- by this project's own convention, treated
+    as robustness checks on one pre-registered hypothesis, not independent discovery
+    tests. The project's own single fixed test (P90 intensity, 5-day duration, n=30) does
+    not itself clear p<0.05 under any formulation (p=0.07-0.10) -- the sweep is what shows
+    the effect is real, not a substitute for the headline cell clearing significance on
+    its own.
+  - Section 9e: the obvious confound -- longer episodes just overlapping melt windows
+    more often -- is ruled out directly (`duration_days` alone: rho=0.024, p=0.898).
+
+  **Part 2: the specific March-only mechanism is disconfirmed -- but the March-specific
+  pattern in the data is not, and remains unexplained.**
+  - Sections 9i/9j: the outcome is a monotonic plateau, not a March-only hump, and the
+    interaction model -- once actually estimable (Section 9j, P75/D3) -- finds no
+    evidence solar energy's effect differs by month (likelihood-ratio p=0.604). That's
+    what's disconfirmed: the claim that solar energy works differently in March.
+  - Section 9i, separately: March's own five qualifying episodes (2002/04/07/15/17)
+    really did sit on elevated solar anomalies relative to February's and April's
+    (p=0.013), not explained by intensity or duration, and not driven by the 2026 case.
+    That's a real feature of which episodes got selected into the catalog -- still
+    sitting there, unexplained by anything in Section 9j.
+
   The descriptive tercile-gate pattern (Section 9) remains the most visually striking
   result: splitting the candidate catalog into intensity x climatological-insolation
   terciles, the **lowest insolation tercile matched zero melt events (0/10) regardless
