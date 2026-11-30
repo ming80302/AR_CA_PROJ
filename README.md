@@ -478,9 +478,13 @@ than taken on faith from its own markdown claim.
 
   **Summary, in two parts:**
 
-  **Part 1: the generic solar-energy effect holds up.** Claim: beyond what calendar date
+  **Part 1: the generic solar-energy effect holds up -- *as a statistical finding,
+  superseded as a causal one by Section 9k above.*** Claim: beyond what calendar date
   alone explains, extra solar energy helps trigger melt -- a continuous, season-pooled
-  effect.
+  effect. Every number below still reproduces; what changed is the interpretation --
+  controlling for the *actual* Z500/T700 ridge instead of day-of-year collapses this
+  to rho=-0.05/+0.07 (p=0.76-0.83, Section 9k.3), so read "insolation" below as "a
+  radiative proxy for ridge strength," not an independent energy channel.
   - Section 8: matched episodes were measurably sunnier than their seasonal normal than
     unmatched ones (Mann-Whitney p=0.0076); dynamical intensity alone (`peak_sanom`) has
     no bearing on matching at all (p=0.76) -- insolation does the discriminating, not
@@ -513,7 +517,11 @@ than taken on faith from its own markdown claim.
     really did sit on elevated solar anomalies relative to February's and April's
     (p=0.013), not explained by intensity or duration, and not driven by the 2026 case.
     That's a real feature of which episodes got selected into the catalog -- still
-    sitting there, unexplained by anything in Section 9j.
+    sitting there, unexplained by anything in Section 9j. **Section 9k reframes this
+    too:** since the "solar" variable tracks the real ridge strongly, March's hump may
+    just mean March's five episodes had more amplified ridges, not a solar puzzle on
+    top of a flat dynamical one -- still unconfirmed, now the leading candidate
+    explanation pending the synoptic composite.
 
   The descriptive tercile-gate pattern (Section 9) remains the most visually striking
   result: splitting the candidate catalog into intensity x climatological-insolation
@@ -638,6 +646,16 @@ than taken on faith from its own markdown claim.
   vs. the February ones) is the natural next step, to distinguish a real
   atmospheric-pattern effect from a small-n (n=5) coincidence; that is a mechanistic
   case-study question, not a further statistical reframing of this notebook's data.
+  **[Extended 2026-12, per Section 9k]** The superseding finding at the top of this
+  entry reframes this caveat rather than resolving it: since `ssrd_anom_at_episode`
+  itself tracks the real Z500/T700 ridge strongly (rho=0.55-0.83), March's elevated
+  solar anomaly may simply mean March's five historical ridging episodes were
+  themselves more amplified than February's or April's -- not a separate solar
+  puzzle sitting on top of a flat dynamical signal. The synoptic composite above
+  should therefore compare actual ridge amplitude/cutoff-low structure directly, not
+  only cloud cover -- `peak_sanom` has already been shown not to be a reliable
+  stand-in for that comparison (Section 9k.1, rho=0.15-0.29 against the real ridge,
+  none significant).
 
 **Bottom line on the declining melt-triggering-threshold hypothesis (both notebooks above).**
 Supported, and sharpened in the process. The specific claim -- January near-impossible, April
