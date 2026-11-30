@@ -451,7 +451,10 @@ than taken on faith from its own markdown claim.
   record: `peak_sanom` barely tracks the real ridge (rho=0.15-0.29, ns), while the
   "solar" variable (`ssrd_anom_at_episode`) tracks it strongly instead (rho up to 0.83)
   -- physically expected, since ridge-driven subsidence both warms the column and
-  suppresses cloud cover, one process with two readouts. Controlling for the *actual*
+  suppresses cloud cover, one process with two readouts. (This decisive test runs on
+  **n=25, not the headline n=30** -- Z500/T700 data only covers Jan-Apr, so the 5
+  May candidates are excluded, making this the smallest-n test in the notebook.)
+  Controlling for the *actual*
   ridge amplitude collapses the SSRD-vs-melt-triggering correlation from rho=0.30
   (day-of-year-controlled) to rho=-0.05 to +0.07 (p=0.76-0.83, both parametric and
   cluster-permutation) -- indistinguishable from zero. Every population-level "solar
@@ -493,6 +496,8 @@ than taken on faith from its own markdown claim.
     regardless of intensity -- though this specific figure is confounded with season
     (insolation is almost exactly day-of-year, Section 3) and isn't independent evidence
     on its own.
+  - Section 9b (mean-rate sweep): cleared only 2 of 12 cells -- no figure, and not part of
+    Fig. 2/Section 9h below (that panel is cumulative-energy only, Sections 9d/9f).
   - Sections 9d/9f (power-sweep heatmap, Section 9h): the real population-level evidence.
     Cumulative solar-energy anomaly (rate x episode duration) predicts melt-triggering in
     8 of 12 (day-of-year control) to 9 of 12 (day-of-year + duration control) catalog
