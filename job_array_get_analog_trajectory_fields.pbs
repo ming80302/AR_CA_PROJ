@@ -1,0 +1,31 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### Hourly, multi-level U/V/omega/T/Q for the five pre-registered historical
+### analog episodes (CA_ridging_persistence_march_vs_latefeb_trajectory_ensemble.ipynb's
+### generality question), one array index per episode. Same per-variable
+### memory provisioning as job_get_trajectory_fields.pbs (200GB/8cpu) despite
+### each episode's window being much shorter (~12 days vs. 41) -- that job's
+### own comment found worker RSS during the pre-subset global-grid read is
+### ~17-20GB per worker regardless of date-range length, so memory scales with
+### worker count, not total days. Keeping the same provisioning rather than
+### scaling down and risking the same silent OOM Section 11's z300 southern-
+### extension job hit on its first (under-provisioned) submission.
+
+#PBS -N get_analog_trajectory_fields
+#PBS -A P66770001
+#PBS -l select=1:ncpus=8:mem=200GB
+#PBS -l walltime=02:00:00
+#PBS -q casper
+#PBS -J 1-5
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/get_analog_trajectory_fields_^array_index^.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+exe=/glade/u/home/mingge/ERA5/AR_CA_PROJ/get_analog_trajectory_fields.py
+python $exe $PBS_ARRAY_INDEX

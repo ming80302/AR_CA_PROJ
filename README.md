@@ -3056,6 +3056,151 @@ Section 8's own numbers.
   18/25 Late Feb), so the compared distributions are not perfectly matched samples of
   full-duration parcels; still one pair of cases, not population-level; same kinematic-trajectory
   limitations as every notebook in this sub-thread.
+- **`CA_ridging_persistence_analog_trajectory_ensemble.ipynb`** -- *motivation:*
+  `400_600hpa_dense_ensemble.ipynb` fully power-validated March's 400 hPa diabatic-warming
+  signature against Late Feb -- but both cases are drawn from the same anomalous WY2026 winter,
+  leaving the actual generality question (March-specific, or a general feature of strong Pacific
+  ridges?) untested against independent history. **Pre-registered design, agreed before any
+  trajectory was run:** select 5 historical analogs by a fixed rule (top-ranked Z500 event per
+  decade 1990s-2020s by combined duration x intensity percentile, plus one same-calendar-month
+  March case), none of which approach March 2026's own duration/intensity (36-year record max:
+  12 days/2.29 sigma vs. March's 19 days/2.72 sigma) -- stated as "best available per stratum,"
+  not discovered as a limitation after the fact. New lean fetches
+  (`get_analog_trajectory_fields.py`, `get_analog_pv.py`) pull the same 11-level/-5-65N domain
+  for each episode's own 10-day backward-trajectory window; the PV fetch also extends to the
+  full 1000-150 hPa column (not the existing dataset's 500-50 hPa bracket), fixing a vertical-
+  coverage gap found testing PV-along-trajectory directly on March/Late Feb (most WCB-flagged
+  seeds spend the majority of their path below 500 hPa). Seed budget follows
+  `500hpa_dense_ensemble.ipynb`'s own lesson rather than repeating
+  `march_vs_latefeb_trajectory_ensemble.ipynb`'s even 9-per-level split: 400 hPa (where
+  `400_600hpa_dense_ensemble.ipynb` found the signal actually concentrates) gets the dense 25-seed
+  primary test, 500/600 hPa a lighter 9-seed secondary check. **Status: finished -- March's 400
+  hPa diabatic-warming signature is distinctive, not a generic feature of strong Pacific ridges.**
+  **[Corrected 2026-12-01, Section 11] A duration-truncation confound was checked directly --
+  real for 2 of 5 analogs, but the headline finding survives on the other 3 alone.** Trajectory
+  completion rate varies widely (some analogs' seeds exit the fetched domain well before the
+  full 10-day window), and `dtheta` is accumulated warming from arrival back to wherever
+  integration stops -- early-exiting seeds have mechanically less time to show it. March itself
+  carries zero truncation sensitivity (rho=0.001, p=0.995), but 1995-02-18 (rho=0.735, p<0.0001)
+  and 2016-02-06 (rho=0.336, p=0.10) do, both also low-completion (5.7, 5.1 days mean).
+  Restricting to comparably-exposed trajectories (days_completed>=6) moves both substantially
+  toward March and **costs them their significant difference from it** (p=0.067, p=0.189) -- the
+  honest read for these two is "inconclusive," not "evidence of absence." 2009-01-10, 2004-03-14,
+  and 2020-04-22 are unaffected (already well-exposed, or for 2020 negatively correlated with
+  completion) and remain robustly significant on their own. Every one of the 5 analogs differs
+  significantly from March (Mann-Whitney, Bonferroni bar
+  p<0.01, actual p=0.0000-0.0009) **in the original, unrestricted comparison** (see the
+  duration-restricted correction above for which 3 of these 5 results are duration-safe); none
+  differ from Late Feb (p=0.08-0.82) -- including the two
+  analogs (2016-02-06, 2009-01-10) whose own intensity/duration percentile (0.87-0.90) approaches
+  March's. A dose-response regression across all 7 episodes (5 analogs + March + Late Feb) rules
+  out the natural alternative explanation: a linear fit through the 6 non-March episodes is flat
+  (r=-0.06, p=0.91, nominally the wrong sign) -- ridge strength does not predict 400 hPa diabatic
+  warming among any of them. **[Corrected 2026-12-01]** duration-restricted, this flips to
+  nominally right-signed (r=+0.36 pooled, linear-fit r=0.016, p=0.98, still not significant) --
+  "flat and wrong-signed" was partly a truncation artifact; "noisy, not reliably signed either
+  way" is the accurate description. Extrapolating the (restricted) flat relationship to March's own
+  percentile predicts +3.3K; March's actual value is +18.14K (unrestricted) / +17.51K
+  (restricted), a +14-18K residual either way -- March is a large outlier
+  relative to a pattern that itself shows no dose-response at all, not the strong tail of a
+  general relationship. Secondary 500/600 hPa checks are consistent, not contradictory: no analog
+  shows a positive signal at either level, matching March's own 500 hPa result not holding up at
+  full power either (+4.63K, p=0.30) and 600 hPa being null across every case tested to date --
+  the "signal concentrates at 400 hPa" pattern appears to be general, even though its *magnitude*
+  there is uniquely large for March. dq's dose-response is suggestive in the expected direction
+  (rho=-0.667) but not significant at n=7 (p=0.10). Caveats: trajectory completion rates are
+  generally lower for the analogs than for March/Late Feb (e.g. 1995 and 2016: 5-6 of 43 seeds
+  complete the full 10 days), consistent with the already-validated spatial-boundary-exit
+  behavior, not a new failure mode, but a real effective-sample-size reduction; the 1-per-decade-
+  plus-bonus selection is a real, pre-registered design choice, not the only possible one, though
+  the flat dose-response among the 6 non-March episodes makes a different selection unlikely to
+  overturn the finding; same kinematic-trajectory limitations as every notebook in this
+  sub-thread; the newly-fetched full-column PV is not yet used (fetched for a future PV-erosion-
+  vs-pre-existing-air check across all 7 episodes, not run here).
+  **[Corrected 2026-12-01, Sections 11.4-11.6, a third fresh-eyes review] Three further checks,
+  none overturning the finding, one revealing a real (if contained) integrator bug.** A
+  complementary rate-normalized (dtheta/days_completed) re-test using the full n=25 (not
+  Section 11.2's reduced restricted sample) agrees with every prior reading except
+  1995-02-18, whose status is genuinely method-dependent (restricted-sample p=0.067 ns vs.
+  rate-normalized p=0.0004 sig) and is reported as unresolved rather than forced either way --
+  2009/2004/2020 stay robust under raw, restricted, *and* rate-normalized dtheta alike, still
+  sufficient alone; 2016 stays ambiguous under every method. The Bonferroni p-values (down to
+  0.0000) assume 25 independent seeds, but a 5x5 spatial grid around one synoptic snapshot is
+  spatially correlated, not independent -- a limitation of every dense-ensemble notebook in this
+  sub-line, now stated explicitly; the magnitude gap itself (March 2-4x any other episode,
+  across every correction tried) is almost certainly real, the exact p-values are not. Separately,
+  fixing a latent gap in the shared integrator (`in_bounds_batch` never checked the time bound,
+  only `clip_states` silently clamped it) turned out to matter: zero effect on March or any of
+  the 5 analogs (0 of 150 seeds changed), but a real effect on Late Feb (17 of 25 seeds changed,
+  mean dtheta 2.00K -> 1.31K) -- Late Feb's trajectories were silently running 2 days past the
+  legitimate fetch window on frozen boundary data, exactly the clipping
+  `march_vs_latefeb_trajectory_ensemble.ipynb`'s own text predicted but the code never enforced.
+  Doesn't affect this notebook's primary test (March, not Late Feb, is the comparison that
+  matters, and March had zero affected seeds) but likely affects Late Feb's published numbers in
+  that notebook and in `500hpa_dense_ensemble.ipynb`/`400_600hpa_dense_ensemble.ipynb`, which
+  share the identical Feb28-seed/Feb20-fetch-start structure -- flagged for a cross-notebook fix,
+  not yet done. Exit-reason tracking also clarified why 1995/2016/2020 have low completion: 70 of
+  76 early exits are longitude-box exits (seeds drifting out of the fetched domain, mostly
+  westward), not vertical ones -- a domain-width artifact of this diagnostic, not evidence of
+  unusually vigorous ascent.
+  **[Fixed 2026-12-01, a fresh-eyes software-and-science review] A real reproducibility bug
+  caught and fixed, plus a substantive new test.** Section 11.6 as originally written could not
+  reproduce its own claimed results -- it referenced a `summary_v2` that no cell actually created,
+  and the redefined `in_bounds_batch` had a signature incompatible with the unmodified
+  `integrate_ensemble`; a top-to-bottom rerun would have crashed with `NameError`. The previously
+  reported numbers were correct (verified externally before being written up) but the notebook
+  couldn't generate them itself; fixed by adding the missing integration cell. Separately, a new
+  **Section 8.5** tests the hypothesis's most literal claim directly: does deep-tropical
+  trajectory origin (`min_lat`, already computed, never reported for the analogs) generalize the
+  same way the diabatic-warming question does? **It does not, either:** four of five analogs
+  never approach the deep tropics (21-30N mean vs. March's 11.0N/Late Feb's 7.0N); 2004-03-14 is
+  the exception, reaching nearly as far south as March (14.4N, p=0.065) while still being one of
+  the most robustly *negative* diabatic-warming cases -- a second independent historical episode
+  reproducing the origin-vs-transformation dissociation Late Feb first showed. A sensitivity
+  sweep of Section 11.2's `THRESH=6` choice (checked 5-8) confirms the pattern wasn't threshold-
+  dependent, with one new caveat: 2020-04-22 loses significance only at the most extreme
+  restriction (THRESH=8, n=4), from sample size alone, not a sign reversal.
+- **`CA_ridging_persistence_pv_erosion_generality.ipynb`** -- *motivation:*
+  `trajectory_pv_destruction.ipynb` found 22/25 (88%) of March's 400 hPa trajectories show PV
+  destruction -- the sharper, more direct test of Davis's actual claimed mechanism (PV
+  erosion) than theta/q warming alone -- but at n=1, same limitation
+  `analog_trajectory_ensemble.ipynb` closed for diabatic warming. Reuses that notebook's
+  identical 400 hPa, 25-seed ensembles, seed times, and **corrected** integrator (its Section
+  11.6 time-bound fix) verbatim, plus a new matching full-column PV fetch for March/Late Feb's
+  own window (`get_march_latefeb_pv.py`, closing the same vertical-coverage gap
+  `get_analog_pv.py` already fixed for the 5 analogs). **A real design correction made during
+  the build, caught by the notebook's own validation step before trusting any analog
+  comparison:** a naive full origin-to-arrival PV delta does not reproduce the published 22/25
+  baseline (only 9/25, 36%, mean *positive* +0.010 PVU) -- it conflates the much larger
+  climatological PV increase during ascent through the lower/mid troposphere with the smaller
+  diabatic-erosion signal the published result specifically isolated by restricting to the
+  final, observable (p<=500 hPa) ascent segment. Switched to replicating that windowed
+  definition with the new, more complete data; this reproduces the published baseline exactly
+  (22/25, 88%, mean=-0.186 PVU) before any generality claim was tested.
+  **Status: finished -- a genuine dissociation from the theta/q result, not a weaker echo of
+  it.** On raw windowed `dpv`, no analog differs significantly from March, and two (1995-02-18,
+  2020-04-22) show numerically *more* total PV destruction than March's own -0.186 PVU; no
+  dose-response outlier either (flat, non-significant fit through the other 6, March's residual
+  a modest -0.10 PVU vs. theta/q's dramatic +17.6K). But the episodes split cleanly by how long
+  their observable window lasts: March (2.18 days), 1995, and 2020 all erode at a fast,
+  comparable rate (-0.12 to -0.15 PVU/day); 2009-01-10, 2016-02-06, and 2004-03-14 erode more
+  slowly over a longer window (-0.016 to -0.055 PVU/day) -- and it is specifically this second
+  group that differs significantly from March on the rate-normalized metric (p=0.0003, 0.0079,
+  0.0017, all clearing a p<0.01 Bonferroni bar), while 1995/2020 do not. Read across all three
+  now-tested axes (deep-tropical origin: not March-specific; diabatic warming magnitude: March-
+  specific; PV-erosion total: not March-specific; PV-erosion rate: partially March-specific,
+  grouping it with only 2 of 5 analogs): reaching the tropics and eroding PV along the way both
+  look like routine parts of ridge-building WCB-type outflow: what singles out March is the
+  magnitude of warming and the speed of the accompanying erosion, not either process's mere
+  presence. Late Feb, not March, is the actual outlier on raw PV erosion -- the weakest of all
+  seven episodes (36% destroyed, mean=-0.015 PVU, essentially zero net erosion) -- coherent with
+  its own near-absent diabatic-warming signature rather than contradicting it.
+  **Caveats:** same spatial-non-independence limitation as every dense-ensemble notebook in this
+  sub-line (25 seeds are a correlated spatial grid, not independent trials); `days_in_window`
+  itself varies 2.2-8.8 days across episodes, not independently duration-controlled beyond the
+  rate-normalization already applied; full-path `dpv` is retained only as a descriptive,
+  different-quantity check, not a weaker version of the windowed result; same kinematic-
+  trajectory limitations as every notebook in this project's trajectory sub-line.
 - **`CA_ridging_persistence_400hpa_warming_decomposition.ipynb`** -- *motivation:*
   `400_600hpa_dense_ensemble.ipynb` found a strong 400 hPa diabatic-warming contrast but only
   reported start/end summary deltas per seed. This notebook decomposes the mechanism: the full
@@ -4668,6 +4813,46 @@ moist advection, not a precipitating ascent. Net: the air really does come from 
 as claimed, but roughly two-thirds of the inflow tested (including all of it at onset) shows no
 latent-heating signature, so this refines rather than rescues the Kona-low/subsidence mechanism
 `CA_ridging_persistence_kona_low_subsidence.ipynb` already found unsupported.
+
+**[Added 2026-12-01] The diabatic-heating/WCB half of that claim has since been tested for
+generality, not just existence, and holds up.** `CA_ridging_persistence_analog_trajectory_ensemble.ipynb`
+pre-registered 5 independent historical analogs (one per decade, 1990s-2020s, plus one
+same-calendar-month March case) and ran the same validated 400 hPa dense-ensemble design (the
+level `400_600hpa_dense_ensemble.ipynb` found the signal concentrates at) against each. Every
+analog differs significantly from March (p=0.0000-0.0009); none differ from Late Feb
+(p=0.08-0.82) -- including two analogs nearly as strong as March on raw intensity/duration terms.
+A dose-response regression across all 7 episodes (5 analogs + March + Late Feb) found no
+relationship between ridge strength and diabatic warming among the 6 non-March cases at all
+(r=-0.06, p=0.91) -- March is a +17.6K outlier relative to a flat line, not the strong tail of a
+general pattern. **[Corrected 2026-12-01, that notebook's Section 11]** a duration-truncation
+confound (trajectory completion varies widely across episodes, and accumulated warming is
+mechanically time-limited for early-exiting seeds) is real for 2 of the 5 analogs
+(1995-02-18, 2016-02-06 -- both lose significance against March once restricted to
+comparably-exposed trajectories) but not for the other 3 (2009-01-10, 2004-03-14, 2020-04-22,
+already well-exposed or unaffected), which alone remain sufficient to support the finding; the
+dose-response sign flips from nominally wrong to nominally right once duration-restricted
+(still not significant), so "flat and wrong-signed" should be read as "noisy, not reliably
+signed either way" -- March's outlier status itself is unaffected (residual +14-18K either way).
+**[Corrected 2026-12-01, Sections 11.4-11.6]** 1995-02-18's status turns out to be genuinely
+method-dependent (a full-sample rate-normalized re-test disagrees with the restricted-sample
+result above), reported as unresolved rather than forced; the Bonferroni p-values assume
+independent seeds, which a 5x5 spatial grid is not, so the magnitude gap should be trusted more
+than the exact p-values; and fixing a latent integrator bug (a missing time-bound check) proved
+harmless for March and all 5 analogs but not for Late Feb (17 of 25 seeds affected, mean dtheta
+2.00K -> 1.31K) -- flagging the same likely issue in `march_vs_latefeb_trajectory_ensemble.ipynb`,
+`500hpa_dense_ensemble.ipynb`, and `400_600hpa_dense_ensemble.ipynb`'s own Late Feb numbers for a
+cross-notebook check not yet done. **[Added 2026-12-01]** A direct test of the hypothesis's own
+most literal claim -- does deep-tropical trajectory origin itself generalize, separate from the
+diabatic-warming question -- finds the same answer: it doesn't either. Four of five analogs
+never approach the deep tropics; 2004-03-14 does (nearly matching March's reach) while still
+showing no diabatic warming, reproducing in a second independent episode the dissociation
+between tropical origin and diabatic transformation that Late Feb first demonstrated.
+This is the first finding in this entire thread's trajectory sub-line tested
+against independent history rather than the single same-winter March-vs-Late-Feb pair, and it
+confirms rather than weakens the earlier result: the pathway is real, confined to 400 hPa (not a
+broad multi-level signature, consistent across all 7 episodes tested), and specific to March
+2026, not a generic feature of strong Pacific ridges that a same-winter comparison alone could
+have overstated or understated either way.
 
 **Practical implication for how this project's findings should be stated externally:** "no
 anomalously strong AR, no anomalously fast upstream jet, no population-level support for the

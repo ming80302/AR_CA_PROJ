@@ -1,0 +1,30 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### PV at the full 1000-150 hPa column for March/Late Feb 2026's own window
+### (2026-02-20 to 2026-04-02, same as trajectory_fields_202602-202604.nc) --
+### closes the same vertical-coverage gap job_array_get_analog_pv.pbs fixed for
+### the five historical analogs, so all 7 episodes have equal PV coverage for
+### the generality check. Single run, not an array (one window, not five
+### episodes). 64GB/8cpu, matching job_array_get_z300_south_ext.pbs's and
+### job_array_get_analog_pv.pbs's already-proven provisioning (a single
+### variable does NOT need less memory than a multi-variable fetch). Longer
+### walltime than the analog PV job (01:00:00) since this window (~42 days) is
+### roughly 3.5x longer than each analog's ~12-day window.
+
+#PBS -N get_march_latefeb_pv
+#PBS -A P66770001
+#PBS -l select=1:ncpus=8:mem=64GB
+#PBS -l walltime=03:00:00
+#PBS -q casper
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/get_march_latefeb_pv.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+exe=/glade/u/home/mingge/ERA5/AR_CA_PROJ/get_march_latefeb_pv.py
+python $exe

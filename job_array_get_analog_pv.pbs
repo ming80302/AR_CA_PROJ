@@ -1,0 +1,30 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### PV at the full 1000-150 hPa column (not the existing dataset's 500-50 hPa
+### dynamic-tropopause bracket) for the five pre-registered historical analog
+### episodes, one array index per episode. Single-variable fetch, same
+### provisioning as job_array_get_z300_south_ext.pbs (64GB/8cpu) -- that job's
+### own comment documents this project's one directly-observed OOM lesson
+### (a single variable does NOT need less memory than a four-variable fetch;
+### per-worker RSS during the pre-subset read dominates, not total variable
+### count), so this reuses the already-proven 64GB rather than guessing lower
+### for a shorter date range.
+
+#PBS -N get_analog_pv
+#PBS -A P66770001
+#PBS -l select=1:ncpus=8:mem=64GB
+#PBS -l walltime=01:00:00
+#PBS -q casper
+#PBS -J 1-5
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/get_analog_pv_^array_index^.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+exe=/glade/u/home/mingge/ERA5/AR_CA_PROJ/get_analog_pv.py
+python $exe $PBS_ARRAY_INDEX
