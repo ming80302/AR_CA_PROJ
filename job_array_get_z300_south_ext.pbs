@@ -1,0 +1,25 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### Extend the upstream Z300 field south of 15N (down to -5N), to resolve the
+### southern-domain censoring found in CA_ridging_persistence_trough_latitude.ipynb
+### (20 of 95 events, 21%, have a trough anomaly that never turns positive before
+### the existing 15N floor). Z300 only, one array index per year, 1990-2026.
+
+#PBS -N get_z300_south_ext
+#PBS -A P66770001
+#PBS -l select=1:ncpus=8:mem=64GB
+#PBS -l walltime=01:30:00
+#PBS -q casper
+#PBS -J 1990-2026
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/get_z300_south_ext_^array_index^.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+exe=/glade/u/home/mingge/ERA5/AR_CA_PROJ/get_z300_south_ext.py
+python $exe $PBS_ARRAY_INDEX

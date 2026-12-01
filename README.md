@@ -1517,6 +1517,59 @@ Section 8's own numbers.
   which already covers 1990-2026 -- flagged as the clear next step (a fetch extension of
   similar scope to the one already done for `upstream_pacific`) if that specific link is worth
   pursuing further.
+  **[Extended 2026-12-01, Section 11] The 15N floor-censoring caveat has now been tested
+  directly, not just flagged.** A new lean fetch (`get_z300_south_ext.py`, Z300 only,
+  -5N-16N, `job_array_get_z300_south_ext.pbs`) pushes the domain's southern edge to -5N.
+  Floor-hit events drop from 20/95 (21%) to 16/95 (17%); all four primary correlations
+  move only slightly (e.g. Z500 peak intensity rho=+0.26 -> +0.27, still p=0.068, still
+  wrong-direction) and the floor-hit-vs-non-floor Mann-Whitney check again finds no masked
+  positive relationship (Z500: 1.81 vs. 1.87, p=0.113). **The population-level null was not
+  an artifact of the old 15N truncation.** March 2026's own north/south trough ambiguity is
+  untouched (it's a north-edge, band-choice problem, not a southern-truncation one), but the
+  southern-trough reading, where it applies, is no longer floor-capped: it now resolves to
+  7.8-13.2N (band-dependent) instead of merely "hits 15N" -- deeper into the tropics than this
+  notebook could previously measure, and in the same range as
+  `CA_ridging_persistence_back_trajectory.ipynb`'s independently-computed deep-tropical
+  trajectory minimum (13.5-20.3N). Which of the two branches (7.8-13.2N south-trough vs.
+  52.5N north-trough) is the physically correct reading for March 2026 remains unresolved by
+  this notebook alone.
+  **[Extended 2026-12-01, Section 12] The north/south trough-identification ambiguity itself
+  -- left open above -- has now been resolved algorithmically, not just diagnosed, across the
+  full 95-event record.** Rather than committing to one "correct" tiebreaker, every event was
+  scored under three resolution rules: the existing global-argmin pick, `band_nearest` (the
+  candidate trough physically contiguous with the band used to find its longitude -- the
+  least arbitrary of the three), and `most_equatorward` (always the deepest-reaching
+  candidate). The population-level null survives under two of three; under `band_nearest`,
+  Z500 peak intensity crosses into nominal Bonferroni significance at 2 of 5 sensitivity
+  bands (p=0.0100-0.0123, right at the boundary) -- but in the same **wrong direction**
+  already found throughout this notebook (more confined to midlatitudes, not deeper into the
+  tropics, associates with the more intense ridge). T700 corroborates neither reading. 13 of
+  95 events (14%) show a genuine second candidate trough within 50% of the deepest one's
+  depth -- a structural feature of this diagnostic, not a March 2026 one-off. **[Section
+  12.2]** Widening the candidate search to Section 11's full -5N domain (rather than the
+  original, unrelated 20N inner bound) lets all 5 of 5 trough-finding bands agree on the
+  deep-tropical reading for March 2026 under `most_equatorward` (crossing 1.5-7.8N), closing
+  the one remaining band that previously had no resolvable alternative to its edge-pinned
+  value -- consistent with, if a few degrees deeper than,
+  `CA_ridging_persistence_back_trajectory.ipynb`'s real kinematic trajectory minimum
+  (13.5-20.3N). March 2026's own individual status is still a three-way disagreement
+  (old/band_nearest: 52.5N, unremarkable; most_equatorward: 1.5-21.8N depending on band,
+  deep) -- but the population-level question this ambiguity was blocking no longer depends
+  on resolving it: no version of the diagnostic supports the hypothesis at full-record power.
+  **[Extended 2026-12-01, Sections 12.3-12.4] The 12.2 widening was only spot-checked on March
+  2026; re-run across all 95 events, `band_nearest`'s one Bonferroni-crossing cell (default band,
+  p=0.0123) does not survive (p=0.0444), and `most_equatorward`'s apparent cross-band stability
+  was itself a search-window artifact (sign no longer stable across bands). Direction unchanged,
+  no test newly significant -- "the null gets cleaner," not "unaffected" as first claimed.**
+  **[Extended 2026-12-01, fresh-eyes review, Sections 12.5-13]** Two further checks, both
+  resolving clean: a candidate-dedup bug that could under-merge one smoothly-varying trough into
+  spurious extra "candidates" (fixed; affected 4/95 events, moved no correlation by more than
+  0.005), and whether Z300's unremoved secular trend confounds this sign-sensitive result given
+  the outcomes are detrended and the predictor isn't (checked via year-partial-correlation; it
+  does not, nothing moves by more than 0.04). Also fixed, separately: a shared stateful bootstrap
+  RNG that made reported confidence intervals depend on unrelated earlier cells rather than just
+  the data -- a reproducibility issue, not one that affected any rho, p-value, or significance
+  call anywhere in the notebook.
 - **`CA_ridging_persistence_dt_theta.ipynb`** -- *motivation:* the specific link
   `CA_ridging_persistence_trough_latitude.ipynb` (above) could not test: the user's
   causal chain is equatorward trough reach -> elevated potential temperature on the
@@ -4501,7 +4554,39 @@ not lower, intensity). **March 2026's own status on this measure is now genuinel
 not "not a standout"**: a boundary-artifact fix revealed March's own value flips between the
 most extreme possible reading and one of the least extreme, depending on an unrelated
 trough-finding band choice (see that notebook's entry above for the full account) -- a coin
-flip, not a settled description either way. This closes out one more candidate explanation for the *intensity/duration* half of the
+flip, not a settled description either way. **[Extended 2026-12-01]** The suspicion that this
+null was an artifact of the domain's 15N southern edge (23% of events right-censored) has been
+tested directly, not just flagged: a lean Z300-only fetch pushed the floor to -5N, the
+floor-hit rate dropped to 17%, and all four correlations moved only slightly -- the null holds.
+The one thing this extension changes is March's own southern-trough reading, which is no longer
+floor-capped and now resolves to 7.8-13.2N, in the same range as this project's independently-
+computed deep-tropical back-trajectory minimum (13.5-20.3N) -- real, but still contingent on
+which of March's two competing troughs (see the coin-flip above) is the physically correct one.
+**[Extended 2026-12-01, Section 12] The coin flip itself has since been resolved
+algorithmically across the full record (three tiebreaker rules tested, not one judgment call)
+-- it does not rescue the hypothesis either: the population-level null survives under two of
+three rules, and the rule that comes closest to significance (`band_nearest`, Z500 peak
+intensity, p=0.0100-0.0123) points the wrong direction, the same one found throughout this
+thread.** March 2026's own individual status remains a three-way disagreement depending on
+which rule is used, but, per Section 12.2, widening the candidate search to the full -5N
+domain brings all 5 trough-finding bands into agreement on the deep-tropical reading under the
+most literal ("most equatorward") rule -- so the disagreement is about which rule to trust, not
+about unresolved data.
+**[Extended 2026-12-01, Sections 12.3-12.4] The "p=0.0123" default-band crossing above was
+re-checked at population scale, not just spot-checked on March, and does not survive: once the
+same candidate-search widening is applied to all 95 events, `band_nearest`'s default-band Z500
+result drops to p=0.0444, and `most_equatorward`'s apparent cross-band stability turns out to
+have been a search-window artifact too (its sign is no longer stable across bands). Direction is
+unchanged (still wrong-way where anything survives); the honest summary is "the null gets
+cleaner," not "unaffected as claimed."** **[Extended 2026-12-01, fresh-eyes review, Sections
+12.5-13] Two more issues checked directly: a dedup under-merging bug in the Section 12 candidate
+finder (fixed, affected only 4/95 events, changed no correlation by more than 0.005), and
+whether Z300's unremoved secular trend (unlike the already-detrended outcomes) confounds this
+notebook's sign-sensitive result (checked via a year-partial-correlation -- it does not, no
+correlation moves by more than 0.04). A separate bootstrap-CI reproducibility issue (a shared
+stateful RNG made reported confidence intervals depend on unrelated earlier cells, not just the
+data) was also fixed; it never affected any rho, p-value, or significance call.**
+This closes out one more candidate explanation for the *intensity/duration* half of the
 question, while leaving March's individual case on this specific diagnostic more uncertain than
 previously stated. The hypothesis's more specific claim -- that the same equatorward reach explains the
 extreme potential temperature found on the dynamic tropopause -- has since been tested directly
