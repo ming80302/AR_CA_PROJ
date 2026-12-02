@@ -3076,7 +3076,7 @@ Section 8's own numbers.
   `400_600hpa_dense_ensemble.ipynb` found the signal actually concentrates) gets the dense 25-seed
   primary test, 500/600 hPa a lighter 9-seed secondary check. **Status: finished -- March's 400
   hPa diabatic-warming signature is distinctive, not a generic feature of strong Pacific ridges.**
-  **[Corrected 2026-12-01, Section 11] A duration-truncation confound was checked directly --
+  **[Corrected 2026-12-01, Section 10] A duration-truncation confound was checked directly --
   real for 2 of 5 analogs, but the headline finding survives on the other 3 alone.** Trajectory
   completion rate varies widely (some analogs' seeds exit the fetched domain well before the
   full 10-day window), and `dtheta` is accumulated warming from arrival back to wherever
@@ -3120,7 +3120,7 @@ Section 8's own numbers.
   **[Corrected 2026-12-01, Sections 11.4-11.6, a third fresh-eyes review] Three further checks,
   none overturning the finding, one revealing a real (if contained) integrator bug.** A
   complementary rate-normalized (dtheta/days_completed) re-test using the full n=25 (not
-  Section 11.2's reduced restricted sample) agrees with every prior reading except
+  Section 10.2's reduced restricted sample) agrees with every prior reading except
   1995-02-18, whose status is genuinely method-dependent (restricted-sample p=0.067 ns vs.
   rate-normalized p=0.0004 sig) and is reported as unresolved rather than forced either way --
   2009/2004/2020 stay robust under raw, restricted, *and* rate-normalized dtheta alike, still
@@ -3144,7 +3144,7 @@ Section 8's own numbers.
   westward), not vertical ones -- a domain-width artifact of this diagnostic, not evidence of
   unusually vigorous ascent.
   **[Fixed 2026-12-01, a fresh-eyes software-and-science review] A real reproducibility bug
-  caught and fixed, plus a substantive new test.** Section 11.6 as originally written could not
+  caught and fixed, plus a substantive new test.** Section 10.6 as originally written could not
   reproduce its own claimed results -- it referenced a `summary_v2` that no cell actually created,
   and the redefined `in_bounds_batch` had a signature incompatible with the unmodified
   `integrate_ensemble`; a top-to-bottom rerun would have crashed with `NameError`. The previously
@@ -3157,17 +3157,17 @@ Section 8's own numbers.
   the exception, reaching nearly as far south as March (14.4N, p=0.065) while still being one of
   the most robustly *negative* diabatic-warming cases -- a second independent historical episode
   reproducing the origin-vs-transformation dissociation Late Feb first showed. A sensitivity
-  sweep of Section 11.2's `THRESH=6` choice (checked 5-8) confirms the pattern wasn't threshold-
+  sweep of Section 10.2's `THRESH=6` choice (checked 5-8) confirms the pattern wasn't threshold-
   dependent, with one new caveat: 2020-04-22 loses significance only at the most extreme
   restriction (THRESH=8, n=4), from sample size alone, not a sign reversal.
   **[Fixed 2026-12-02, fresh-eyes reproducibility review -- actually re-executed end to end in a
   fresh kernel, not just inspected] Two real bugs found, both missed by every prior pass because
   this notebook's stored outputs all carried `execution_count: None`, which turned out not to be
   benign.** (1) Section 8.5's `min_lat` test referenced `d400` before it was ever assigned (the
-  assignment lived in Section 11.1, added later) -- a genuine "Restart & Run All" crashed with
+  assignment lived in Section 10.1, added later) -- a genuine "Restart & Run All" crashed with
   `NameError`, exactly why every execution count was `None`: the notebook could not be linearly
   re-run as saved. Fixed by moving the assignment earlier; safe since `summary` is finalized
-  before Section 8.5 and never mutated afterward. (2) Section 11.6's exit-reason table used
+  before Section 8.5 and never mutated afterward. (2) Section 10.6's exit-reason table used
   `.fillna('time_low(pre-fetch-window)')` to label time-bound exits, but those are stored as the
   literal empty string `''`, not `NaN` -- `fillna` was a silent no-op, so the stored table's
   labeled column could not have come from actually running this code (the counts were always
@@ -3235,7 +3235,7 @@ Section 8's own numbers.
   after:** an initial join used Late Feb's pre-integrator-fix warming value (1.997K, from a stale
   CSV) instead of this notebook's own already-corrected value (1.315K) -- caught only by
   actually re-executing the join code rather than trusting a hand-assembled table, the same
-  lesson the Section 11.6 integrator fix was about in the first place.
+  lesson the Section 10.6 integrator fix was about in the first place.
 - **`CA_ridging_persistence_eulerian_warming_proxy_validation.ipynb`** -- *motivation:* the
   warming-predicts-DT-theta finding above rests on n=7 episodes, p=0.22-0.82 -- the weakest
   statistical foundation under the one positive, novel finding in this thread, while every null
@@ -4975,7 +4975,7 @@ analog differs significantly from March (p=0.0000-0.0009); none differ from Late
 A dose-response regression across all 7 episodes (5 analogs + March + Late Feb) found no
 relationship between ridge strength and diabatic warming among the 6 non-March cases at all
 (r=-0.06, p=0.91) -- March is a +17.6K outlier relative to a flat line, not the strong tail of a
-general pattern. **[Corrected 2026-12-01, that notebook's Section 11]** a duration-truncation
+general pattern. **[Corrected 2026-12-01, that notebook's Section 10]** a duration-truncation
 confound (trajectory completion varies widely across episodes, and accumulated warming is
 mechanically time-limited for early-exiting seeds) is real for 2 of the 5 analogs
 (1995-02-18, 2016-02-06 -- both lose significance against March once restricted to
