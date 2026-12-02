@@ -3355,37 +3355,50 @@ Section 8's own numbers.
   temperature/humidity at all 11 levels already exist in the same `trajectory_fields_*.nc` files
   the trajectory ensembles use. Swept, not hand-picked: 3 pre-ridge baseline offsets (0, -2, -4
   days before onset) x 2 layer choices, 6 combinations per episode, across the same 7 validated
-  episodes used throughout this sub-thread. **Status: finished -- the warming is dynamically
-  sufficient (order-1 thermal/actual ratios) for essentially every episode, which is reassuring
-  physical consistency but not itself a March-specific signature; the one robust, repeated
-  outlier is 2004-03-14, and it independently cross-validates an already-known result.** At the
-  primary design (offset=0, 1000-500 hPa), `frac_explained` (thermal/actual) ranges 0.50-1.78
-  across all 7 episodes; March's 1.42 sits with Late Feb (1.78) and 2016-02-06 (1.43), not a
-  standout. The single-day-pair design is genuinely noisy (individual combinations for the same
-  episode swing by up to ~2x, e.g. 2009-01-10: 1.58 to 0.34), but averaged across all 6 sweep
-  combinations March's mean (0.96) sits in the middle of the distribution (2016-02-06 1.02, Late
-  Feb 1.01, 2009-01-10 0.74, 2020-04-22 0.70, 1995-02-18 0.62). **2004-03-14 is the one case that
-  is low under every single one of the 6 combinations** (mean 0.41, range 0.29-0.50) -- thermal
-  expansion consistently explains less than half its Z500 rise, meaning a real non-thermal
-  contribution dominates that episode specifically. This is not an isolated finding: it
-  independently corroborates `analog_trajectory_ensemble.ipynb`'s and
+  episodes used throughout this sub-thread. **[Fixed, fresh-eyes review] The Z500-peak search
+  window was not clipped to each trajectory file's own actual time coverage** -- two analogs'
+  nominal episode windows extend past their fetched record, so `t_peak_date` could land outside
+  the data actually available and every downstream profile lookup would silently snap
+  (`.sel(..., method='nearest')`) to a stale day rather than the real peak. Fixed by intersecting
+  the search window with each trajectory file's own `[time.min(), time.max()]`. **Status:
+  finished -- the warming is dynamically sufficient (order-1 thermal/actual ratios) for most
+  episodes, which is reassuring physical consistency but not itself a March-specific signature;
+  the fix sharpens, not overturns, the one robust outlier (2004-03-14) into a much more
+  unambiguous one, and surfaces a new high point (2020-04-22) the uncorrected version missed.**
+  At the primary design (offset=0, 1000-500 hPa), `frac_explained` (thermal/actual) now ranges
+  0.01-2.30 across all 7 episodes (was 0.50-1.78 pre-fix); March's 1.42 is essentially tied with
+  2016-02-06's 1.43, not a standout. The single-day-pair design is genuinely noisy (individual
+  combinations for the same episode swing by up to ~2x, e.g. 2009-01-10: 1.58 to 0.34), but
+  averaged across all 6 sweep combinations (fig: §3b dot-plot, March/Late Feb/analogs by marker
+  and color, outlier directly annotated): 2020-04-22 (1.19) and 2016-02-06 (1.02) are the high
+  end, Late Feb (1.01) and March (0.96) sit together in the middle, 2009-01-10 (0.74) and
+  1995-02-18 (0.62) are moderate, and 2004-03-14 (0.15) stands alone at the bottom. **2004-03-14
+  is the one case low under every single one of the 6 combinations, now by a wide margin** (mean
+  0.15, range 0.01-0.24, was mean 0.41/range 0.29-0.50 pre-fix -- no other episode's mean falls
+  below 0.6) -- thermal expansion explains almost none of its Z500 rise, meaning a non-thermal
+  contribution does nearly all the work for that episode specifically. This is not an isolated
+  finding: it independently corroborates `analog_trajectory_ensemble.ipynb`'s and
   `pv_erosion_generality.ipynb`'s own result that 2004-03-14 has the most robustly *negative*
   400 hPa diabatic warming of all 7 episodes (dtheta=-4.60K) -- a kinematic Lagrangian trajectory
   calculation and an Eulerian hypsometric consistency check, two unrelated methods, independently
-  agreeing that this one episode's ridge is built dynamically rather than thermodynamically.
-  **What this means for the hypothesis:** answers "is March's warming dynamically sufficient to
-  matter" with a clear yes (the thermal term is the right order of magnitude, sometimes exceeding
-  the observed rise), confirming ordinary warm-core synoptic dynamics operate as expected -- but
-  it does **not** show March is distinctive on this diagnostic the way it is on absolute warming
-  magnitude and structural consistency (both already established): most analogs show similarly
-  sufficient thermal contributions. The genuinely March-specific fact, now reconfirmed by a
-  fourth independent method, remains the same one found throughout this sub-thread -- the
-  absolute *magnitude* of the warming (`dZ500_actual` and `dZ500_thermal` are both by far the
-  largest of the 7 episodes, roughly double the next-largest case), not a qualitatively different
-  dynamical balance. **Caveats:** single-day-pair differencing is noisy, as the sweep itself
-  shows; virtual temperature is used throughout but the moisture correction is small at these
-  levels; the fixed-1000-hPa-lower-boundary assumption is exactly what a low ratio is evidence
-  against (as for 2004-03-14), not an independent validation of it; the within-episode physical
+  agreeing that this one episode's ridge is built almost entirely dynamically, not
+  thermodynamically. **What this means for the hypothesis:** answers "is March's warming
+  dynamically sufficient to matter" with a clear yes (the thermal term is the right order of
+  magnitude, sometimes exceeding the observed rise), confirming ordinary warm-core synoptic
+  dynamics operate as expected -- but it does **not** show March is distinctive on this
+  diagnostic the way it is on absolute warming magnitude and structural consistency (both
+  already established): 2020-04-22 and 2016-02-06 both show comparable-or-higher thermal
+  sufficiency. The genuinely March-specific fact, now reconfirmed by a fourth independent
+  method, remains the same one found throughout this sub-thread -- the absolute *magnitude* of
+  the warming (`dZ500_actual`, 127-216m across the sweep, the largest of the 7 episodes, roughly
+  double the next-largest case's 64-179m range), not a qualitatively different dynamical
+  balance. **Caveats:** single-day-pair differencing is noisy, as the sweep itself shows;
+  virtual temperature is used throughout but the moisture correction is small at these levels;
+  the fixed-1000-hPa-lower-boundary assumption is exactly what a low ratio is evidence against
+  (as for 2004-03-14), not an independent validation of it; the window-clipping fix means
+  several analogs' `t_peak` now falls earlier in their nominal episode than originally intended
+  -- the correct fix for data availability, but "the episode's own peak" is in practice "the
+  peak within however much of the episode was actually fetched"; the within-episode physical
   check is deductive, but the cross-episode comparison retains the same correlational-epistemic
   status as every other notebook in this project.
 - **`CA_ridging_persistence_warming_segment_coherence.ipynb`** -- *motivation:*
@@ -5084,8 +5097,11 @@ for essentially every episode (order-1 thermal/actual ratios, swept across 3 bas
 layer choices) -- but that sufficiency is not itself March-specific.** March's ratio (1.42 at the
 primary design, mean 0.96 across the full sweep) sits in the middle of the 7-episode
 distribution, not at an extreme. The one robust, repeated outlier is 2004-03-14, low under every
-one of the 6 sweep combinations (mean 0.41) -- independently corroborating, via a completely
-different (Eulerian hypsometric, not Lagrangian trajectory) method, that notebook's and
+one of the 6 sweep combinations -- **[Corrected, fresh-eyes review]** a peak-date search-window
+clipping fix sharpened this from "low" (mean 0.41) to unambiguously so (mean 0.15, range
+0.01-0.24, no other episode's mean below 0.6) and surfaced 2020-04-22 as a new high point
+(mean 1.19, was 0.70) -- independently corroborating, via a completely different (Eulerian
+hypsometric, not Lagrangian trajectory) method, that notebook's and
 `pv_erosion_generality.ipynb`'s own finding that 2004-03-14 has the most robustly negative 400 hPa
 diabatic warming of the 7 episodes. Confirms ordinary warm-core dynamics operate as expected for
 March (a reassuring physical-consistency result) without revealing a new, qualitatively different
