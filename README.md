@@ -3310,6 +3310,84 @@ Section 8's own numbers.
   precipitation exposure remains a proxy, not a direct field; still one pair of cases (400 hPa
   only), not population-level; same kinematic-trajectory limitations as every notebook in this
   sub-thread.
+- **`CA_ridging_persistence_400hpa_warming_decomposition_generality.ipynb`** -- *motivation:*
+  `400hpa_warming_decomposition.ipynb` found March's 400 hPa warming is not just larger than Late
+  Feb's but *structurally different* -- broadly distributed (100% of seeds warm), tightly timed
+  (std of max-warming-step fraction=0.14), and 100% ascent-coincident, vs. Late Feb's scattered,
+  bimodal, partially-compensating population. That was a single case pair. Extends the identical
+  per-step decomposition to the same 5 historical analogs used throughout this project's
+  generality tests -- no new fetch (`analog_trajectory_fields_<label>.nc` already pulled by
+  `analog_trajectory_ensemble.ipynb`), reusing its corrected (`in_bounds_batch` time-bound-fixed)
+  integrator. **A real memory-management fix needed first:** holding all five u/v/w/t/q
+  interpolators resident across six files in one process hit this login node's hard 30 GiB
+  per-user cgroup limit (SIGKILLed with no traceback on the fifth variable); fixed with a
+  two-phase build (u/v/w for integration, then free u/v and build t/q, keeping w) that peaks at 3
+  variables instead of 5, confirmed safe on a single-file dry run before committing to the full
+  six-file loop. **Status: finished -- March's joint consistency-and-magnitude signature is
+  unique among all 7 episodes, but no single consistency metric on its own generalizes into a
+  predictor.** March alone is extreme on all three consistency axes simultaneously:
+  `frac_warm=1.00` (next-highest: 0.60), `pct_ascent_coincident=1.00` (next-highest: 0.84), and
+  the tightest timing (`std_frac_through_path=0.144`) -- no analog or Late Feb matches that
+  *combination*. But each metric tested individually against `mean_dtheta`, or against ridge
+  duration x intensity, across all 7 episodes is non-significant (Spearman rho=-0.43 to +0.67,
+  p=0.10-0.59), with clean counter-examples: 2009-01-10 has nearly March-tight timing (std=0.177)
+  while net-cooling (-1.09K); 2004-03-14 has the *narrowest* ascent-attribution spread of any
+  episode (tighter than March's) while being the single most negative-dtheta case (-4.60K) -- the
+  tightest "consistency" signature in the dataset belongs to the episode that cools most
+  reliably, not one that warms. **Interpretation: ensemble-wide consistency and warming magnitude
+  are related but separable properties**, the same pattern already found for
+  deep-tropical-origin-vs-warming (`analog_trajectory_ensemble.ipynb`) and
+  PV-erosion-magnitude-vs-rate (`pv_erosion_generality.ipynb`). This sharpens the original
+  March-vs-Late-Feb finding into a population-anchored one; it does not upgrade "consistency"
+  into a free-standing explanatory variable. **Caveats:** correlational and n=7, not built to
+  reach significance on its own; same single-threshold-ascent-definition,
+  proxy-not-direct-precipitation, and kinematic-trajectory limitations as every notebook in this
+  sub-thread.
+- **`CA_ridging_persistence_hypsometric_sufficiency_check.ipynb`** -- *motivation:* every test in
+  this sub-thread so far is correlational across cases (does X track warming or ridge strength);
+  none tests causal/dynamical plausibility directly. The hypsometric equation ties a pressure
+  layer's thickness change directly to its mean virtual-temperature change
+  (`dZ = (Rd/g) * Tv_mean * ln(p_bottom/p_top)`) -- holding the 1000 hPa lower boundary fixed
+  within one episode, the *change* in 1000-500 hPa (and, as a sensitivity check, 850-500 hPa)
+  thickness between a pre-ridge reference date and the date of peak CA-box Z500 is a direct,
+  deduced prediction of how much Z500 itself should rise, compared against the actually-observed
+  rise from the project's own `z500_t700_ca_<year>.nc` series. No new fetch -- column
+  temperature/humidity at all 11 levels already exist in the same `trajectory_fields_*.nc` files
+  the trajectory ensembles use. Swept, not hand-picked: 3 pre-ridge baseline offsets (0, -2, -4
+  days before onset) x 2 layer choices, 6 combinations per episode, across the same 7 validated
+  episodes used throughout this sub-thread. **Status: finished -- the warming is dynamically
+  sufficient (order-1 thermal/actual ratios) for essentially every episode, which is reassuring
+  physical consistency but not itself a March-specific signature; the one robust, repeated
+  outlier is 2004-03-14, and it independently cross-validates an already-known result.** At the
+  primary design (offset=0, 1000-500 hPa), `frac_explained` (thermal/actual) ranges 0.50-1.78
+  across all 7 episodes; March's 1.42 sits with Late Feb (1.78) and 2016-02-06 (1.43), not a
+  standout. The single-day-pair design is genuinely noisy (individual combinations for the same
+  episode swing by up to ~2x, e.g. 2009-01-10: 1.58 to 0.34), but averaged across all 6 sweep
+  combinations March's mean (0.96) sits in the middle of the distribution (2016-02-06 1.02, Late
+  Feb 1.01, 2009-01-10 0.74, 2020-04-22 0.70, 1995-02-18 0.62). **2004-03-14 is the one case that
+  is low under every single one of the 6 combinations** (mean 0.41, range 0.29-0.50) -- thermal
+  expansion consistently explains less than half its Z500 rise, meaning a real non-thermal
+  contribution dominates that episode specifically. This is not an isolated finding: it
+  independently corroborates `analog_trajectory_ensemble.ipynb`'s and
+  `pv_erosion_generality.ipynb`'s own result that 2004-03-14 has the most robustly *negative*
+  400 hPa diabatic warming of all 7 episodes (dtheta=-4.60K) -- a kinematic Lagrangian trajectory
+  calculation and an Eulerian hypsometric consistency check, two unrelated methods, independently
+  agreeing that this one episode's ridge is built dynamically rather than thermodynamically.
+  **What this means for the hypothesis:** answers "is March's warming dynamically sufficient to
+  matter" with a clear yes (the thermal term is the right order of magnitude, sometimes exceeding
+  the observed rise), confirming ordinary warm-core synoptic dynamics operate as expected -- but
+  it does **not** show March is distinctive on this diagnostic the way it is on absolute warming
+  magnitude and structural consistency (both already established): most analogs show similarly
+  sufficient thermal contributions. The genuinely March-specific fact, now reconfirmed by a
+  fourth independent method, remains the same one found throughout this sub-thread -- the
+  absolute *magnitude* of the warming (`dZ500_actual` and `dZ500_thermal` are both by far the
+  largest of the 7 episodes, roughly double the next-largest case), not a qualitatively different
+  dynamical balance. **Caveats:** single-day-pair differencing is noisy, as the sweep itself
+  shows; virtual temperature is used throughout but the moisture correction is small at these
+  levels; the fixed-1000-hPa-lower-boundary assumption is exactly what a low ratio is evidence
+  against (as for 2004-03-14), not an independent validation of it; the within-episode physical
+  check is deductive, but the cross-episode comparison retains the same correlational-epistemic
+  status as every other notebook in this project.
 - **`CA_ridging_persistence_warming_segment_coherence.ipynb`** -- *motivation:*
   `400hpa_warming_decomposition.ipynb` answered the *temporal* and *vertical* coherence
   questions (warming clusters at a consistent ~74-75% trajectory fraction and ~556 hPa mean
@@ -4977,6 +5055,67 @@ statistical foundation -- the same "encouraging at small n, gone at real power" 
 project has hit with every other Eulerian proxy it has tried. Genuine population-scale
 confirmation of the warming-DT-theta link still requires extending the real trajectory fetch to
 more historical events, not a proxy.
+
+**[Added 2026-12-02] One more piece of the proposed mechanism was tested for generality before
+closing this thread out: does March's *structurally consistent* warming (broadly distributed,
+tightly timed, 100% ascent-coincident -- `400hpa_warming_decomposition.ipynb`'s finding, so far
+only a single case pair) generalize the way magnitude itself did?**
+`400hpa_warming_decomposition_generality.ipynb` extends the identical per-step decomposition to
+the same 5 analogs. **March is the only episode extreme on all three consistency axes at once**
+(frac_warm=1.00, ascent-coincidence=1.00, tightest timing) -- no analog or Late Feb matches that
+combination. **But no single consistency metric, tested alone, predicts warming magnitude or
+ridge strength across the other 6 episodes** (all non-significant, n=7), with clean
+counter-examples on both sides (2009-01-10: near-March-tight timing while net-cooling;
+2004-03-14: the tightest ascent-attribution of any episode while being the most negative-dtheta
+case). Consistency and magnitude are related but separable, the same shape found everywhere else
+in this sub-thread -- this sharpens, but does not resolve, the still-open question of why March's
+inflow warmed so much.
+
+**[Added 2026-12-02] One more check, deliberately different in kind from everything above: not
+another correlation across cases, but a direct test of causal/dynamical plausibility within each
+case.** Every test to this point asks whether some variable *correlates* with warming or ridge
+strength; none asks whether the observed warming is even large enough, by basic hydrostatic
+dynamics, to produce the observed height anomaly at all.
+`hypsometric_sufficiency_check.ipynb` answers that directly: holding the 1000 hPa lower boundary
+fixed within each episode, the hypsometric equation turns the observed column temperature change
+between a pre-ridge baseline and the date of peak Z500 into a deduced prediction of how much Z500
+should rise, compared against how much it actually did. **The warming is dynamically sufficient
+for essentially every episode (order-1 thermal/actual ratios, swept across 3 baseline dates x 2
+layer choices) -- but that sufficiency is not itself March-specific.** March's ratio (1.42 at the
+primary design, mean 0.96 across the full sweep) sits in the middle of the 7-episode
+distribution, not at an extreme. The one robust, repeated outlier is 2004-03-14, low under every
+one of the 6 sweep combinations (mean 0.41) -- independently corroborating, via a completely
+different (Eulerian hypsometric, not Lagrangian trajectory) method, that notebook's and
+`pv_erosion_generality.ipynb`'s own finding that 2004-03-14 has the most robustly negative 400 hPa
+diabatic warming of the 7 episodes. Confirms ordinary warm-core dynamics operate as expected for
+March (a reassuring physical-consistency result) without revealing a new, qualitatively different
+dynamical balance that sets March apart from its analogs.
+
+**With this, every cheap avenue into "does the deep-tropical connection explain March's ridge
+intensity/warmth and its extreme DT-theta" has now been tried, and all four converge on the same
+answer.** Trajectory-based generality testing (deep-tropical origin, PV-erosion magnitude/rate,
+400 hPa warming magnitude and now its consistency), a from-scratch population-scale Eulerian
+proxy, the structural decomposition, and now a direct hypsometric dynamical-sufficiency check all
+independently land on: **reaching the deep tropics is routine, not discriminating; what is
+genuinely March-specific is the magnitude (and structural consistency) of its 400 hPa diabatic
+warming -- and neither the mechanistic reason for that warming, nor its statistical link to
+DT-theta extremity, nor its dynamical balance relative to history, has survived contact with real
+population power or independent corroboration.** The externally-proposed hypothesis as
+originally stated (deep-tropical connection -> ridge intensity/warmth -> extreme DT-theta) is
+therefore **not supported**: the first link (tropical connection -> intensity/warmth) is
+specifically falsified by the population-level `trough_latitude.ipynb` test and the analog
+generality tests; the second link (warming -> DT-theta) remains a real but statistically
+unconfirmed, n=7 correlation that a dedicated population-scale check failed to corroborate; and
+the warming's own dynamical sufficiency, while real, is a generic feature of these ridges, not a
+March-specific one. **Closing this thread to further cheap investigation**: four independent
+methods -- three correlational, one deductive -- hitting the same wall is a signal about the
+underlying epistemic ceiling, not about any one method's design. The only remaining lever that
+could change this status is the expensive one flagged repeatedly now (extending the real
+trajectory/PV fetch to enough additional historical events for genuine population power on the
+warming-DT-theta link specifically) -- not a fifth proxy or structural re-test. The one specific,
+still-open, and comparatively cheap loose thread left in this area is 2016-02-06's own anomaly
+(near-March DT-theta despite unremarkable 400 hPa warming/erosion), flagged repeatedly above but
+not yet tested at other vertical levels.
 
 **Practical implication for how this project's findings should be stated externally:** "no
 anomalously strong AR, no anomalously fast upstream jet, no population-level support for the
