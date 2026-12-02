@@ -3218,7 +3218,7 @@ Section 8's own numbers.
   rate-normalization already applied; full-path `dpv` is retained only as a descriptive,
   different-quantity check, not a weaker version of the windowed result; same kinematic-
   trajectory limitations as every notebook in this project's trajectory sub-line.
-  **[Added 2026-12-01, Section 10] The literal hypothesis claim -- DT-theta itself, not a 400 hPa
+  **[Added 2026-12-01, Section 9] The literal hypothesis claim -- DT-theta itself, not a 400 hPa
   proxy -- was then tested directly, using the project's own validated `dynamic_tropopause_theta()`
   (reused verbatim from `dt_theta.ipynb`) joined against this notebook's PV-erosion results and
   `analog_trajectory_ensemble.ipynb`'s 400 hPa warming, across all 7 episodes.** 400 hPa warming
@@ -3261,7 +3261,7 @@ Section 8's own numbers.
   rho=-0.125 (p=0.40, ns, wrong-signed). The same pattern this project has hit with every other
   Eulerian proxy tried (`trough_latitude.ipynb`'s equatorward-extent metric chief among them):
   encouraging at small n, gone at real power. **Does not refute `pv_erosion_generality.ipynb`
-  Section 10's trajectory-based finding** -- that stands on its own terms -- but shows the cheap
+  Section 9's trajectory-based finding** -- that stands on its own terms -- but shows the cheap
   two-point Eulerian differencing is not an adequate substitute for it (likely conflating
   advection, mixing, and genuine diabatic heating in a way a real parcel-following trajectory
   does not). **The n=7 foundation under the warming-DT-theta link is therefore still exactly as
@@ -5029,7 +5029,7 @@ mechanistic question, not yet answered by any notebook in this thread. Late Feb,
 the actual outlier on raw PV erosion (36% destroyed, essentially zero net) -- coherent with,
 not contradicting, its already-established near-absent diabatic-warming signature.
 **[Added 2026-12-01]** That open question has a provisional answer now: `pv_erosion_generality.ipynb`'s
-own Section 10 joined all three diagnostics (400 hPa warming, PV-erosion total, PV-erosion rate)
+own Section 9 joined all three diagnostics (400 hPa warming, PV-erosion total, PV-erosion rate)
 against each episode's own *realized* DT-theta (the project's actual validated diagnostic, not a
 proxy) across all 7 episodes. Warming, not erosion speed, is the better predictor -- a fit
 through the other 6 episodes' warming predicts March's DT-theta almost exactly (residual -0.12);
