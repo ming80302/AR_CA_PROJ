@@ -3160,6 +3160,23 @@ Section 8's own numbers.
   sweep of Section 11.2's `THRESH=6` choice (checked 5-8) confirms the pattern wasn't threshold-
   dependent, with one new caveat: 2020-04-22 loses significance only at the most extreme
   restriction (THRESH=8, n=4), from sample size alone, not a sign reversal.
+  **[Fixed 2026-12-02, fresh-eyes reproducibility review -- actually re-executed end to end in a
+  fresh kernel, not just inspected] Two real bugs found, both missed by every prior pass because
+  this notebook's stored outputs all carried `execution_count: None`, which turned out not to be
+  benign.** (1) Section 8.5's `min_lat` test referenced `d400` before it was ever assigned (the
+  assignment lived in Section 11.1, added later) -- a genuine "Restart & Run All" crashed with
+  `NameError`, exactly why every execution count was `None`: the notebook could not be linearly
+  re-run as saved. Fixed by moving the assignment earlier; safe since `summary` is finalized
+  before Section 8.5 and never mutated afterward. (2) Section 11.6's exit-reason table used
+  `.fillna('time_low(pre-fetch-window)')` to label time-bound exits, but those are stored as the
+  literal empty string `''`, not `NaN` -- `fillna` was a silent no-op, so the stored table's
+  labeled column could not have come from actually running this code (the counts were always
+  correct; only the column header was wrong). Fixed with `.replace('', ...)`.
+  **Net effect on this entry: none.** Re-running the fixed notebook end to end reproduces every
+  primary-test and dose-response number cited above exactly (Section 7, Section 8.5's `min_lat`
+  result, Section 9, Sections 11.1-11.4); the only other deltas were version-dependent
+  float-formatting noise and one already-flagged-fragile secondary (500 hPa) number for
+  2016-02-06, the lowest-completion-rate analog, which this entry never relied on.
 - **`CA_ridging_persistence_pv_erosion_generality.ipynb`** -- *motivation:*
   `trajectory_pv_destruction.ipynb` found 22/25 (88%) of March's 400 hPa trajectories show PV
   destruction -- the sharper, more direct test of Davis's actual claimed mechanism (PV
@@ -3201,6 +3218,62 @@ Section 8's own numbers.
   rate-normalization already applied; full-path `dpv` is retained only as a descriptive,
   different-quantity check, not a weaker version of the windowed result; same kinematic-
   trajectory limitations as every notebook in this project's trajectory sub-line.
+  **[Added 2026-12-01, Section 10] The literal hypothesis claim -- DT-theta itself, not a 400 hPa
+  proxy -- was then tested directly, using the project's own validated `dynamic_tropopause_theta()`
+  (reused verbatim from `dt_theta.ipynb`) joined against this notebook's PV-erosion results and
+  `analog_trajectory_ensemble.ipynb`'s 400 hPa warming, across all 7 episodes.** 400 hPa warming
+  magnitude, not PV erosion (total or rate), is the better predictor of each episode's own
+  realized DT-theta: a line fit through the other 6 episodes' warming predicts March's DT-theta
+  almost exactly (residual -0.12); the same fit using PV erosion leaves a 25-33x larger residual
+  (+3.0 to +3.9). None of the three correlations reach significance at n=7, so this is
+  suggestive, not conclusive -- but it reframes the open question from "why does March's PV
+  erode faster" to "why does March warm so much more," tying back to the warming result that's
+  already this investigation's most hardened finding. One unresolved anomaly, flagged not
+  explained: 2016-02-06 has the second-highest DT-theta of all seven episodes (4.49, nearly
+  matching March) despite unremarkable warming and erosion at 400 hPa -- a candidate for testing
+  other vertical levels in a future notebook. **A real correction caught before publishing, not
+  after:** an initial join used Late Feb's pre-integrator-fix warming value (1.997K, from a stale
+  CSV) instead of this notebook's own already-corrected value (1.315K) -- caught only by
+  actually re-executing the join code rather than trusting a hand-assembled table, the same
+  lesson the Section 11.6 integrator fix was about in the first place.
+- **`CA_ridging_persistence_eulerian_warming_proxy_validation.ipynb`** -- *motivation:* the
+  warming-predicts-DT-theta finding above rests on n=7 episodes, p=0.22-0.82 -- the weakest
+  statistical foundation under the one positive, novel finding in this thread, while every null
+  result elsewhere in this project got tested against a 48-95-event population. The real
+  predictor (trajectory-based 400 hPa `dtheta`) only exists for those 7 cases, since it needs an
+  expensive kinematic fetch; scaling it up needs either many more trajectory fetches or a
+  validated cheap proxy. Built one: CA-box 400 hPa theta anomaly at an episode's own day-5
+  arrival reference, minus a subtropical upstream source-box anomaly some days earlier --
+  computable from `upstream_pv_theta_<year>.nc`'s full 1990-2026 record (unlike the trajectory
+  fetches, which only cover 7 episodes). **Validated against the n=7 known truth values first,
+  not assumed.** A 20-combination sweep (5 source boxes x 4 lags) is mostly positive, several
+  cells moderately-to-strongly so (Pearson r up to 0.86), but **0 of 20 clear a Bonferroni bar**
+  for that many comparisons, and an arrival-only baseline (no upstream differencing at all)
+  scores almost as well (r=0.73) -- suggestive, not rigorous, and a real caveat that whatever
+  skill exists may just reflect coincident regional warmth rather than a genuine upstream
+  precursor signal. One design (the widest, least-arbitrary source box, a round mid-range 9-day
+  lag) was committed to *before* running the population test, not the sweep's own cherry-picked
+  maximum. **Status: finished -- the proxy does not corroborate the warming-DT-theta link at
+  population scale, and is nominally wrong-signed for the outcome that matters.** Across the
+  full 48-event 1990-2025 Z500 record: proxy vs. duration rho=0.176 (p=0.23, ns); vs. peak
+  intensity rho=0.052 (p=0.73, ns); vs. realized DT-theta (`peak_dt_theta_sanom`, validated
+  against the published 1990-2025 median/max of 1.66/4.53 before trusting anything new)
+  rho=-0.125 (p=0.40, ns, wrong-signed). The same pattern this project has hit with every other
+  Eulerian proxy tried (`trough_latitude.ipynb`'s equatorward-extent metric chief among them):
+  encouraging at small n, gone at real power. **Does not refute `pv_erosion_generality.ipynb`
+  Section 10's trajectory-based finding** -- that stands on its own terms -- but shows the cheap
+  two-point Eulerian differencing is not an adequate substitute for it (likely conflating
+  advection, mixing, and genuine diabatic heating in a way a real parcel-following trajectory
+  does not). **The n=7 foundation under the warming-DT-theta link is therefore still exactly as
+  thin as flagged** -- closing it rigorously now has only one remaining path, extending the real
+  trajectory/PV fetch to more historical events, not a cheaper proxy. **Caveats:** the source
+  dataset's own domain floor (15N) cannot reach the true back-trajectory minimum latitudes
+  reported elsewhere (7-30N, several below 15N), so the source boxes are a compromise, not a
+  literal reconstruction of the trajectories' own path; the proxy's specific functional form
+  (two fixed boxes, one lag, raw difference) was not exhaustively justified against alternatives
+  (e.g. a full time-integrated advection/diabatic-tendency budget); same n=7 sample-size,
+  non-independence, and correlational-not-causal caveats as every validation step in this
+  project's trajectory sub-line.
 - **`CA_ridging_persistence_400hpa_warming_decomposition.ipynb`** -- *motivation:*
   `400_600hpa_dense_ensemble.ipynb` found a strong 400 hPa diabatic-warming contrast but only
   reported start/end summary deltas per seed. This notebook decomposes the mechanism: the full
@@ -4853,6 +4926,57 @@ confirms rather than weakens the earlier result: the pathway is real, confined t
 broad multi-level signature, consistent across all 7 episodes tested), and specific to March
 2026, not a generic feature of strong Pacific ridges that a same-winter comparison alone could
 have overstated or understated either way.
+
+**[Added 2026-12-01] The literal mechanism Davis proposed for *why* DT-theta goes extreme --
+PV erosion during ascent -- was then tested for generality too, and complicates rather than
+confirms the clean picture above.** `CA_ridging_persistence_pv_erosion_generality.ipynb` reused
+the identical validated design (same 25-seed ensembles, same corrected integrator) plus a new
+full-column PV fetch for March/Late Feb's own window, validated by reproducing
+`trajectory_pv_destruction.ipynb`'s published baseline exactly (22/25, 88%, mean=-0.186 PVU)
+before testing anything new. Result: **total PV erosion is not March-specific** -- no analog
+differs significantly from March, and two (1995-02-18, 2020-04-22) destroy numerically *more*
+PV in total; the dose-response fit is flat with no outlier (residual -0.10 PVU, nothing like
+theta/q's +17.6K). Only the *rate* of erosion partially distinguishes March, grouping it with 2
+of 5 analogs (fast, short-window erosion) against the other 3 (slow, long-window). Read across
+all three now-tested axes together -- deep-tropical origin: not March-specific; diabatic
+warming magnitude: March-specific; PV-erosion total: not March-specific; PV-erosion rate:
+partially March-specific -- reaching the tropics and eroding PV along the way both look like
+routine parts of ridge-building WCB-type outflow generally; what singles out March is the
+magnitude of warming and the speed of the accompanying erosion, not either process's mere
+presence. This means the hypothesis's proposed causal chain (deep-tropical connection -> PV
+erosion -> extreme DT-theta) is not supported as stated -- the erosion *mechanism* itself isn't
+unusually large for March among comparably strong historical ridges, only unusually fast, and
+*why* speed rather than magnitude would matter for DT-theta specifically is a genuinely open
+mechanistic question, not yet answered by any notebook in this thread. Late Feb, not March, is
+the actual outlier on raw PV erosion (36% destroyed, essentially zero net) -- coherent with,
+not contradicting, its already-established near-absent diabatic-warming signature.
+**[Added 2026-12-01]** That open question has a provisional answer now: `pv_erosion_generality.ipynb`'s
+own Section 10 joined all three diagnostics (400 hPa warming, PV-erosion total, PV-erosion rate)
+against each episode's own *realized* DT-theta (the project's actual validated diagnostic, not a
+proxy) across all 7 episodes. Warming, not erosion speed, is the better predictor -- a fit
+through the other 6 episodes' warming predicts March's DT-theta almost exactly (residual -0.12);
+the same fit using PV erosion leaves a 25-33x larger residual. Suggestive, not significant at
+n=7, but it redirects the open mechanistic question from "why does PV erode fast in March" to
+"why does March warm so much more" -- the latter already this thread's most hardened result. One
+unresolved anomaly: 2016-02-06 has the second-highest DT-theta of all seven episodes despite
+unremarkable warming/erosion at 400 hPa, a loose thread for a future notebook testing other
+levels.
+
+**[Added 2026-12-02] That n=7 foundation has since been stress-tested with a cheap,
+population-scale Eulerian proxy (`eulerian_warming_proxy_validation.ipynb`), validated against
+the 7 known trajectory-truth values first, not assumed.** A 20-combination source-box/lag sweep
+came out mostly positive (suggestive -- several cells moderately-to-strongly correlated with
+the true trajectory `dtheta`) but none individually Bonferroni-robust for that many comparisons,
+and an arrival-only baseline with no upstream differencing at all scored nearly as well. One
+design, committed to before seeing the population result, was then tested against the full
+48-event 1990-2025 record. **It does not corroborate the link**: duration and peak-intensity
+correlations are both null, and the one that matters -- realized DT-theta -- is nominally
+wrong-signed (rho=-0.125, p=0.40). This does not overturn the trajectory-based result above (that
+still stands on its own terms), but it confirms a cheap Eulerian stand-in cannot rescue its weak
+statistical foundation -- the same "encouraging at small n, gone at real power" pattern this
+project has hit with every other Eulerian proxy it has tried. Genuine population-scale
+confirmation of the warming-DT-theta link still requires extending the real trajectory fetch to
+more historical events, not a proxy.
 
 **Practical implication for how this project's findings should be stated externally:** "no
 anomalously strong AR, no anomalously fast upstream jet, no population-level support for the
