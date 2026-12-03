@@ -24,6 +24,17 @@ source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
 conda activate /glade/work/mingge/conda-envs/claude_test
 
 cd /glade/u/home/mingge/ERA5/AR_CA_PROJ
+
+# [Fixed 2026-12-02] The static `#PBS -o` directive above is one shared path for every
+# job submitted from this script -- fine for one job at a time, but concurrent jobs
+# (e.g. several notebooks being fixed and re-executed in parallel) interleave their
+# output into that single file, making it useless for telling which job wrote what.
+# PBS directives can't be parameterized at submission time, so instead: redirect this
+# script's own output to a per-job log name (notebook basename + PBS job ID), leaving
+# the shared file as just a near-empty PBS scheduler banner.
+NB_BASENAME=$(basename "${NB}" .ipynb)
+PER_JOB_LOG="/glade/derecho/scratch/mingge/logs/execute_notebook_${NB_BASENAME}_${PBS_JOBID}.log"
+
 python3 -c "
 import nbformat as nbf
 from nbclient import NotebookClient
@@ -34,4 +45,5 @@ client = NotebookClient(nb, timeout=2400, kernel_name='python3', resources={'met
 client.execute()
 nbf.write(nb, NB_PATH)
 print('executed and saved OK:', NB_PATH)
-"
+" > "$PER_JOB_LOG" 2>&1
+echo "per-job log written to: $PER_JOB_LOG"
