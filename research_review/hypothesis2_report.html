@@ -312,6 +312,31 @@
     .card-grid { grid-template-columns: 1fr; }
     h1.serif { font-size: 27px; }
   }
+
+  /* ---------- Print / PDF export ----------
+     Without this, the browser's print engine pages a block mid-way through
+     wherever it happens to hit the page boundary, cutting a card, figure, or
+     table in half. break-inside: avoid tells it to push the whole block to the
+     next page instead. Also forces the light palette (dark-mode CSS vars read
+     the OS theme, not the print medium, so a dark print would waste ink / look
+     wrong on paper) and drops the max-width cap so content uses the full page. */
+  @media print {
+    :root {
+      --ink: #1c2128; --paper: #ffffff; --paper-raised: #ffffff;
+      --rule: #d7dce2; --slate: #5b6672; --ridge: #b8441f; --ridge-ink: #8a3216;
+      --trough: #2f6fb0; --trough-ink: #1f4d7d; --tint-ridge: #fbeee8; --tint-trough: #e9f0f7;
+    }
+    body { background: #fff; }
+    .wrap { max-width: 100%; padding: 0 8px; }
+    .card, .origin-card, .verdict, figure, .tablewrap, table {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .tablewrap { overflow: visible; }
+    .card { margin-bottom: 28px; }
+    h2.section-head { break-after: avoid; page-break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
 </style>
 
 <div class="wrap">
