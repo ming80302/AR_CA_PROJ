@@ -17,3 +17,6 @@ __pycache__/
 
 # Personal running project log -- not meant for the shared repo
 proj_note.ipynb
+
+# Scratch notes, chat transcripts, review logs -- kept locally, not on GitHub
+*.txt

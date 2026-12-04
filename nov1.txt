@@ -1,8 +1,0 @@
-(1) methodA_vs_methodC.ipynb compare methodA and methodC : take both z500_t700 and snowmelt consideration into consideration, what's your conclusion and recommendation
-
-all the follow up analysis based on that.
-
-
-review as a climate scientist, statistician, data scientist, what's the conclusion and recommendation. 
-break long notebook
-check document/markdown for stale 
