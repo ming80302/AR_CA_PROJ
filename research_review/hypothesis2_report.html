@@ -315,11 +315,19 @@
 
   /* ---------- Print / PDF export ----------
      Without this, the browser's print engine pages a block mid-way through
-     wherever it happens to hit the page boundary, cutting a card, figure, or
-     table in half. break-inside: avoid tells it to push the whole block to the
-     next page instead. Also forces the light palette (dark-mode CSS vars read
-     the OS theme, not the print medium, so a dark print would waste ink / look
-     wrong on paper) and drops the max-width cap so content uses the full page. */
+     wherever it happens to hit the page boundary, cutting a figure or table in
+     half. break-inside: avoid tells it to push that block to the next page
+     instead. Deliberately NOT applied to .card/.origin-card themselves: several
+     run longer than one printed page, and asking the engine to avoid breaking
+     an over-height block is unsatisfiable -- it just overrides the rule and
+     breaks wherever it lands, which can still land mid-figure/mid-table (the
+     exact bug this is fixing). Protecting only the atomic pieces below lets a
+     card break *between* its own sub-parts (acceptable -- normal pagination)
+     while still never splitting a single figure, table, or the tinted
+     conclusion box (not acceptable). Also forces the light palette (dark-mode
+     CSS vars read the OS theme, not the print medium, so a dark print would
+     waste ink / look wrong on paper) and drops the max-width cap so content
+     uses the full page. */
   @media print {
     :root {
       --ink: #1c2128; --paper: #ffffff; --paper-raised: #ffffff;
@@ -328,15 +336,35 @@
     }
     body { background: #fff; }
     .wrap { max-width: 100%; padding: 0 8px; }
-    .card, .origin-card, .verdict, figure, .tablewrap, table {
+    .verdict, figure, .tablewrap, table, .card-head, .card-grid, .card-conclusion {
       break-inside: avoid;
       page-break-inside: avoid;
     }
     .tablewrap { overflow: visible; }
     .card { margin-bottom: 28px; }
     h2.section-head { break-after: avoid; page-break-after: avoid; }
+    .card-head { break-after: avoid; page-break-after: avoid; }
     a { color: inherit; text-decoration: none; }
   }
+
+  /* ---------- Glossary ---------- */
+  .glossary {
+    background: var(--paper-raised); border: 1px solid var(--rule); border-radius: 3px;
+    padding: 16px 18px; margin-bottom: 28px;
+  }
+  .glossary summary {
+    cursor: pointer; font-family: ui-serif, "Iowan Old Style", Georgia, serif; font-weight: 600;
+    font-size: 15.5px; color: var(--ink); list-style: none;
+  }
+  .glossary summary::-webkit-details-marker { display: none; }
+  .glossary summary::before { content: "▸ "; color: var(--slate); }
+  .glossary[open] summary::before { content: "▾ "; }
+  .glossary dl { margin: 14px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; }
+  .glossary dt {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 13px; font-weight: 700;
+    color: var(--ridge-ink); white-space: nowrap;
+  }
+  .glossary dd { margin: 0; font-size: 13.5px; color: var(--ink); }
 </style>
 
 <div class="wrap">
@@ -344,14 +372,37 @@
   <div class="masthead">
     <p class="eyebrow">CA ridging persistence &middot; mechanism thread &middot; reassessed 2026-12-03</p>
     <h1 class="serif">Does March 2026's ridge trace to a deep-tropical connection?</h1>
-    <p class="dek prose">Six independent tests of the externally-proposed hypothesis that an unusually equatorward upstream trough, and the deep-tropical air it draws into the ridge, explains both the ridge's intensity/warmth and its record dynamic-tropopause potential temperature.</p>
+    <p class="dek prose">Six independent tests of the externally-proposed hypothesis that an unusually equatorward upstream trough, and the deep-tropical air it draws into the ridge, explains both the ridge's intensity/warmth and its record dynamic-tropopause potential temperature ("DT-theta" below &mdash; see <i>Terms used below</i>).</p>
     <div class="masthead-meta">
       <span><b>7</b> validated episodes</span>
       <span><b>6</b> independent methods</span>
       <span><b>95</b>-event population test</span>
-      <span><b>48</b>-event proxy re-test</span>
+      <span><b>45</b>-event proxy re-test</span>
     </div>
   </div>
+
+  <details class="glossary">
+    <summary>Terms used below, for readers outside the project (click to expand)</summary>
+    <dl>
+      <dt>Z300 / Z500</dt><dd>Geopotential height at 300 hPa / 500 hPa &mdash; the altitude of a given pressure surface, used as the standard measure of upper-level trough/ridge structure. Z300 (~9 km) sits higher than Z500 (~5.5 km); this thread mostly works at Z300 for the upstream trough and Z500 for the downstream CA ridge.</dd>
+      <dt>PV / PVU</dt><dd>Potential vorticity, in PV units (PVU). A conserved quantity along air-parcel motion in the absence of diabatic heating or friction, used here two ways: (1) to locate the dynamic tropopause (the PV=2&nbsp;PVU surface, see next entry), and (2) as a budget to track how much of a parcel's original "stratospheric-like" character is destroyed en route ("PV erosion").</dd>
+      <dt>dynamic tropopause / DT-theta</dt><dd>The dynamic tropopause is the PV=2&nbsp;PVU surface &mdash; a dynamically-defined stratosphere/troposphere boundary (as opposed to the thermally-defined tropopause). DT-theta is the potential temperature (&theta;, see below) of an air parcel evaluated exactly where it crosses that surface. An unusually high DT-theta is the anomaly this whole hypothesis thread is trying to explain.</dd>
+      <dt>&theta; (theta)</dt><dd>Potential temperature &mdash; the temperature an air parcel would have if brought to a reference pressure. Conserved for a parcel moving without diabatic heating, which is what makes it useful for tracking warming along a trajectory.</dd>
+      <dt>back-trajectory / RK4</dt><dd>A reconstructed path an air parcel took to arrive at a given point, computed backward in time from real wind/vertical-velocity fields using a standard 4th-order Runge-Kutta (RK4) numerical integrator. "25 seeds" below means 25 such parcels launched from slightly different nearby start points, to sample the real spread of possible paths.</dd>
+      <dt>min_lat</dt><dd>The minimum (southernmost) latitude reached by a given back-trajectory &mdash; the main metric used to ask whether a parcel's path reached "the deep tropics."</dd>
+      <dt>dose-response (regression)</dt><dd>Borrowed from epidemiology: regressing an outcome (here, 400&nbsp;hPa warming) against a continuous "exposure" variable (here, a combined duration&times;intensity percentile), to test whether more exposure predicts more effect.</dd>
+      <dt>hypsometric equation</dt><dd>The equation relating the thickness between two pressure levels to the mean virtual temperature of the air between them. Used here as a direct physical (not statistical) check: does the observed column warming thermodynamically account for the observed rise in Z500, independent of any correlation test?</dd>
+      <dt>omega block / Rex block / cutoff high</dt><dd>Named archetypes of mid-latitude atmospheric blocking (a persistent, quasi-stationary ridge that blocks the normal west-to-east flow), distinguished by their structure &mdash; e.g. an omega block's height pattern resembles the Greek letter &Omega;, a Rex block is a ridge-over-trough dipole, a cutoff high is a closed high fully separated from the main jet. Ruling out one archetype doesn't rule out the others.</dd>
+      <dt>wave-activity flux</dt><dd>A diagnostic (Takaya &amp; Nakamura 2001) for the direction and strength of Rossby-wave energy propagation, used here to test a separate, competing explanation (wave-driven reinforcement of the ridge) for the same event.</dd>
+      <dt>sanom / peak_sanom</dt><dd>Standardized anomaly (value minus climatological mean, divided by climatological standard deviation) / its peak value over an episode's lifetime &mdash; this thread's shorthand for "how dynamically extreme was this episode."</dd>
+      <dt>band_nearest</dt><dd>One specific variant (among several tested) of this project's trough-finding method, named for how it picks among multiple candidate trough minima within a latitude band.</dd>
+      <dt>quasi-geostrophic (QG)</dt><dd>The standard balance assumption (Coriolis force &asymp; pressure-gradient force) used to relate height fields to wind and locate troughs/ridges at mid-latitudes. It breaks down approaching the equator, where the Coriolis parameter f&rarr;0 &mdash; a physical reason some mid-latitude-tuned diagnostics (like trough-finding) get less reliable the closer they're pushed toward the tropics.</dd>
+      <dt>IVT</dt><dd>Integrated vapor transport &mdash; a measure of moisture-transport strength (e.g. atmospheric rivers), noted only as one of several fields composited in the motivating "Origins" notebook.</dd>
+      <dt>&rho; (rho) / p-value / n</dt><dd>&rho;: Spearman rank correlation, &minus;1 to +1. p-value: probability of seeing a correlation this strong by chance if there were truly no relationship (conventionally "significant" below 0.05). n: sample size &mdash; the number of events or seeds going into a given test.</dd>
+      <dt>Bonferroni (bar/correction)</dt><dd>A stricter significance bar applied when running several tests at once, to avoid mistaking one or two chance-driven results for a real pattern.</dd>
+      <dt>floor-hit / domain-edge artifact</dt><dd>When a diagnostic's true value would fall outside the latitude/longitude box the underlying data was fetched for, so the method reports the box's own edge instead of the real (unknown) value &mdash; a measurement ceiling, not a real physical reading.</dd>
+    </dl>
+  </details>
 
   <div class="verdict">
     <p class="verdict-label">Mixed verdict &mdash; not a single refutation</p>
@@ -388,7 +439,7 @@
         <p class="field-body"><b>Population-level: null, wrong-signed.</b> Across all 95 events regardless of how any single one's own trough is classified, a trough staying confined to midlatitudes associates with <i>more</i> intense ridging, not less &mdash; the opposite of the hypothesis's predicted direction. This part holds regardless of the ambiguity below. <b>[Corrected 2026-12-02]</b> A software-engineering review found that the previously-quoted &rho;=+0.359, p=0.0123 "near-Bonferroni-boundary result" was never actually reproducible from this notebook's own live code at any point in its edit history -- it was a stale/mistyped figure (the closest real number anywhere is a <i>different</i> band's result, 40-55N at &rho;=+0.369, p=0.0099). At the project's own default 45-55N band, <code>band_nearest</code>/Z500/peak-intensity gives &rho;=+0.261, p=0.0731 under every version of this notebook's code this review could re-run -- the original candidate-discovery bug (silently dropping genuine edge-pinned troughs whenever another, even trivially shallow, interior local minimum existed), the search-window widening fix, and the candidate-discovery fix all agree on this number at the default band. Only <b>1 of 5</b> sensitivity bands ever crosses Bonferroni (40-55N), not 2 as earlier stated, and it is not the project's default band. Net effect: the null is, and was always, cleaner than the pre-correction prose claimed -- this sharpens the verdict above, it does not change its direction.</p>
         <p class="field-body" style="margin-top:10px;"><b>March's own case: genuinely unresolved, not unremarkable &mdash; this notebook's own words.</b> Under the default method, March's trough reads 52.5&deg;N (4th percentile of the 1990-2025 distribution -- an extreme, not a mid-cloud value) -- but that reading's core position is pinned exactly to the search window's 65&deg;N edge, an artifact, not a resolved measurement. An alternate tiebreak method picks a second, comparably-deep candidate instead and gets 21.75&deg;N (extending toward 1.5-7.8&deg;N under a wider domain) -- the opposite extreme. The notebook's own Conclusion states March's status "genuinely unresolved... neither 'reaches deep into the tropics' nor 'stays confined to midlatitudes' can currently be stated with confidence." The test that was built to directly answer "is March's own trough unusually far south" does not resolve that question either way.</p>
         <p class="field-body" style="margin-top:10px; color:var(--slate); font-size:13.5px;"><b>A confound this notebook never checks:</b> trough latitude plausibly correlates with calendar month and/or ENSO phase, both of which independently affect ridge climatology across a Jan-Apr, multi-decade sample. Section 13 tests for a secular (year-over-year) trend and rules it out -- but no cell anywhere in this notebook controls for season or ENSO. "Wrong-signed" is an accurate description of the raw population correlation; it should not be read as evidence the hypothesis's mechanism runs backwards until that confound is checked.</p>
-        <p class="field-body" style="margin-top:10px; color:var(--slate); font-size:13.5px;"><b>A tempting cross-reference to the Origins appendix that doesn't actually resolve anything:</b> it's natural to reach for the Origins card's finding (March is the weakest-amplitude WY2026 episode) to break March's own tie above -- a weak ridge seemingly "should" pair with the deep-tropical (21.75&deg;N) reading if this population trend applied locally. But that reasoning conflates two different outcome variables: this card's own regression predicts the <i>downstream CA ridge's</i> peak_sanom/duration, not the Origins card's <i>upstream NW Pacific</i> wave amplitude. Plugging in this card's actual matched outcome for March -- peak_sanom=2.72&sigma; and duration=19 days, both the 1990-2025 record -- the population trend (more midlatitude-confined &rarr; higher CA-ridge intensity) would, if anything, favor the 52.5&deg;N reading, the opposite of the intuitive cross-reference. Given the correlation isn't significant (rho&asymp;0.26, p&asymp;0.07) this doesn't resolve the tiebreak either way -- but it's not free evidence for the deep-tropical reading, and connecting diagnostics across different domains without checking whether the outcome variable actually matches is exactly the kind of error this project's own history warns against.</p>
+        <p class="field-body" style="margin-top:10px; color:var(--slate); font-size:13.5px;"><b>A tempting cross-reference to the Origins section (below) that doesn't actually resolve anything:</b> it's natural to reach for the Origins section's finding (March is the weakest-amplitude WY2026 episode) to break March's own tie above -- a weak ridge seemingly "should" pair with the deep-tropical (21.75&deg;N) reading if this population trend applied locally. But that reasoning conflates two different outcome variables: this test's own regression predicts the <i>downstream CA ridge's</i> peak_sanom/duration, not the Origins section's <i>upstream NW Pacific</i> wave amplitude. Plugging in this test's actual matched outcome for March -- peak_sanom=2.72&sigma; and duration=19 days, both the 1990-2025 record -- the population trend (more midlatitude-confined &rarr; higher CA-ridge intensity) would, if anything, favor the 52.5&deg;N reading, the opposite of the intuitive cross-reference. Given the correlation isn't significant (rho&asymp;0.26, p&asymp;0.07) this doesn't resolve the tiebreak either way -- but it's not free evidence for the deep-tropical reading, and connecting diagnostics across different domains without checking whether the outcome variable actually matches is exactly the kind of error this project's own history warns against.</p>
       
         <p class="field-body" style="margin-top:10px; color:var(--slate); font-size:13.5px;"><b>A dynamical reason this ambiguity may be somewhat inherent, not purely a tiebreak bug:</b> geostrophic balance degrades as f&rarr;0 approaching the equator, so a Z300 height-minimum becomes a progressively less physically meaningful object in the deep subtropics/tropics than at 40-50N where this method is standard. The quasi-geostrophic trough-finding approach used here is on structurally thinner ice exactly where the hypothesis needs it to resolve cleanly (15-20&deg;N). A PV-based (isentropic) diagnostic of the equatorward intrusion -- using fields this project already has computed elsewhere -- would be the dynamically appropriate tool for this specific question; this is a methodological gap worth a dedicated follow-up, not just a sign the current tiebreak needs a different rule.</p>
       <p class="field-body" style="margin-top:10px; color:var(--slate); font-size:13.5px;"><b>[Added 2026-12-03] This follow-up has now been run</b> (<code>CA_ridging_persistence_trough_latitude_pv.ipynb</code>) -- same event set, same established trough longitude, swapping only the field profiled meridionally from Z300 height anomaly to dynamic-tropopause (PV=2&nbsp;PVU) pressure anomaly. <b>It does not resolve the ambiguity -- it reproduces it.</b> At the project's own default 45-55&deg;N band, March's PV-based reading is 48.2&deg;N (unremarkable, 17th percentile of the historical distribution) -- matching the Z300 method's 52.5&deg;N reading, not its 21.75&deg;N one. But the same 5-band sensitivity sweep that generated the original ambiguity splits again here: 2 of 5 bands (35-50&deg;N, 40-55&deg;N) give &asymp;22&deg;N, the other 3 give &asymp;48&deg;N -- the identical two-cluster pattern, now under a materially-conserved field rather than a geostrophic one. The population-level test is also unchanged in direction: none of 4 pre-registered Spearman tests clear Bonferroni (n=47-48; Z500/peak-intensity rho=+0.22, p=0.13, still wrong-signed). <b>Net effect: this argues against "geostrophic-method artifact" as the explanation for March's own ambiguity, and toward "two genuinely distinct trough-like features share this longitude, and an arbitrary band choice picks between them regardless of which field is used."</b> The floor-hit rate improves (5 of 95 vs. the original 20 of 95), but the domain still stops at 15&deg;N -- a PV/theta equivalent of Section 11's southern-domain extension has not been run.</p>
@@ -427,7 +478,7 @@
       </div>
       <div class="card-conclusion">
         <p class="field-label">Conclusion</p>
-        <p class="field-body"><b>Split result.</b> Deep-tropical origin: routine, not March-specific by ensemble <i>mean</i> (4 of 5 analogs' mean trajectory stays subtropical, 21-30N; Late Feb goes deeper than March on this same mean measure while warming far less) &mdash; but not by individual seed: 3 of those 4 "non-tropical" analogs (2009-01-10, 2016-02-06, 2020-04-22) have at least one of their 25 seeds reach below 20&deg;N, same as March does. <b>March's own ensemble is not uniform either:</b> mean min_lat=11.0&deg;N, but individual seeds span 6.4-24.2&deg;N -- the upper end doesn't even reach south of 20&deg;N. Deep-tropical reach is not uniform across the seeds that collectively warm (Card 5), which limits how tightly trajectory-origin latitude specifically can be tied to the diabatic-heating differentiator, even within March's own ensemble. 400&nbsp;hPa warming <i>magnitude</i>: a real, March-specific outlier &mdash; supported by pairwise Bonferroni tests against the three analogs with comparable trajectory completion (2009-01-10, 2004-03-14, 2020-04-22), not by the dose-response line in the figure below, which the source notebook's own &sect;10.3 found was itself confounded by trajectory-completion truncation (corrected: r flips from -0.06 to +0.36, still non-significant either way).</p>
+        <p class="field-body"><b>Split result.</b> Deep-tropical origin: routine, not March-specific by ensemble <i>mean</i> (4 of 5 analogs' mean trajectory stays subtropical, 21-30N; Late Feb goes deeper than March on this same mean measure while warming far less) &mdash; but not by individual seed: 3 of those 4 "non-tropical" analogs (2009-01-10, 2016-02-06, 2020-04-22) have at least one of their 25 seeds reach below 20&deg;N, same as March does. <b>March's own ensemble is not uniform either:</b> mean min_lat=11.0&deg;N, but individual seeds span 6.4-24.2&deg;N -- the upper end doesn't even reach south of 20&deg;N. Deep-tropical reach is not uniform across the seeds that collectively warm (Test 5, below), which limits how tightly trajectory-origin latitude specifically can be tied to the diabatic-heating differentiator, even within March's own ensemble. 400&nbsp;hPa warming <i>magnitude</i>: a real, March-specific outlier &mdash; supported by pairwise Bonferroni tests against the three analogs with comparable trajectory completion (2009-01-10, 2004-03-14, 2020-04-22), not by the dose-response line in the figure below, which the source notebook's own &sect;10.3 found was itself confounded by trajectory-completion truncation (corrected: r flips from -0.06 to +0.36, still non-significant either way).</p>
         <p class="field-body" style="margin-top:10px; color:var(--slate); font-size:13.5px;"><b>A smaller, earlier, bug-free data point pointing the same direction:</b> <code>CA_ridging_persistence_back_trajectory.ipynb</code> (not otherwise part of this report) independently ran 6 single-case back-trajectories for March and found min_lat=13.5-20.3&deg;N -- consistent with, and not contradicted by, the 25-seed ensemble's 6.4-24.2&deg;N range above. Its integrator correctly checks the time bound from the start (no bug to fix). But it's a single case with no comparison population or analog generality test, not a second rigorous confirmation on the same footing as the ensemble work above -- cited here for consistency, not as independent statistical corroboration.</p>
       </div>
       <div class="figrow">
