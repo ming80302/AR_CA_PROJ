@@ -1,0 +1,30 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### Population-scale trajectory-field fetch: all 48 historical Z500 ridging
+### episodes (ca_z500_t700_events_1990-2025_detrended_mindur5.csv), extending
+### get_analog_trajectory_fields.py's 5-episode pilot to the full catalog --
+### the "population-scale real trajectory fetch" next step for the
+### warming-vs-DT-theta dose-response test. Same per-task resource provisioning
+### as job_array_get_analog_trajectory_fields.pbs (200GB/8cpu/2hr), since that
+### job's own comment found worker RSS during the pre-subset global-grid read
+### scales with worker count, not date-range length. The 5 episodes already
+### fetched by the analog job are skipped automatically (output filenames match).
+
+#PBS -N get_population_trajectory_fields
+#PBS -A P66770001
+#PBS -l select=1:ncpus=8:mem=200GB
+#PBS -l walltime=02:00:00
+#PBS -q casper
+#PBS -J 1-48
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/get_population_trajectory_fields_^array_index^.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+exe=/glade/u/home/mingge/ERA5/AR_CA_PROJ/scripts/get_population_trajectory_fields.py
+python $exe $PBS_ARRAY_INDEX

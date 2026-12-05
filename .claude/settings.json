@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(qstat *)"
+      "Bash(qstat *)",
+      "Bash(jupyter nbconvert --to script --stdout *)",
+      "Bash(jupyter kernelspec list*)"
     ]
   }
 }

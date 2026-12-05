@@ -1,0 +1,42 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### One-off variant of job_execute_notebook.pbs with a longer walltime, sized for
+### CA_ridging_persistence_population_trajectory_ensemble.ipynb's full 48-episode +
+### March/Late Feb run. A 2-episode pilot (job 7054457) measured ~60-63s/episode with
+### only 7.8GB peak memory (freed between episodes, not cumulative) -- full run
+### estimated at ~55 min; 3hr requested for margin. Same conda env/kernel as the
+### generic script.
+
+#PBS -N execute_notebook_population_ensemble
+#PBS -A P66770001
+#PBS -l select=1:ncpus=4:mem=100GB
+#PBS -l walltime=03:00:00
+#PBS -q casper
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/execute_notebook_population_ensemble_parent.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+cd /glade/u/home/mingge/ERA5/AR_CA_PROJ
+
+NB=/glade/u/home/mingge/ERA5/AR_CA_PROJ/notebooks/CA_ridging_persistence_population_trajectory_ensemble.ipynb
+NB_BASENAME=$(basename "${NB}" .ipynb)
+PER_JOB_LOG="/glade/derecho/scratch/mingge/logs/execute_notebook_${NB_BASENAME}_${PBS_JOBID}.log"
+
+python3 -c "
+import nbformat as nbf
+from nbclient import NotebookClient
+
+NB_PATH = '${NB}'
+nb = nbf.read(NB_PATH, as_version=4)
+client = NotebookClient(nb, timeout=9000, kernel_name='python3', resources={'metadata': {'path': '.'}})
+client.execute()
+nbf.write(nb, NB_PATH)
+print('executed and saved OK:', NB_PATH)
+" > "$PER_JOB_LOG" 2>&1
+echo "per-job log written to: $PER_JOB_LOG"

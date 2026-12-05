@@ -1,0 +1,28 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### Extend the upstream PV/T/U/V field south of 15N (down to -5N), to resolve the
+### southern-domain censoring found in CA_ridging_persistence_trough_latitude_pv.ipynb's
+### PV-based equatorward-extent diagnostic. Same 4 variables and 11-level DT-crossing
+### bracket as job_array_get_upstream_pv_theta.pbs, but a much narrower 21-degree
+### latitude band (-5 to 16N) instead of the full 50-degree (15-65N) domain, so
+### walltime is reduced accordingly (4h vs. the original's 8h). One array index per
+### year, 1990-2026, matching the existing upstream_pv_theta_<year>.nc file set.
+
+#PBS -N get_upstream_pv_theta_south_ext
+#PBS -A P66770001
+#PBS -l select=1:ncpus=8:mem=64GB
+#PBS -l walltime=04:00:00
+#PBS -q casper
+#PBS -J 1990-2026
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/get_upstream_pv_theta_south_ext_^array_index^.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+exe=/glade/u/home/mingge/ERA5/AR_CA_PROJ/scripts/get_upstream_pv_theta_south_ext.py
+python $exe $PBS_ARRAY_INDEX
