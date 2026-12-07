@@ -413,9 +413,10 @@
     <p><span class="unresolved">Genuinely unresolved, not refuted:</span> whether March's own trough actually reaches south of 20&deg;N. Test 1 returns two mutually exclusive extremes depending on method (52.5&deg;N vs. 21.75&deg;N); a PV-based follow-up built specifically to settle this <i>reproduces the same split</i> rather than resolving it, arguing the ambiguity is a real double-feature at this longitude, not a geostrophic-method artifact. Also unresolved: whether the warming this thread did find explains DT-theta's extremity (three independent checks all come back weak/suggestive, never powerful enough to confirm <i>or</i> rule out).</p>
     <p><b>What holds up regardless, across every test in this thread:</b> the magnitude and structural consistency of 400&nbsp;hPa diabatic warming along March's day-5 inflow is genuinely distinctive among the 7 tested episodes &mdash; the one load-bearing fact that survives all three epistemic states above.</p>
     <p><i>[Added 2026-12-04]</i> Test 7 (below) confirms this at population scale, not just across 7 episodes: 40 of 48 historical Z500 ridging episodes differ significantly from March's 400&nbsp;hPa warming (Bonferroni), and &mdash; the single most robust number this thread has produced &mdash; 0 of 48 match or exceed March's own warming <i>rate</i> once the trajectory-completion confound is controlled for.</p>
+    <p><i>[Added 2026-12-06]</i> Test 8 (below) reconfirms this a third way, via a fully independent ensemble/method (full per-step kinematic decomposition, not start-end deltas) and a non-event control: 25/25 March seeds net-warm at 400&nbsp;hPa vs. only 9/25 for Late Feb, with 13/25 Late-Feb seeds actually net-<i>cooling</i> &mdash; the opposite sign from every March seed. The same test, however, found the corridor's trough-ridge spatial corroboration (the geographic/synoptic story this thread has otherwise leaned on) does <i>not</i> survive the same non-event control &mdash; March's corridor box looks equally or more trough-like on a non-event Late-Feb day. Net: what distinguishes March is the warming itself, not its geography or trough proximity.</p>
   </div>
 
-  <h2 class="section-head">The seven tests</h2>
+  <h2 class="section-head">The eight tests</h2>
 
   <!-- CARD 1 -->
   <div class="card">
@@ -666,9 +667,35 @@
     </div>
   </div>
 
+  <div class="card">
+    <div class="card-num serif">8</div>
+    <div class="card-body">
+      <div class="card-head">
+        <h3 class="card-title serif">Non-event control for the 400&nbsp;hPa warming corridor</h3>
+        <span class="card-nb">CA_ridging_persistence_warming_segment_coherence.ipynb</span>
+        <span class="card-sec">&sect;5&ndash;15</span>
+      </div>
+      <div class="card-grid">
+        <div>
+          <p class="field-label">What it tested</p>
+          <p class="field-body">Does the 400&nbsp;hPa trajectory-warming corridor (the <code>400hpa_warming_decomposition.ipynb</code> / Test&nbsp;2&ndash;7 lineage) sit in a geographically and synoptically distinctive location &mdash; and does the warming asymmetry itself, not just its corridor, survive a same-pipeline comparison against Late Feb's own day-5 (non-event) inflow?</p>
+        </div>
+        <div>
+          <p class="field-label">Methodology</p>
+          <p class="field-body">Independent 25-seed (5&times;5 grid, 400&nbsp;hPa) RK4 trajectory ensemble with full per-step theta/q decomposition (not just start-end deltas); geographic-corridor and Z300/dynamic-tropopause-pressure overlay checks; an IVT cross-check against this project's own AR_THRESH=250&nbsp;kg/m/s; two physical-consistency checks (moisture-budget closure, 20-vs-60-minute integration-timestep sensitivity); and, critically, the identical pipeline re-run on Late Feb's own day-5 ensemble as a non-event control. Eight rounds of independent fresh-eyes review, including one critical bug caught and fixed mid-thread (a level-order inversion that had silently flattened the dynamic-tropopause-pressure field to near-zero noise before being caught and corrected).</p>
+        </div>
+      </div>
+      <div class="card-conclusion">
+        <p class="field-label">Conclusion</p>
+        <p class="field-body"><b>A split result, cleanly separable by the non-event control.</b> The 400&nbsp;hPa diabatic-warming asymmetry itself is independently reconfirmed via a completely different ensemble/method than Test&nbsp;2/7: <b>25 of 25 March seeds net-warm</b> (total potential-temperature gain 5.6&ndash;41.1&nbsp;K) vs. only 9 of 25 Late-Feb seeds exceeding the same 5&nbsp;K threshold, and &mdash; more strikingly &mdash; <b>13 of 25 Late-Feb seeds net-<i>cool</i></b> over the identical 10-day window, the opposite sign from every single March seed. <b>But the spatial/synoptic corroboration this thread has otherwise leaned on &mdash; the corridor sitting at a trough-ridge boundary &mdash; does not survive the same control.</b> Checked on Late Feb's own representative date, March's corridor box shows an equal-or-stronger trough/depressed-tropopause signal than on March's own event date (Z300 departure &minus;62.0&nbsp;m, DT-pressure departure +28.6&nbsp;hPa, vs. March's own &minus;42.5 to &minus;34.9&nbsp;m / +11.2 to +16.9&nbsp;hPa) &mdash; arguing that signal is a generic wintertime feature of this subtropical-Pacific region, not a March-2026 signature. (One comparison day: falsification evidence against the corroboration, not yet a fully closed question.) A physical-consistency check finds the warming thermodynamically consistent with real condensational heating (moisture-budget ratio ~0.5&ndash;0.9 depending on method) but imprecise &mdash; integration-timestep sensitivity alone implies roughly &plusmn;25% per-seed uncertainty. A separate IVT/AR cross-check finds the near-universal AR-threshold crossing better explained by deep-tropical residence than a distinct AR filament (weak, non-significant IVT-vs-warming correlation, &rho;=0.25, p=0.227) &mdash; supporting Hypothesis&nbsp;1's framing that AR activity is not a necessary ingredient of this mechanism. <b>Net, sharpening rather than contradicting the thread's own standing claim:</b> what makes March distinctive is the magnitude and universality of the 400&nbsp;hPa diabatic warming, not its geographic corridor or trough proximity &mdash; and the ascent profile itself (origin pressures mostly 685&ndash;998&nbsp;hPa rising to 400&nbsp;hPa within about a day, in the deep tropics) reads more like tropical convective ascent and moisture detrainment feeding the downstream ridge than classical baroclinic ascent ahead of a midlatitude trough, a cleaner fit to this project's own deep-tropical-connection framing for Hypothesis&nbsp;2 than the trough-ridge story it replaces.</p>
+      </div>
+    </div>
+  </div>
+
+
   <div class="appendix">
-    <h2 class="section-head">Origins: the notebooks these seven tests build on</h2>
-    <p class="appendix-intro">Three earlier notebooks motivated or supplied the mechanism these seven tests went on to generalize. Included for provenance and because their own figures are, in places, the clearest in the thread &mdash; not themselves tests of the hypothesis at population or cross-episode scale.</p>
+    <h2 class="section-head">Origins: the notebooks these eight tests build on</h2>
+    <p class="appendix-intro">Three earlier notebooks motivated or supplied the mechanism these eight tests went on to generalize. Included for provenance and because their own figures are, in places, the clearest in the thread &mdash; not themselves tests of the hypothesis at population or cross-episode scale.</p>
 
     <div class="origin-card">
       <h3 class="card-title serif">What started it</h3>
@@ -733,7 +760,7 @@
   </div>
 
   <footer>
-    CA ridging persistence project &middot; Hypothesis 2 thread reassessed 2026-12-03: not closed &mdash; Test 1's PV-based follow-up (added 2026-12-03) reproduces its own band-dependent ambiguity rather than resolving it, and the warming-to-DT-theta causal link remains genuinely open &middot; the previously-deprioritized expensive lever (population-scale real trajectory fetch) is still the natural next step for the DT-theta link &middot; [Added 2026-12-04] that lever has now been pulled (Test 7, n=48) -- it confirms Test 2's finding at real power and sharpens it via a rate-normalized metric, but does not touch the DT-theta causal link itself, which remains the open item &middot; [Added 2026-12-04] Test 1's own southern-domain extension (the PV/theta equivalent of the Z300 one) has also now been run -- it eliminates the floor-censoring explanation for March's ambiguity without resolving the ambiguity itself, confirming a genuine two-feature trough structure rather than a measurement artifact &middot; [Added 2026-12-04] Test 3's own proposed trajectory-local, near-tropopause-crossing metric has also now been run -- it is falsified in its literal form (0/25 March and 0/25 Late Feb seeds ever cross 2 PVU, deep-tropical trajectories being too low-PV to reach the threshold at all), which redirects rather than resolves the warming-to-DT-theta causal link: March's realized DT-theta looks like a property of the circulation at the CA column, not of what the arriving parcels' own PV history carried &middot; all figures regenerated from genuine notebook execution, not reconstructed
+    CA ridging persistence project &middot; Hypothesis 2 thread reassessed 2026-12-03: not closed &mdash; Test 1's PV-based follow-up (added 2026-12-03) reproduces its own band-dependent ambiguity rather than resolving it, and the warming-to-DT-theta causal link remains genuinely open &middot; the previously-deprioritized expensive lever (population-scale real trajectory fetch) is still the natural next step for the DT-theta link &middot; [Added 2026-12-04] that lever has now been pulled (Test 7, n=48) -- it confirms Test 2's finding at real power and sharpens it via a rate-normalized metric, but does not touch the DT-theta causal link itself, which remains the open item &middot; [Added 2026-12-04] Test 1's own southern-domain extension (the PV/theta equivalent of the Z300 one) has also now been run -- it eliminates the floor-censoring explanation for March's ambiguity without resolving the ambiguity itself, confirming a genuine two-feature trough structure rather than a measurement artifact &middot; [Added 2026-12-04] Test 3's own proposed trajectory-local, near-tropopause-crossing metric has also now been run -- it is falsified in its literal form (0/25 March and 0/25 Late Feb seeds ever cross 2 PVU, deep-tropical trajectories being too low-PV to reach the threshold at all), which redirects rather than resolves the warming-to-DT-theta causal link: March's realized DT-theta looks like a property of the circulation at the CA column, not of what the arriving parcels' own PV history carried &middot; all figures regenerated from genuine notebook execution, not reconstructed &middot; [Added 2026-12-06] Test 8 has now independently reconfirmed the 400&nbsp;hPa warming asymmetry via a non-event (Late Feb) control, while separately falsifying (on that same control) the trough-ridge spatial corroboration this thread had been leaning on -- the load-bearing claim now rests on the warming's magnitude/universality alone, not its geography
   </footer>
 
 </div>
