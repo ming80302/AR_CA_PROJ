@@ -108,7 +108,7 @@ def _circular_pool_mask(doy, center_doy, window, cycle=366):
 
 
 def climatology_dict(time_index, vals, window=5, compute_std=True, min_samples=1,
-                      dropna=False):
+                      dropna=False, min_years=None):
     """Per-calendar-day mean (and optionally std), pooling +/-window days across all
     years, keyed by (month, day). Works on any 1-D series passed in -- a series of
     daily values or a series of 5-day running means, whichever `vals` holds.
@@ -124,15 +124,36 @@ def climatology_dict(time_index, vals, window=5, compute_std=True, min_samples=1
     values already masked out upstream), as opposed to the dense, gap-free series this
     function was first written for, where the defaults (dropna=False, min_samples=1)
     are always correct and unaffected by this option.
+
+    min_years (only checked when dropna=True) additionally requires the pooled window
+    to span at least this many DISTINCT years, not just this many samples. min_samples
+    alone is not enough to guarantee a real climatological spread: a +/-5-day window
+    pools up to 11 samples from a single year, so a station with only one year of
+    history on file can satisfy min_samples=10 while contributing zero actual
+    inter-annual variability. If that one year happens to include a stuck/near-constant
+    sensor run, clim_std comes out spuriously tiny (small, not literally zero -- so it
+    doesn't trip the degenerate-std guard below either), and standardizing any later,
+    ordinary value against it produces a nonsensical, wildly inflated sigma. Found via
+    `CA_ridging_persistence_antecedent_snowpack.ipynb`'s network-mean SWE anomaly: a
+    station with a single year (2025) of pooled data for the Mar-22 window, 10 of whose
+    11 pooled days were a constant 1079.50 mm, gave clim_std=0.73 mm and turned an
+    ordinary 2026 reading into a -470 sigma anomaly that swamped the ~115-station
+    network mean for several days. Default None preserves old behavior for existing
+    callers that haven't opted in.
     """
     doy, doy_map = _doy_positions(time_index)
+    years = pd.DatetimeIndex(time_index).year.values
     clim_mean, clim_std = {}, {}
     for k, center in doy_map.items():
         mask = _circular_pool_mask(doy, center, window)
         pool = vals[mask]
         if dropna:
-            pool = pool[~np.isnan(pool)]
-            if len(pool) < min_samples:
+            pool_years = years[mask]
+            valid = ~np.isnan(pool)
+            pool = pool[valid]
+            pool_years = pool_years[valid]
+            too_few_years = min_years is not None and len(np.unique(pool_years)) < min_years
+            if len(pool) < min_samples or too_few_years:
                 clim_mean[k] = np.nan
                 if compute_std:
                     clim_std[k] = np.nan
@@ -849,6 +870,33 @@ def _self_test():
     near_const_vals = np.full(len(time_index), 5.0) + rng.normal(0, 1e-10, len(time_index))
     m_nc, s_nc = climatology_dict(time_index, near_const_vals, window=5, dropna=True, min_samples=10)
     assert all(np.isnan(v) for v in s_nc.values()), 'near-constant pooled std should be flagged as degenerate'
+
+    # climatology_dict with min_years: a station whose pooled window has plenty of
+    # SAMPLES (passes min_samples) but all from a single year must still come back
+    # NaN -- min_samples alone can't tell "11 samples from 1 year" apart from "11
+    # samples spread across 11 years," and the single-year case has zero real
+    # inter-annual spread to standardize against (root cause of the antecedent-
+    # snowpack notebook's -470 sigma network-SWE-anomaly artifact).
+    one_year_dates = pd.date_range('2025-01-01', '2025-12-31', freq='D')
+    one_year_vals = np.full(len(one_year_dates), 5.0) + rng.normal(0, 1.0, len(one_year_dates))
+    m_1y, s_1y = climatology_dict(one_year_dates, one_year_vals, window=5, dropna=True,
+                                  min_samples=10, min_years=5)
+    assert all(np.isnan(v) for v in s_1y.values()), 'single-year pooled window should be flagged by min_years'
+    # same data without min_years set (old default) should NOT be flagged -- confirms
+    # min_years=None (the default) preserves pre-existing behavior for callers that
+    # haven't opted in
+    m_1y_off, s_1y_off = climatology_dict(one_year_dates, one_year_vals, window=5, dropna=True,
+                                          min_samples=10)
+    assert not all(np.isnan(v) for v in s_1y_off.values()), (
+        'min_years=None (default) must not change behavior for existing callers'
+    )
+    # a station with the same single-year sample count but genuinely multi-year
+    # coverage should pass
+    multi_year_dates = pd.date_range('2015-01-01', '2025-12-31', freq='D')
+    multi_year_vals = np.full(len(multi_year_dates), 5.0) + rng.normal(0, 1.0, len(multi_year_dates))
+    m_my, s_my = climatology_dict(multi_year_dates, multi_year_vals, window=5, dropna=True,
+                                  min_samples=10, min_years=5)
+    assert not all(np.isnan(v) for v in s_my.values()), '11-year pooled window should pass min_years=5'
 
     # climatology_dict: pooling must wrap correctly across the Dec->Jan boundary
     # (e.g. an Oct-May water year) instead of silently only reaching one direction.
