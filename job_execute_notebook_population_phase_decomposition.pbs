@@ -1,0 +1,43 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### Variant of job_execute_notebook_population_ensemble.pbs for
+### CA_ridging_persistence_population_phase_decomposition.ipynb -- same 48-episode +
+### March/Late Feb population, same per-episode netCDF files (no new fetch), slightly
+### more per-seed work (theta_e + three-way calendar-time segment classification
+### instead of endpoint-only dtheta), so same resource request as the endpoint-only
+### population run (~55 min measured there) with margin for the extra per-step work.
+### NOT SUBMITTED as part of drafting this notebook -- confirm before qsub.
+
+#PBS -N execute_notebook_population_phase_decomposition
+#PBS -A P66770001
+#PBS -l select=1:ncpus=4:mem=100GB
+#PBS -l walltime=03:00:00
+#PBS -q casper
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/execute_notebook_population_phase_decomposition_parent.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+cd /glade/u/home/mingge/ERA5/AR_CA_PROJ
+
+NB=/glade/u/home/mingge/ERA5/AR_CA_PROJ/notebooks/CA_ridging_persistence_population_phase_decomposition.ipynb
+NB_BASENAME=$(basename "${NB}" .ipynb)
+PER_JOB_LOG="/glade/derecho/scratch/mingge/logs/execute_notebook_${NB_BASENAME}_${PBS_JOBID}.log"
+
+python3 -c "
+import nbformat as nbf
+from nbclient import NotebookClient
+
+NB_PATH = '${NB}'
+nb = nbf.read(NB_PATH, as_version=4)
+client = NotebookClient(nb, timeout=9000, kernel_name='python3', resources={'metadata': {'path': '.'}})
+client.execute()
+nbf.write(nb, NB_PATH)
+print('executed and saved OK:', NB_PATH)
+" > "$PER_JOB_LOG" 2>&1
+echo "per-job log written to: $PER_JOB_LOG"
