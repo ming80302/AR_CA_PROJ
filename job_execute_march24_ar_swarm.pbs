@@ -1,0 +1,41 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### One-off PBS job to execute CA_ridging_persistence_march24_ar_swarm.ipynb.
+### Same trajectory_fields_202602-202604.nc (12.9 GB) + RegularGridInterpolator pattern that
+### OOM'd on login/dav nodes for the sibling back_trajectory notebook -- run on compute instead.
+
+#PBS -N execute_march24_ar_swarm
+#PBS -A P66770001
+#PBS -l select=1:ncpus=4:mem=100GB
+#PBS -l walltime=01:30:00
+#PBS -q casper
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+cd /glade/u/home/mingge/ERA5/AR_CA_PROJ
+python3 -u -c "
+import sys, traceback
+import nbformat as nbf
+from nbclient import NotebookClient
+
+NB_PATH = 'notebooks/CA_ridging_persistence_march24_ar_swarm.ipynb'
+nb = nbf.read(NB_PATH, as_version=4)
+client = NotebookClient(nb, timeout=2400, kernel_name='python3', resources={'metadata': {'path': '.'}})
+print('starting execute()', flush=True)
+try:
+    client.execute()
+except Exception:
+    print('EXECUTE FAILED, writing partial notebook for diagnosis', flush=True)
+    traceback.print_exc()
+    nbf.write(nb, NB_PATH.replace('.ipynb', '_PARTIAL.ipynb'))
+    sys.exit(1)
+nbf.write(nb, NB_PATH)
+print('executed and saved OK', flush=True)
+"

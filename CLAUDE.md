@@ -252,14 +252,6 @@ This avoids defining snowmelt events based on the heat waves they are subsequent
 
 Do not equate statistical association with physical causation.
 
-For example:
-
-- A Z500 ridge associated with SWE loss does not by itself demonstrate a snowmelt mechanism.
-- A T700 anomaly does not directly quantify surface energy available for melting.
-- An AR occurring during a heat wave does not establish that moisture transport caused the warmth.
-- A tropical-origin trajectory does not establish that tropical moisture caused the downstream ridge.
-- A simultaneous decline in SWE and increase in temperature does not by itself establish causality.
-
 Use multiple independent diagnostics where possible.
 
 ### 6.3 Compare event types
