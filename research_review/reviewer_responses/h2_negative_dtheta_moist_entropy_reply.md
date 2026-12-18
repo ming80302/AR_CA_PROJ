@@ -1,0 +1,123 @@
+# Reviewer response — negative path-integrated dθ, pre-ridge heating, and the moist-entropy framing
+
+**Date:** 2026-12-18
+**Thread:** Hypothesis 2 (March 2026 trough–ridge / deep-tropical inflow)
+**Notebooks referenced:**
+- `notebooks/CA_ridging_persistence_population_trajectory_ensemble.ipynb` (§6 dose-response plot, §7 origin latitude)
+- `notebooks/CA_ridging_persistence_population_phase_decomposition.ipynb` (§5 validation, §6 phase table, §8–§9 caveats/conclusion)
+
+**Every number below traces to a cell output or to the cached CSVs**
+`population_trajectory_summary_n48.csv` / `population_phase_decomposition_n48.csv`.
+
+---
+
+## Reviewer comment (paraphrased)
+
+Population-scale plot — what went into it? It does not make sense that diabatic heating is
+negative in so many ridge events. Negative diabatic heating is expected from radiational cooling,
+but primarily *after* parcels reach the ridge and circulate within it. There is likely diabatic
+heating *before* parcels enter the ridge, and the trajectory sampling may not be capturing it.
+This, combined with the low latitude of origin, is a potentially interesting result. This process
+is better viewed in terms of moist entropy / moist static energy — approximately conserved during
+moist ascent — the same concept as asking whether vapor loss is balanced by a gain of potential
+temperature, but far more elegant.
+
+---
+
+## Response to reviewer
+
+We thank the reviewer — this comment identified the right weakness in the population plot and
+pointed to the better diagnostic, and following it changed what we can say. Taking the points in
+turn.
+
+**1. What went into the plot, and why so many negative values.** The y-axis
+(`CA_ridging_persistence_population_trajectory_ensemble.ipynb` §6) is the **net θ change summed
+over each parcel's entire 10-day backward path**, averaged over 25 seeds initialized at 400 hPa
+over the ridge at day-5. It is an endpoint-minus-origin quantity, so it collapses the whole
+trajectory to one number and shows no phase structure. The reviewer is correct that this is why
+**21 of the 48 plotted episodes** come out net-negative: any cooling leg drags the path-integral
+down. The negative values are a property of the summary variable, not evidence that diabatic
+heating is absent.
+
+**2. The reviewer's hypothesis — pre-ridge heating missed, residence cooling dominating the net —
+tested directly.** We added a phase decomposition
+(`CA_ridging_persistence_population_phase_decomposition.ipynb`) that retains per-step θ, q, and θ_e
+and splits each back-trajectory by the ridge's calendar onset into approach (pre-onset) /
+active-residence / post-decay. It passes two validation gates (§5): the telescoping identity
+approach+active+post-decay ≡ endpoint-dθ holds for every row, and the endpoint dθ/dq reproduce the
+summary used in the plot to 0.000000. For the **31 "clean" episodes** (those whose day-5 seed time
+falls on or before the episode's end date, so an active-residence window is actually defined; §6):
+
+| phase | mean dθ | mean dθ_e | mean dq |
+|---|---|---|---|
+| approach (pre-ridge) | **−0.54 K** (10/31 +) | +0.46 K (≈conserved) | +0.38 g/kg |
+| active-residence (in ridge) | **+2.40 K** (19/31 +) | **−2.42 K** (28/31 −) | −1.78 g/kg |
+
+Contrary to the conjecture, for the historical population the approach phase — where the missed
+heating was expected — is on average *slightly net-cooling* in θ and near-conserved in θ_e, while
+what modest warming exists occurs *during* the active-residence window. The back-trajectories
+integrate the full 10 days, so no pre-ridge heating is being clipped by the sampling; for the
+typical historical ridge the approach segment simply is not where the heating lives. (Caveat below:
+"active-residence" is a calendar label, so a parcel heating while still upstream-but-post-onset
+would be re-labeled into this bin rather than excluded — see point 4.)
+
+**3. The moist-entropy / MSE framing — adopted, and it is what makes the result physical.** The
+reviewer is right that θ_e / MSE is the more elegant and more revealing variable, and it reframes
+point 2 rather than merely confirming it. During active residence θ *rises* (+2.40 K) while θ_e
+*falls* (−2.42 K), with dq = −1.78 g/kg. A θ rise with a simultaneous θ_e fall is the signature of
+**non-moist-conserving warming** — moist static energy is lost while sensible θ climbs. We
+deliberately do **not** attribute the mechanism of that θ gain: it is diabatic by construction
+(adiabatic motion, including subsidence, conserves θ), but this analysis does not separate
+radiation, turbulent mixing, residual latent heating, and kinematic-trajectory error, so we state
+only what the θ_e signature licenses — warming that does not conserve moist entropy, i.e. not
+ongoing latent heating. In raw θ this phase reads as "warming"; θ_e correctly diagnoses it as
+moist-entropy depletion.
+
+**4. The low-latitude-origin connection — the genuinely distinctive result.** Moist-entropy gain
+by itself is *not* unique to March: 9 of the 48 historical episodes have positive net dθ_e, and one
+(Feb 2015, +11.4 K) exceeds March's +7.8 K. What singles March out is the **combination** of that
+gain with a deep inflow. Feb 2015 gains moist entropy but from a **subtropical origin** (mean
+deepest latitude 23.2 °N); March gains it from a **deep-tropical origin** (11.0 °N, deeper than 47
+of 48 historical episodes, §7). Net along the inflow: March dθ_e = **+7.8 K**, Late Feb = **−5.1 K**
+(loss, matching the typical historical residence pattern), where θ alone separates them only by
+magnitude (+18.1 vs +1.3). So the rare feature is not θ_e gain per se but **θ_e gain fed by a deep
+low-latitude inflow** — exactly the "loss of water vapour balanced by gain of potential
+temperature" question the reviewer posed, recast as one conserved variable, and it is a cleaner
+discriminator than θ.
+
+**Honest caveats, not papered over.**
+
+- **Onset is a calendar cutoff, not each parcel's true ridge-entry time** (§8 caveat 2). A parcel
+  doing its diabatic heating while still geographically upstream but after the onset date lands in
+  the +2.40 K "active" bin — so the reviewer's "pre-ridge heating" is re-labeled, not cleanly
+  excluded. The result refutes the missed-heating conjecture at the calendar-split level, not yet
+  under a kinematic ridge-entry definition. We chose the calendar split to avoid a post-hoc
+  geographic threshold, but this is the main open limitation.
+- **March and Late Feb are endpoint-only** — neither is in the 1990–2025 catalog, so neither has an
+  onset to segment-split on. We can state that March's *net* inflow gains moist entropy, not yet
+  which phase supplies it. Segment-splitting March under a defensible kinematic entry criterion is
+  the direct next test of the reviewer's conjecture for the case of interest.
+- Simplified θ_e (`θ·exp(Lv·q/cp·T)`, no Bolton LCL terms — adequate for the conserved-vs-not
+  question, not for absolute MSE budgets); 400 hPa only (500/600 hPa checked separately, null);
+  kinematic RK4 with no sub-grid mixing.
+
+**Net.** The negative path-integrated dθ is not a sampling artifact hiding pre-ridge heating: the
+approach phase is not where heating resides for historical ridges. The moist-entropy framing the
+reviewer recommended is what makes this legible — historical ridge residence *loses* moist entropy
+even while sensible temperature rises (mechanism unattributed), and **March 2026 is distinctive for
+*gaining* moist entropy along a deep-tropical inflow** — a rare combination rather than a unique θ_e
+gain. The one test we have not yet closed is a segment split of March itself under a true
+ridge-entry criterion, which we flag as the immediate next step.
+
+---
+
+### Provenance of each number
+
+| Claim | Source |
+|---|---|
+| 21 of 48 plotted episodes net-negative | `population_trajectory_summary_n48.csv`, level==400, per-case mean dθ, historical only |
+| approach −0.54 / active +2.40 K (θ); +0.46 / −2.42 K (θ_e); +0.38 / −1.78 g/kg (q), n=31 clean | phase-decomp §6 (cell 14) |
+| telescoping + 0.000000 cross-validation | phase-decomp §5 (cell 12) |
+| 9 of 48 positive net dθ_e; Feb 2015 = +11.41 K | `population_phase_decomposition_n48.csv`, level==400, per-case mean dθ_e |
+| March dθ_e +7.77, Late Feb −5.05; θ +18.1 / +1.3 | phase-decomp §6 (cell 14) |
+| Feb 2015 origin 23.2 °N; March 11.0 °N, deeper than 47/48 | ensemble §7 (cell 18) |
