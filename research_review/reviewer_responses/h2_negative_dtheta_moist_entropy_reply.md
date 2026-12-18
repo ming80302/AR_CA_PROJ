@@ -90,13 +90,11 @@ discriminator than θ.
 - **Onset is a calendar cutoff, not each parcel's true ridge-entry time** (§8 caveat 2). A parcel
   doing its diabatic heating while still geographically upstream but after the onset date lands in
   the +2.40 K "active" bin — so the reviewer's "pre-ridge heating" is re-labeled, not cleanly
-  excluded. The result refutes the missed-heating conjecture at the calendar-split level, not yet
-  under a kinematic ridge-entry definition. We chose the calendar split to avoid a post-hoc
-  geographic threshold, but this is the main open limitation.
-- **March and Late Feb are endpoint-only** — neither is in the 1990–2025 catalog, so neither has an
-  onset to segment-split on. We can state that March's *net* inflow gains moist entropy, not yet
-  which phase supplies it. Segment-splitting March under a defensible kinematic entry criterion is
-  the direct next test of the reviewer's conjecture for the case of interest.
+  excluded. The result refutes the missed-heating conjecture at the calendar-split level; it is now
+  also tested under a **kinematic** ridge-entry definition for the two 2026 cases (Update below).
+- **March and Late Feb are endpoint-only** under the *calendar* split — neither is in the 1990–2025
+  catalog, so neither has an onset. This is now closed for both with a kinematic entry split
+  (new §9; see Update below): March's moist-entropy gain is ~98% *before* ridge entry.
 - Simplified θ_e (`θ·exp(Lv·q/cp·T)`, no Bolton LCL terms — adequate for the conserved-vs-not
   question, not for absolute MSE budgets); 400 hPa only (500/600 hPa checked separately, null);
   kinematic RK4 with no sub-grid mixing.
@@ -106,8 +104,38 @@ approach phase is not where heating resides for historical ridges. The moist-ent
 reviewer recommended is what makes this legible — historical ridge residence *loses* moist entropy
 even while sensible temperature rises (mechanism unattributed), and **March 2026 is distinctive for
 *gaining* moist entropy along a deep-tropical inflow** — a rare combination rather than a unique θ_e
-gain. The one test we have not yet closed is a segment split of March itself under a true
-ridge-entry criterion, which we flag as the immediate next step.
+gain. The previously-flagged open test — a segment split of March under a true kinematic ridge-entry
+criterion — is now complete (Update below), and confirms the before-entry clause of the reviewer's
+picture.
+
+---
+
+## Update (2026-12-18): kinematic entry split for the 2026 cases
+
+Added as **§9** of `CA_ridging_persistence_population_phase_decomposition.ipynb`. Instead of the
+calendar onset, each 2026 back-trajectory is split by its **own vertical motion** (ascending when
+`w_mid < −0.05 Pa/s`, the same convention as `CA_ridging_persistence_400hpa_warming_decomposition.ipynb`
+§8) into contiguous **inflow → ascent → residence** segments; "entry to the ridge" = end of ascent.
+
+- **March's +7.8 K θ_e gain is ~98% *before* ridge entry** (approach = inflow+ascent = +7.60 K;
+  post-ascent residence +0.17 K), **robust** across w ∈ {−0.03, −0.05, −0.10}. The reviewer's
+  "diabatic input before the parcel enters the ridge" is confirmed for March, free of the onset≠entry
+  ambiguity.
+- **Two diabatic steps:** low-level tropical **moistening** during inflow (dq +1.2 g/kg, θ ~flat →
+  θ_e +2.7) then an **ascent that itself gains θ_e** (+5.0 K — not a pure moist-adiabat, which would
+  conserve θ_e). The inflow-vs-ascent boundary is threshold-sensitive; the two-step picture is not.
+- **The discriminator vs Late Feb is the ascent, not residence:** Late Feb's ascent *loses* θ_e
+  (−4.4 K) — a drying/mixing ascent — the opposite sign to March.
+- **Structural caveat (new):** these are back-trajectories seeded *at the ridge at day-5*, so they
+  end at arrival — the post-arrival "circulating within the ridge" phase (the radiative cooling the
+  reviewer attributes the negative dθ to) is *forward* of the seed time and is essentially **not
+  sampled** (residence θ, θ_e ≈ 0 for both). This criterion confirms the *before-entry* clause but
+  cannot test the *in-ridge cooling* clause — that needs forward integration past day-5. It also
+  shows the earlier calendar "active-residence" cooling (−2.4 K) was largely the *ascent* window, not
+  a true post-arrival residence.
+
+Validation: net θ/θ_e reproduce §6 endpoints (March +18.14 / +7.77; Late Feb +1.31 / −5.05) and the
+θ ascent/other split reproduces warming-decomposition §8 — same integrator, same seeds.
 
 ---
 
@@ -121,3 +149,6 @@ ridge-entry criterion, which we flag as the immediate next step.
 | 9 of 48 positive net dθ_e; Feb 2015 = +11.41 K | `population_phase_decomposition_n48.csv`, level==400, per-case mean dθ_e |
 | March dθ_e +7.77, Late Feb −5.05; θ +18.1 / +1.3 | phase-decomp §6 (cell 14) |
 | Feb 2015 origin 23.2 °N; March 11.0 °N, deeper than 47/48 | ensemble §7 (cell 18) |
+| March θ_e approach +7.60 / residence +0.17 (98% before entry); inflow +2.65, ascent +4.95, dq_inflow +1.2 | phase-decomp §9 (kinematic split; cache `kinematic_entry_2026_paths.csv`) |
+| Late Feb ascent θ_e −4.40 (loses); approach −5.12 | phase-decomp §9 |
+| w-threshold robustness (−0.03/−0.05/−0.10): approach ≈ net, residence ≈ 0 both cases | phase-decomp §9 (sensitivity cell) |
