@@ -141,7 +141,7 @@
     <div class="meta-row">
       <span><b>Domain</b> California box, 32&ndash;42.5&deg;N / 125&ndash;114&deg;W</span>
       <span><b>Period</b> Jan&ndash;Apr, WY1990&ndash;2025 (fit) + WY2026 (out-of-sample)</span>
-      <span><b>Notebooks covered</b> 12</span>
+      <span><b>Notebooks covered</b> 13</span>
     </div>
   </header>
 
@@ -276,8 +276,8 @@
       <div class="card">
         <span class="nb mono">CA_snowmelt_events_detrend_5day.ipynb</span>
         <h3>Headline match rate (Section 5)</h3>
-        <p>Of 41 Jan&ndash;Apr rapid-decline events, 61% overlap a T700 event, 59% a Z500 event (95% bootstrap CI 44&ndash;76%). Day-level enrichment is 3.1&times; higher on T700-event days; the properly-controlled <b>block-level Mann-Whitney test is the sharpest result in the notebook</b> (p=3.4&times;10&#8315;&sup1;&sup2;).</p>
-        <div class="stat-row"><span class="stat">61% / 59% match</span><span class="stat">p=3.4e-12 (block MWU)</span></div>
+        <p>Of 41 Jan&ndash;Apr rapid-decline events, 61% overlap a T700 event, 59% a Z500 event (95% bootstrap CI 44&ndash;76%) &mdash; the <b>effect size, and the honest uncertainty, is this CI, not the p-value below</b>. Day-level enrichment is 3.1&times; higher on T700-event days; the properly-controlled <b>block-level Mann-Whitney</b> aggregates to one mean per event (<b>n=47 T700-event blocks vs. 79 gap blocks, not days</b>) &mdash; so its p=3.4&times;10&#8315;&sup1;&sup2; is <em>not</em> day-level pseudoreplication (a recurring misread), but reflects strong rank separation (U/U<sub>max</sub>=0.87). Read it as "clearly non-zero"; the one residual caveat is that gap blocks within a water year aren't fully independent, so effective n is somewhat below 126.</p>
+        <div class="stat-row"><span class="stat">61% / 59% match (CI 44&ndash;76%)</span><span class="stat">block MWU n=47 vs 79, p&#8810;0.001</span></div>
       </div>
       <div class="card">
         <span class="nb mono">CA_methodA_vs_methodC_match_permutation_test.ipynb</span>
@@ -300,6 +300,17 @@
         <h3>Cold-content story, tested directly &mdash; refines rather than confirms it</h3>
         <p>A local (station-scale, Guo&amp;He-style) 90th-pct/2-day warm-spell definition erases the April gap (88% overall match, 11-pt April-vs-Jan&ndash;Mar gap, n.s. p=0.38) &mdash; far better than either synoptic variable (59&ndash;61%). But walking the same definition to a 5-day minimum &mdash; matching Z500/T700's own persistence requirement &mdash; reopens the gap to 21&ndash;38 points, back in the synoptic range. It's specifically <em>short</em> local warm pulses that explain April, not local warmth generally.</p>
         <div class="stat-row"><span class="stat">2-day min: 11-pt gap (n.s.)</span><span class="stat">5-day min: 21&ndash;38-pt gap, same as synoptic</span></div>
+      </div>
+      <div class="card wide">
+        <span class="nb mono">CA_snowmelt_april_insolation_vs_coldcontent.ipynb</span>
+        <h3>Insolation vs. cold content: the two April mechanisms are collinear, and neither separates matched from unmatched</h3>
+        <p>Composites the Sierra/CA-box surface-energy budget (SSRD, t2m, turbulent fluxes) <em>and</em> an antecedent-SWE ripeness proxy over the 41 Feb&ndash;Apr melt events, to pit the two standard explanations for the April gap against each other. Both seasonal premises check out: absolute insolation ramps <b>165&rarr;226&rarr;288 W/m&sup2;</b> Feb&rarr;Apr (astronomical, immune to the ERA5 SSRD bias), and the snowpack is far riper by April &mdash; mean ablation fraction at onset <b>0.12&rarr;0.20&rarr;0.42</b> (Apr vs Feb&ndash;Mar p&lt;0.001). But the strong cold-content prediction &mdash; that unmatched April events melt on <em>energetically ordinary</em> days &mdash; is <b>refuted</b>: their SSRD anomaly (+12.1 W/m&sup2;, 90% CI [7.9, 16.2]) and t2m anomaly (+3.9 K, CI [3.6, 4.2]) both exclude zero. And the matched/unmatched split tracks <b>neither</b> the melt energy (SSRD 309 vs 305 W/m&sup2;, p=0.72) <b>nor</b> the snowpack state (ablation 0.38 vs 0.45, p=0.59). By April a high-insolation, clear, warm spell melts an already-primed pack without ever clearing the &ge;5-day Z500 ridge bar &mdash; so the matched/unmatched label is a <b>property of the Z500 index, not of the melt</b> (it tracks neither energy nor ripeness). Which of the two collinear seasonal ramps (insolation or cold content) does the work is <em>not</em> separable from event-level data; that needs a within-month design or an energy-balance melt model. Both the H1 sweet-spot reading (April needs less dynamical forcing) and the Guo&amp;He cold-content reading remain consistent with this.</p>
+        <div class="stat-row">
+          <span class="stat">insolation 165&rarr;288 W/m&sup2;</span>
+          <span class="stat">ripeness 0.12&rarr;0.42 (p&lt;0.001)</span>
+          <span class="stat">unmatched April: anoms exclude 0</span>
+          <span class="stat">energy p=0.72 &middot; ripeness p=0.59</span>
+        </div>
       </div>
       <div class="card">
         <span class="nb mono">CA_z500_t700_composite_matched_vs_unmatched.ipynb</span>
@@ -330,12 +341,12 @@
     <p>The two catalogs are built independently (Z500/T700 box-climatology events; a 150-station SWE network-decline fraction) and then matched &mdash; and the matching holds up under real scrutiny: a permutation null rules out "it's just a denser calendar," and a block-level test (not a naive day-level one) gives the project's most statistically solid result (p=3.4&times;10&#8315;&sup1;&sup2;). But three open seams remain:</p>
     <ul>
       <li><b>Method choice matters, and the three heat-wave definitions don't agree with each other.</b> Method A (strict 5-day persistence), Method B (standardize-then-average), and Method C (5-day-mean &sigma;) give event counts from 35&ndash;47 to 137&ndash;139 for the same physical record. Method C "wins" on match rate and excess-over-chance, loses on raw day-level enrichment &mdash; no single method dominates.</li>
-      <li><b>The April match-rate collapse is real; the cold-content explanation is refined, not confirmed.</b> Unmatched April events are the same size as matched ones, and the one dynamical check available (gridded composite) finds no distinguishable upstream circulation. A direct local-temperature test shows cold-content erases the gap only for <i>short</i> (2-day) warm pulses &mdash; at the 5-day persistence synoptic events actually require, April still lags Jan&ndash;Mar by 21&ndash;38 points, same range as the synoptic gap itself.</li>
+      <li><b>The April match-rate collapse is real; insolation and cold content are collinear seasonal ramps, not competing explanations.</b> Unmatched April events are the same size as matched ones, and the one dynamical check available (gridded composite) finds no distinguishable upstream circulation. A direct local-temperature test shows cold-content erases the gap only for <i>short</i> (2-day) warm pulses &mdash; at 5-day persistence April still lags Jan&ndash;Mar by 21&ndash;38 points. The surface-energy + ripeness composite closes the loop: both the insolation backdrop (165&rarr;288 W/m&sup2;) and snowpack ripeness (ablation 0.12&rarr;0.42) strengthen into April, but <em>neither</em> separates matched from unmatched events (energy p=0.72, ripeness p=0.59), and unmatched April events are <em>not</em> energetically ordinary (SW and T anomalies exclude zero) &mdash; so the strong cold-content form is refuted while its seasonal premise holds. The matched/unmatched label is a property of the Z500 index rather than of the melt, and which seasonal ramp does the work can't be partitioned from event-level data alone.</li>
       <li><b>A sigma-based ranking is only as trustworthy as the variable's homoscedasticity.</b> It stays meaningful for Z500/T700 (stable variance all season) but is actively wrong for the SWE network-decline fraction (Jan variance ~8&times; smaller than April's) &mdash; a reminder not to port a diagnostic across variables without re-checking that assumption.</li>
     </ul>
   </div>
 
-  <footer>Figures reproduced from committed notebook outputs in <span class="mono">notebooks/</span>; no recomputation performed for this summary. Compiled 2026-12-17.</footer>
+  <footer>Figures reproduced from committed notebook outputs in <span class="mono">notebooks/</span>; no recomputation performed for this summary. Compiled 2026-12-17; insolation-vs-cold-content card added 2026-12-18.</footer>
 
 </div>
 
