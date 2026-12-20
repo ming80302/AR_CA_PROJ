@@ -76,6 +76,13 @@ only what the θ_e signature licenses — warming that does not conserve moist e
 ongoing latent heating. In raw θ this phase reads as "warming"; θ_e correctly diagnoses it as
 moist-entropy depletion.
 
+One scope limit on how far θ_e can be leaned on: it is conserved under moist ascent, so it is
+robust to the *diabatic-attribution* error (latent vs. radiative) — but it is evaluated at the
+*same trajectory positions* as θ and therefore inherits the full *path-position* error of the dry
+kinematic integration. θ_e closes "what kind of heating," not "did the parcel actually go there,"
+so it is **not independent corroboration** of the Δθ outlier — it rides the identical trajectories
+(consistent with the H2 report's Test 7 caveat).
+
 **4. The low-latitude-origin connection — the genuinely distinctive result.** Moist-entropy gain
 by itself is *not* unique to March: 9 of the 48 historical episodes have positive net dθ_e, and one
 (Feb 2015, +11.4 K) exceeds March's +7.8 K. What singles March out is the **combination** of that
