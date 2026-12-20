@@ -53,9 +53,12 @@ falls on or before the episode's end date, so an active-residence window is actu
 | approach (pre-ridge) | **−0.54 K** (10/31 +) | +0.46 K (≈conserved) | +0.38 g/kg |
 | active-residence (in ridge) | **+2.40 K** (19/31 +) | **−2.42 K** (28/31 −) | −1.78 g/kg |
 
-Contrary to the conjecture, for the historical population the approach phase — where the missed
+Under this *calendar* split, for the historical population the approach phase — where the missed
 heating was expected — is on average *slightly net-cooling* in θ and near-conserved in θ_e, while
-what modest warming exists occurs *during* the active-residence window. The back-trajectories
+what modest warming exists occurs *during* the active-residence window. (This refutes the
+*sampling-artifact* reading, but not the reviewer's *before-entry* reading, which is confirmed for
+March once a kinematic entry definition replaces the calendar onset — see the Net and §9; the two
+are reconciled there.) The back-trajectories
 integrate the full 10 days, so no pre-ridge heating is being clipped by the sampling; for the
 typical historical ridge the approach segment simply is not where the heating lives. (Caveat below:
 "active-residence" is a calendar label, so a parcel heating while still upstream-but-post-onset
@@ -99,14 +102,30 @@ discriminator than θ.
   question, not for absolute MSE budgets); 400 hPa only (500/600 hPa checked separately, null);
   kinematic RK4 with no sub-grid mixing.
 
-**Net.** The negative path-integrated dθ is not a sampling artifact hiding pre-ridge heating: the
-approach phase is not where heating resides for historical ridges. The moist-entropy framing the
-reviewer recommended is what makes this legible — historical ridge residence *loses* moist entropy
-even while sensible temperature rises (mechanism unattributed), and **March 2026 is distinctive for
-*gaining* moist entropy along a deep-tropical inflow** — a rare combination rather than a unique θ_e
-gain. The previously-flagged open test — a segment split of March under a true kinematic ridge-entry
-criterion — is now complete (Update below), and confirms the before-entry clause of the reviewer's
-picture.
+**Net.** The reviewer's comment bundles three separable sub-claims, which land differently — stating
+them separately avoids an apparent contradiction between point 2 and the Update:
+
+1. *Missed pre-ridge heating is a sampling artifact* — **refuted.** The back-trajectories integrate
+   the full 10 days, so nothing is clipped; and under the calendar split the pre-onset approach is
+   net-cooling for the historical population, not warming.
+2. *Diabatic input occurs before the parcel enters the ridge* — **confirmed for March, under the
+   physically-correct kinematic (ridge-entry) definition** (~98% of its θ_e gain is before entry;
+   Update below). This is *not* in tension with (1): the calendar "approach" (pre-*onset*) is not the
+   kinematic "before-entry" (inflow+ascent, which can be post-onset), and §9 shows the calendar
+   "active-residence" warming was largely the *ascent*, i.e. still before kinematic entry. **Caveat:
+   the kinematic split was run only on the two 2026 cases, not the 48-episode population**, so the
+   *where-heating-occurs* result is 2-case, not population-scale.
+3. *Radiative cooling occurs after parcels reach the ridge* — **untested.** These ridge-seeded
+   back-trajectories end at arrival, so the post-arrival in-ridge phase is forward of the seed time and
+   is not sampled; the sampled net-negative dθ is therefore a *pre-arrival* property, and the in-ridge
+   cooling clause can neither be confirmed nor refuted here (needs forward integration past day-5).
+
+The moist-entropy framing the reviewer recommended is what makes this legible — historical ridge
+residence *loses* moist entropy even while sensible temperature rises (mechanism unattributed), and
+**March 2026 is distinctive for *gaining* moist entropy along a deep-tropical inflow.** That headline
+discriminator rests on *net* (endpoint) θ_e gain + deep origin, which is **split-independent** and
+population-scale (9 of 48 gain θ_e, but March is the only one pairing that gain with a deep-tropical
+inflow) — so it does not depend on the 2-case kinematic result above.
 
 ---
 
