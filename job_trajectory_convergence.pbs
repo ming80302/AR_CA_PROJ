@@ -1,0 +1,29 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### Convergence/robustness sweep for the March-2026 400-hPa diabatic-warming headline
+### (18.1 K, "0 of 48"). Runs scripts/robustness_trajectory_convergence.py --sweep:
+### baseline (dt=20min, n_days=10, K=5) first as a self-check (must reproduce ~18.14 K),
+### then perturbs dt {10,40}, n_days {8,12}, K {7,10} one knob at a time (8 runs total).
+### Each run reads the 13 GB field file + builds 5 interpolators (~16-20 GB peak).
+### Sized like the validated population-ensemble job (ncpus=4, 100GB, 3h margin).
+
+#PBS -N trajectory_convergence
+#PBS -A P66770001
+#PBS -l select=1:ncpus=4:mem=100GB
+#PBS -l walltime=03:00:00
+#PBS -q casper
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/trajectory_convergence_parent.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+cd /glade/u/home/mingge/ERA5/AR_CA_PROJ
+
+LOG="/glade/derecho/scratch/mingge/logs/trajectory_convergence_${PBS_JOBID}.log"
+python3 scripts/robustness_trajectory_convergence.py --sweep > "$LOG" 2>&1
+echo "exit=$? log=$LOG"
