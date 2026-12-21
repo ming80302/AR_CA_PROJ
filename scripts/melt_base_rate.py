@@ -5,10 +5,10 @@ artifact (a ripe April pack ablates constantly, so the >=30%-network melt
 detector trips often regardless of synoptics) rather than "April needs less
 dynamics."
 
-Result: melt-event base rate rises ~4x Feb->Apr (melt-day fraction
-0.042 -> 0.089 -> 0.173) while heat-wave-day fraction DECLINES (0.086 -> 0.066);
-day-level melt-ridge overlap falls 47% -> 45% -> 26%, mirroring the event
-match-rate. The gradient is the expected signature of base rates, not dynamical
+Result [refreshed 2026-12-21, n=38 catalog]: melt-event base rate rises ~4x
+Feb->Apr (melt-day fraction 0.043 -> 0.091 -> 0.163) while heat-wave-day fraction
+DECLINES (0.086 -> 0.066); day-level melt-ridge overlap falls 48% -> 45% -> 26%,
+mirroring the event match-rate. The gradient is the expected signature of base rates, not dynamical
 necessity. (Approximates "match" as same-day overlap; the exact match test uses a
 lag/window, but the base-rate pattern is definition-independent.)
 
