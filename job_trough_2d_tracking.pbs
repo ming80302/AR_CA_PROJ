@@ -1,0 +1,23 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### H2 item 1: 2D trough tracking + onset-window stability + TUTT test for March 2026,
+### with the REAL 1990-2025 gridded Z300 climatology (single-longitude-slice replacement).
+### Loads 37 yrs of -5..65N Z300 (~2 GB) + 2026 PV/u/v for the TUTT window; single task.
+
+#PBS -N trough_2d_tracking
+#PBS -A P66770001
+#PBS -l select=1:ncpus=1:mem=48GB
+#PBS -l walltime=01:00:00
+#PBS -q casper
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/trough_2d_tracking.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+cd /glade/u/home/mingge/ERA5/AR_CA_PROJ
+python scripts/trough_2d_tracking_tutt.py

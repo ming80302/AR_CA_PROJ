@@ -1,0 +1,16 @@
+#!/bin/bash -l
+### H2 item 1 population context: fraction of 48 ridging onset windows with a sub-20N
+### 2D trough. Loads 37yr Z300 climatology; single task.
+#PBS -N trough_2d_population
+#PBS -A P66770001
+#PBS -l select=1:ncpus=1:mem=48GB
+#PBS -l walltime=01:00:00
+#PBS -q casper
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/trough_2d_population.log
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR /glade/derecho/scratch/mingge/logs
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+cd /glade/u/home/mingge/ERA5/AR_CA_PROJ
+python scripts/trough_2d_population.py

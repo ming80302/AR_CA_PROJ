@@ -1,0 +1,18 @@
+#!/bin/bash -l
+### Regenerate research_review/trajectory_convergence_march2026.csv from the FIXED
+### robustness_trajectory_convergence.py (ratio-of-means + dtheta_over_LH_median_floored),
+### closing the empty-median-column code/output mismatch (rev3/rev4 item). March-only
+### sweep; reads the ~13 GB trajectory_fields_202602-202604.nc per run (~16-20 GB RAM).
+#PBS -N convergence_regen
+#PBS -A P66770001
+#PBS -l select=1:ncpus=1:mem=48GB
+#PBS -l walltime=02:00:00
+#PBS -q casper
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/convergence_regen.log
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR /glade/derecho/scratch/mingge/logs
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+cd /glade/u/home/mingge/ERA5/AR_CA_PROJ
+python scripts/robustness_trajectory_convergence.py --sweep

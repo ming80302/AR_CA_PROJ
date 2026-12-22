@@ -28,6 +28,10 @@ checks that ARE possible with the existing field file:
      If dtheta is comparable to dtheta_LH the warming is consistent with latent-heat
      release; if dtheta substantially EXCEEDS it, an additional (radiative / mixing /
      interpolation-error) source is implied and the "latent-heat" label is incomplete.
+     Report this as the RATIO OF ENSEMBLE MEANS (dtheta_over_LH_ratio_of_means),
+     not a mean of per-seed ratios: the latter is dominated by seeds whose |dq| -> 0
+     blow the denominator up (that artifact read 3.7; the ratio-of-means is ~1.2-1.7).
+     A floored median per-seed ratio is also reported as a distribution cross-check.
 
 It reuses the VALIDATED integrator/run_group from
 notebooks/CA_ridging_persistence_population_trajectory_ensemble.ipynb by exec'ing only
@@ -127,15 +131,28 @@ def summarize(df, dt_minutes, n_days, dens):
     # condensational-heating upper bound per seed (use seed level for the (p0/p)^kappa factor)
     exner = (P0 / SEED_LEVEL) ** KAPPA
     dtheta_lh = (LV / CP) * (-dq / 1000.0) * exner   # K
+    mean_dtheta = float(np.nanmean(dtheta))
+    mean_lh = float(np.nanmean(dtheta_lh))
+    # Closure metric = ratio of ENSEMBLE MEANS, NOT the mean of per-seed ratios.
+    # The per-seed ratio dtheta/dtheta_lh is dominated by seeds whose |dq| -> 0 blow
+    # the denominator toward zero (the old `mean_dtheta_over_LH` read 3.7 this way,
+    # a small-denominator artifact). The physically defensible closure is total
+    # warming vs. total condensational heating available across the ensemble.
+    ratio_of_means = mean_dtheta / mean_lh if mean_lh > 0 else np.nan
+    # Distribution-robust cross-check: median per-seed ratio with a denominator floor
+    # (drop near-zero-|dq| seeds whose bound is physically meaningless).
+    LH_FLOOR_K = 1.0  # K
     with np.errstate(invalid='ignore', divide='ignore'):
-        ratio = np.where(dtheta_lh > 0, dtheta / dtheta_lh, np.nan)
+        ratio = np.where(dtheta_lh > LH_FLOOR_K, dtheta / dtheta_lh, np.nan)
+    median_ratio_floored = float(np.nanmedian(ratio))
     return dict(dt_minutes=dt_minutes, n_days=n_days, dens=dens, n_seeds=len(df),
-                mean_dtheta=round(float(np.nanmean(dtheta)), 2),
+                mean_dtheta=round(mean_dtheta, 2),
                 median_dtheta=round(float(np.nanmedian(dtheta)), 2),
                 mean_min_lat=round(float(np.nanmean(df['min_lat'])), 2),
                 mean_dq_gkg=round(float(np.nanmean(dq)), 2),
-                mean_dtheta_LH_bound=round(float(np.nanmean(dtheta_lh)), 2),
-                mean_dtheta_over_LH=round(float(np.nanmean(ratio)), 2))
+                mean_dtheta_LH_bound=round(mean_lh, 2),
+                dtheta_over_LH_ratio_of_means=round(ratio_of_means, 2),
+                dtheta_over_LH_median_floored=round(median_ratio_floored, 2))
 
 
 def parse_list(s):
@@ -195,7 +212,8 @@ def main():
     out = pd.DataFrame(results)
     pd.set_option('display.width', 160)
     print('\nMarch 2026 400-hPa trajectory convergence + condensational-heating consistency')
-    print('(mean_dtheta_over_LH ~1 => warming consistent with condensation; >>1 => extra source implied)\n')
+    print('(dtheta_over_LH_ratio_of_means ~1 => warming consistent with condensation; >>1 => extra source implied.\n'
+          ' Use the ratio-of-means column, NOT a mean of per-seed ratios, which small |dq| denominators inflate.)\n')
     print(out.to_string(index=False))
     out.to_csv(args.out, index=False)
     print(f'\nCSV -> {args.out}')
