@@ -20,3 +20,7 @@ proj_note.ipynb
 
 # Scratch notes, chat transcripts, review logs -- kept locally, not on GitHub
 *.txt
+
+# Archived pre-edit backups -- kept locally, not on GitHub
+_bak_archive/
+*.bak_*
