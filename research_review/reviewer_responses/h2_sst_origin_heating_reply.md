@@ -148,6 +148,49 @@ ENSO does not predict the heating (ρ ≈ −0.03), though it modestly predicts 
 — a teleconnection March defied by setting its record while neutral. No ocean avenue — subtropical,
 deep-tropical, or ENSO — makes origin SST a driver of the heating.
 
-**Figures:** `research_review/eulerian_source_sst_n48.png` (subtropical staging SST),
-`eulerian_source_sst_deeptropical_n48.png` (deep-tropical origin SST — the reviewer's exact question),
-and `enso_pathway_n48.png` (ENSO: predicts duration not heating; March set its record ENSO-neutral).
+## Figures — the actual values (n = 48 historical episodes; Spearman ρ)
+
+**Fig. 1 — Subtropical staging SST → heating** (`research_review/eulerian_source_sst_n48.png`,
+`.csv`). Source SST over three fixed subtropical boxes + an IVT-weighted footprint vs. per-episode
+heating. Greatest-ascent parcels (`wcb_median`) are the metric the reviewer specified; all-parcel is
+the ridge-mean.
+
+| ρ(SST, Δθ) | subtrop_EC | nearcoast | central_deep | IVT-weighted |
+|---|---|---|---|---|
+| **greatest-ascent** | −0.02 | −0.08 | −0.03 | +0.15 |
+| all-parcel | **+0.25** (p=0.09) | +0.08 | **+0.25** (p=0.09) | −0.00 |
+
+Greatest-ascent: null everywhere (all p > 0.3). The only positive is the weak all-parcel hint
+(+0.25, not significant, fails ridge-strength/season controls). March's subtropical SST = **79th pct**.
+
+**Fig. 2 — Deep-tropical origin SST, 0–15 °N → heating** (the reviewer's exact question;
+`eulerian_source_sst_deeptropical_n48.png`, `.csv`).
+
+| ρ(SST, Δθ) | dt_core | dt_central | dt_east |
+|---|---|---|---|
+| **greatest-ascent** | +0.08 | +0.11 | +0.05 |
+| all-parcel | −0.02 | +0.06 | −0.06 |
+
+All null (all p > 0.4); the weak subtropical all-parcel hint **vanishes** here (dt_core −0.02). Source-SST
+anomaly of the two 2026 cases (°C above seasonal climatology / percentile among the 48):
+
+| | dt_core | dt_central | dt_east |
+|---|---|---|---|
+| **March 2026** | +0.66 °C (**98th**) | +0.83 °C (**100th**) | +0.52 °C (83rd) |
+| Late Feb 2026 | +0.39 °C (81st) | +0.49 °C (92nd) | +0.39 °C (75th) |
+
+March sourced genuinely anomalous deep-tropical warmth — yet Late Feb was also warm-sourced, and the
+48-episode SST→heating relation is flat: warm origin is a **passenger**, not the driver.
+
+**Fig. 3 — ENSO pathway** (`enso_pathway_n48.png`, `.csv`; Niño 3.4 built from the same ERA5 SST).
+
+| quantity | value |
+|---|---|
+| March 2026 Niño 3.4 | **+0.19 °C (67th pct) — ENSO-neutral** |
+| Niño 3.4 ↔ deep-tropical source SST | ρ = **+0.88** (p < 0.001) |
+| Niño 3.4 ↔ heating (all-parcel / greatest-ascent) | ρ = −0.04 / −0.03 (n.s.) |
+| Niño 3.4 ↔ ridge duration | ρ = **+0.35** (p = 0.015) |
+
+ENSO modulates source SST and modestly predicts ridge *duration*, but **not heating** — and March set
+its 19-day record while ENSO-neutral, i.e. its 98th–100th-pct deep-tropical warmth is an
+**off-equatorial** anomaly beyond what ENSO explains.
