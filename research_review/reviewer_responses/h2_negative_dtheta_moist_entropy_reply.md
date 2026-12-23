@@ -4,7 +4,7 @@
 **Thread:** Hypothesis 2 (March 2026 trough–ridge / deep-tropical inflow)
 **Notebooks referenced:**
 - `notebooks/CA_ridging_persistence_population_trajectory_ensemble.ipynb` (§6 dose-response plot, §7 origin latitude)
-- `notebooks/CA_ridging_persistence_population_phase_decomposition.ipynb` (§5 validation, §6 phase table, §8–§9 caveats/conclusion)
+- `notebooks/CA_ridging_persistence_population_phase_decomposition.ipynb` (§5 validation, §6 phase table, §8–§9 caveats, §10 population kinematic split, §11 conclusion)
 
 **Every number below traces to a cell output or to the cached CSVs**
 `population_trajectory_summary_n48.csv` / `population_phase_decomposition_n48.csv`.
@@ -115,13 +115,15 @@ them separately avoids an apparent contradiction between point 2 and the Update:
 1. *Missed pre-ridge heating is a sampling artifact* — **refuted.** The back-trajectories integrate
    the full 10 days, so nothing is clipped; and under the calendar split the pre-onset approach is
    net-cooling for the historical population, not warming.
-2. *Diabatic input occurs before the parcel enters the ridge* — **confirmed for March, under the
-   physically-correct kinematic (ridge-entry) definition** (~98% of its θ_e gain is before entry;
-   Update below). This is *not* in tension with (1): the calendar "approach" (pre-*onset*) is not the
-   kinematic "before-entry" (inflow+ascent, which can be post-onset), and §9 shows the calendar
-   "active-residence" warming was largely the *ascent*, i.e. still before kinematic entry. **Caveat:
-   the kinematic split was run only on the two 2026 cases, not the 48-episode population**, so the
-   *where-heating-occurs* result is 2-case, not population-scale.
+2. *Diabatic input occurs before the parcel enters the ridge* — **confirmed, and now at population
+   scale.** For March ~98% of its θ_e gain is before kinematic ridge-entry; and the full 48-episode
+   kinematic split (Update 2) shows this is **structural for every episode** — the approach
+   (inflow+ascent) carries a median ~95% of net θ_e and the post-arrival residence is ≈0 (|dθ_e|<0.5 K
+   for 43/48), because ridge-seeded back-trajectories end at arrival. This is *not* in tension with
+   (1): the calendar "approach" (pre-*onset*) is not the kinematic "before-entry" (inflow+ascent, which
+   can be post-onset). What the population split adds is that *where* the input sits is general, but its
+   **sign** is not: the typical episode *loses* θ_e before entry (mean approach −2.68 K), whereas March
+   *gains* it.
 3. *Radiative cooling occurs after parcels reach the ridge* — **untested.** These ridge-seeded
    back-trajectories end at arrival, so the post-arrival in-ridge phase is forward of the seed time and
    is not sampled; the sampled net-negative dθ is therefore a *pre-arrival* property, and the in-ridge
@@ -132,11 +134,14 @@ residence *loses* moist entropy even while sensible temperature rises (mechanism
 **March 2026 is distinctive for *gaining* moist entropy along a deep-tropical inflow.** That headline
 discriminator rests on *net* (endpoint) θ_e gain + deep origin, which is **split-independent** and
 population-scale (9 of 48 gain θ_e, but March is the only one pairing that gain with a deep-tropical
-inflow) — so it does not depend on the 2-case kinematic result above.
+inflow). The population kinematic split (Update 2) sharpens it further: among the 48, the ascent itself
+*gains* θ_e in only **8**, and **only one** historical episode pairs an ascent-gain with a
+deep (<15 °N) origin — and that one marginally (+0.4 K vs March's +5.0 K). So March's
+moist-entropy-gaining *ascent from the deep tropics* is essentially unique in the 36-year record.
 
 ---
 
-## Update (2026-12-18): kinematic entry split for the 2026 cases
+## Update 1 (2026-12-18): kinematic entry split for the 2026 cases
 
 Added as **§9** of `CA_ridging_persistence_population_phase_decomposition.ipynb`. Instead of the
 calendar onset, each 2026 back-trajectory is split by its **own vertical motion** (ascending when
@@ -169,6 +174,40 @@ Validation: net θ/θ_e reproduce §6 endpoints (March +18.14 / +7.77; Late Feb 
 
 ---
 
+## Update 2 (2026-12-22): the kinematic entry split, now for all 48 historical episodes
+
+Added as **§10** of `CA_ridging_persistence_population_phase_decomposition.ipynb`. The identical
+kinematic split (inflow → ascent → residence, `w_mid < −0.05 Pa/s`) was run on all **48 historical
+ridge episodes** (400 hPa, 25 seeds each; re-integration cached to `kinematic_entry_n48_split.csv`).
+This moves the "before-entry" and "ascent-gains-θ_e" results from n=2 to population scale. Net θ_e per
+episode reproduces §6 endpoints to **<10⁻³ K** across all 48.
+
+- **"Diabatic input before ridge entry" is structural for the whole population.** Approach
+  (inflow+ascent) carries a **median ~95%** of each episode's net θ_e; the post-arrival **residence is
+  ≈0** (|dθ_e| < 0.5 K for **43/48**, mean −0.21 K) — because ridge-seeded back-trajectories end at
+  arrival, the in-ridge phase is simply not sampled for *any* episode. (So the reviewer's in-ridge
+  radiative-cooling clause stays structurally untestable here at n=48, and the 21/48 net-negative dθ is
+  a pre-arrival property across the board.)
+- **The sign is what distinguishes March, not the location.** For the *typical* historical episode the
+  approach **loses** moist entropy (mean −2.68 K) and the ascent itself is a drying/mixing ascent that
+  **loses** θ_e (ascent dθ_e > 0 in only **8/48**; mean −2.72 K) — the Late Feb pattern. March's ascent
+  **gains** +5.0 K θ_e, the **98th percentile** of the 48.
+- **The discriminator is a θ_e-gaining ascent from a deep-tropical origin — essentially unique.** Deep
+  origin alone is not it (March's 11 °N is deeper than 47/48, yet Late Feb is deeper and barely warms);
+  θ_e-gain alone is not it (8/48, mostly subtropical origins). Only **one** historical episode
+  (2018-01-28) pairs an ascent-gain with a deep (<15 °N) origin, and marginally (+0.4 K vs March's
+  +5.0 K). Figure: `research_review/kinematic_entry_ascent_thetae_vs_origin_n48.png` — March sits alone
+  in the upper-left (deep origin + strong ascent θ_e gain); Late Feb is deeper still but its ascent
+  loses θ_e.
+
+This upgrades Update 1: the *location* of the diabatic input (before entry) is a general property of
+ridge-seeded back-trajectories, while what singles out March 2026 is the **sign and depth** — a
+moist-entropy-*gaining* ascent from the deep tropics, against a population whose ascents overwhelmingly
+*lose* moist entropy. (Same dry-kinematic path-error caveat as Update 1 applies to the ascent θ_e
+reading.)
+
+---
+
 ### Provenance of each number
 
 | Claim | Source |
@@ -182,3 +221,11 @@ Validation: net θ/θ_e reproduce §6 endpoints (March +18.14 / +7.77; Late Feb 
 | March θ_e approach +7.60 / residence +0.17 (98% before entry); inflow +2.65, ascent +4.95, dq_inflow +1.2 | phase-decomp §9 (kinematic split; cache `kinematic_entry_2026_paths.csv`) |
 | Late Feb ascent θ_e −4.40 (loses); approach −5.12 | phase-decomp §9 |
 | w-threshold robustness (−0.03/−0.05/−0.10): approach ≈ net, residence ≈ 0 both cases | phase-decomp §9 (sensitivity cell) |
+| n=48: approach ~95% of net θ_e; residence ≈0 (43/48); approach mean −2.68 K | phase-decomp §10 (cache `kinematic_entry_n48_split.csv`) |
+| n=48: ascent gains θ_e in 8/48 (mean −2.72); March ascent +4.95 = 98th pct | phase-decomp §10 |
+| n=48: deeper than March 1/48; ascent-gain + deep(<15 °N) origin only 2018-01-28 (+0.4 K) | phase-decomp §10 (origin from `population_trajectory_summary_n48.csv`) |
+| net θ_e(kinematic) reproduces §6 to <10⁻³ K over 48 | phase-decomp §10 (validation cell) |
+
+**Figure:**
+
+![Ascent moist-entropy change vs. origin latitude, 48 historical episodes + 2026](../kinematic_entry_ascent_thetae_vs_origin_n48.png)
