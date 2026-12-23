@@ -3,12 +3,15 @@
 **Date:** 2026-12-22
 **Thread:** Hypothesis 2 (March 2026 deep-tropical inflow / moisture-source SST)
 **Notebooks & scripts referenced:**
-- `notebooks/CA_ridging_persistence_sst_moisture_source.ipynb` (§3–§4 within-event SST test, §4.5 reviewer diagnostics, §6 point-by-point reply, §7 Eulerian closing test)
+- `notebooks/CA_ridging_persistence_sst_moisture_source.ipynb` (§3–§4 within-event SST test, §4.5 reviewer diagnostics, §6 point-by-point reply, §7 subtropical Eulerian closing test, §8 deep-tropical origin test, §9 ENSO pathway)
 - `notebooks/CA_ridging_persistence_population_trajectory_ensemble.ipynb` (§7 origin latitude, §10 cross-episode proxy test)
-- `scripts/eulerian_source_sst.py` → `research_review/eulerian_source_sst_n48.{csv,png}`
+- `scripts/eulerian_source_sst.py` → `research_review/eulerian_source_sst_n48.{csv,png}` (subtropical staging SST)
+- `scripts/eulerian_source_sst_deeptropical.py` → `research_review/eulerian_source_sst_deeptropical_n48.{csv,png}` (deep-tropical 0–15 °N origin SST; `scripts/get_sst_south_ext.py` fetches the −5..16 °N ERA5 SST band)
+- `scripts/enso_pathway.py` → `research_review/enso_pathway_n48.{csv,png}` (ERA5-derived Niño 3.4)
 
 **Every number below traces to a printed cell output or to the cached summaries**
-`population_trajectory_summary_n48.csv` / `eulerian_source_sst_n48.csv`.
+`population_trajectory_summary_n48.csv` / `eulerian_source_sst_n48.csv` /
+`eulerian_source_sst_deeptropical_n48.csv` / `enso_pathway_n48.csv`.
 
 ---
 
