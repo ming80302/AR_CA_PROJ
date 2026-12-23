@@ -243,10 +243,11 @@ raw, but **+0.19 n.s.** under duration/season controls — a modest effect, ~10 
 confounded), and the *forcing of that ascent* is **organized upstream trough/jet structure** (Fig. 7,
 composite) that a **fixed-box scalar cannot resolve** (Fig. 6, null) — so "dynamically forced" is **supported at the composite level**
 but **not yet a clean per-episode effect size** (the structure is real; its projection onto a single
-scalar, and onto heating, is weak). The composite structure is **field-significant** against a
-tercile-reshuffle null (field-p = 0.017–0.035 across the three fields; Fig. 7), so it is not a
-pointwise-multiplicity artefact; remaining caveats are n = 16/17 and that it is a structural contrast,
-not a strong heating predictor.
+scalar, and onto heating, is weak). The composite is **field-significant** against reshuffle nulls, but
+under the stricter **winter-block** null (respecting the 48-episodes-in-29-winters clustering) only the
+**upstream PV streamer survives** (field-p = 0.032); the ridge/jet become non-significant (0.064/0.085).
+So the block-robust forcing evidence is specifically the PV trough (Fig. 7); remaining caveats are
+n = 16/17 and that it is a structural contrast, not a strong heating predictor.
 
 We also ran the **Lagrangian** version — upper-level PV′ sampled along each parcel's actual ascent
 (`lagrangian_pv_forcing.py`, Fig. 8) — and report it with the interpretive caveat it demands. The
@@ -489,12 +490,14 @@ significant**: high-ascent episodes have an **upstream PV streamer/trough** (PV�
 160–210 °E), a **strengthened subtropical jet** on its flank (~25–35 °N), and a **stronger downstream
 ridge** (Z300 over the ridge box) — the amplified trough–ridge wave that lifts the inflow in its
 warm-conveyor/jet-exit. The signal is spatially organized (not scattered), which is why a static-box
-mean washes it out. **Field significance confirmed** (`frac_asc_composite_fieldsig.py`, 1000 tercile
-reshuffles): the significant area — 27 % (Z300), 24 % (U300), 21 % (PV) — exceeds a random-split null
-(mean ~10 %, as expected for a pointwise p < 0.10 threshold) at **field-p = 0.035 / 0.033 / 0.017**, so
-the structure is not a multiplicity/autocorrelation artefact (PV cleanest; Z300/U300 marginal, just past
-the null's 95th pct). Remaining caveats: n = 16/17 and a structural contrast, not a strong heating
-effect size.
+mean washes it out. **Field significance** (`frac_asc_composite_fieldsig.py`, 1000 reshuffles): the
+significant area (27 % Z300, 24 % U300, 21 % PV) beats an episode-level random-split null (mean ~10 %)
+at field-p = 0.035 / 0.050 / 0.024. But because the 48 episodes cluster in only 29 winters, we also ran
+the **stricter winter-block null** (whole winters kept together). Under it, **only the PV streamer
+survives — field-p = 0.032** — while Z300 (0.064) and U300 (0.085) fall to **non-significant**. So the
+block-robust forcing evidence narrows to the **upstream PV streamer** (the dynamically primary field);
+the ridge/jet structure is suggestive but not winter-block-significant. Remaining caveats: n = 16/17 and
+a structural contrast, not a strong heating effect size.
 
 **Fig. 8 — Lagrangian PV′ along the ascent: the outflow ridge, not the forcing**
 (`lagrangian_pv_forcing_n48.png`, `.csv`; n = 48). 300-hPa PV′ (anomaly vs zonal-mean day-of-year

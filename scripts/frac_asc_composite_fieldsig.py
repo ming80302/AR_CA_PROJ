@@ -57,17 +57,41 @@ def main():
         actual = sig_area_fraction(arr, hi, lo)
 
         n = len(hist_cases); nhi, nlo = len(hi), len(lo)
+        # (1) episode-level null (anti-conservative: ignores winter clustering)
         null = np.empty(N_PERM)
         for k in range(N_PERM):
             perm = rng.permutation(n)
             null[k] = sig_area_fraction(arr, perm[:nhi], perm[nhi:nhi + nlo])
         field_p = float((null >= actual).mean())
+
+        # (2) winter-BLOCK null: whole winters stay together (respects 48 eps = 29 winters)
+        winters = {}
+        for i, c in enumerate(hist_cases):
+            winters.setdefault(str(c)[:4], []).append(i)
+        wkeys = list(winters.keys())
+        nullb = np.empty(N_PERM)
+        for k in range(N_PERM):
+            order = rng.permutation(len(wkeys))
+            hib, lob, acc = [], [], 0
+            for w in order:
+                idx = winters[wkeys[w]]
+                if acc < nhi:
+                    hib += idx; acc += len(idx)
+                elif len(lob) < nlo:
+                    lob += idx
+                else:
+                    break
+            nullb[k] = sig_area_fraction(arr, hib, lob) if hib and lob else np.nan
+        field_pb = float((nullb[np.isfinite(nullb)] >= actual).mean())
+
         rows.append(dict(field=var, actual_sig_frac=round(actual, 4),
-                         null_mean=round(null.mean(), 4), null_p95=round(np.percentile(null, 95), 4),
-                         field_p=round(field_p, 4), n_hi=nhi, n_lo=nlo))
-        print(f'  {var}: actual sig-area={actual*100:.1f}%  null mean={null.mean()*100:.1f}% '
-              f'(p95={np.percentile(null,95)*100:.1f}%)  FIELD-p={field_p:.3f}'
-              + ('  * field-significant' if field_p < 0.05 else '  (n.s.)'))
+                         null_mean=round(null.mean(), 4), field_p_episode=round(field_p, 4),
+                         nullblock_mean=round(np.nanmean(nullb), 4),
+                         nullblock_p95=round(np.nanpercentile(nullb, 95), 4),
+                         field_p_winterblock=round(field_pb, 4), n_hi=nhi, n_lo=nlo))
+        print(f'  {var}: actual={actual*100:.1f}%  | episode-null p={field_p:.3f} '
+              f'| WINTER-BLOCK null mean={np.nanmean(nullb)*100:.1f}% p95={np.nanpercentile(nullb,95)*100:.1f}% '
+              f'FIELD-p={field_pb:.3f}' + ('  * sig' if field_pb < 0.05 else '  (n.s.)'))
 
     df = pd.DataFrame(rows)
     df.to_csv(OUT / 'frac_asc_composite_fieldsig.csv', index=False)
