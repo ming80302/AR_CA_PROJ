@@ -53,12 +53,16 @@ falls on or before the episode's end date, so an active-residence window is actu
 
 | phase | mean dθ | mean dθ_e | mean dq |
 |---|---|---|---|
-| approach (pre-ridge) | **−0.54 K** (10/31 +) | +0.46 K (≈conserved) | +0.38 g/kg |
+| approach (pre-ridge) | **−0.54 K** (median −0.64; 10/31 +) | +0.46 K (median −0.02; 15/31 +, ≈conserved) | +0.38 g/kg |
 | active-residence (in ridge) | **+2.40 K** (19/31 +) | **−2.42 K** (28/31 −) | −1.78 g/kg |
 
 Under this *calendar* split, for the historical population the approach phase — where the missed
-heating was expected — is on average *slightly net-cooling* in θ and near-conserved in θ_e, while
-what modest warming exists occurs *during* the active-residence window. (This refutes the
+heating was expected — shows **no substantial diabatic signal in *either* variable**: θ is slightly
+net-cooling (median −0.64 K, ~68% of episodes negative) and θ_e is near-conserved (median −0.02 K,
+sign split ~50/50) — both small and near-adiabatic (the means, −0.54 and +0.46 K, are nearly
+mirror-image small values, so this is not a θ-vs-θ_e contrast). The θ–θ_e **divergence** that marks
+non-moist-conserving warming appears not here but in the **active-residence** window (θ +2.40 vs
+θ_e −2.42 K, the latter negative in 28/31 episodes). (This refutes the
 *sampling-artifact* reading, but not the reviewer's *before-entry* reading, which is confirmed for
 March once a kinematic entry definition replaces the calendar onset — see the Net and §9; the two
 are reconciled there.) The back-trajectories do
