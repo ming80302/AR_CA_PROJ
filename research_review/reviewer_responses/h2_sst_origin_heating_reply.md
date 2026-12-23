@@ -155,6 +155,8 @@ deep-tropical, or ENSO — makes origin SST a driver of the heating.
 heating. Greatest-ascent parcels (`wcb_median`) are the metric the reviewer specified; all-parcel is
 the ridge-mean.
 
+![Subtropical staging SST vs heating, 48 episodes](../eulerian_source_sst_n48.png)
+
 | ρ(SST, Δθ) | subtrop_EC | nearcoast | central_deep | IVT-weighted |
 |---|---|---|---|---|
 | **greatest-ascent** | −0.02 | −0.08 | −0.03 | +0.15 |
@@ -165,6 +167,8 @@ Greatest-ascent: null everywhere (all p > 0.3). The only positive is the weak al
 
 **Fig. 2 — Deep-tropical origin SST, 0–15 °N → heating** (the reviewer's exact question;
 `eulerian_source_sst_deeptropical_n48.png`, `.csv`).
+
+![Deep-tropical (0-15N) origin SST vs heating, 48 episodes](../eulerian_source_sst_deeptropical_n48.png)
 
 | ρ(SST, Δθ) | dt_core | dt_central | dt_east |
 |---|---|---|---|
@@ -183,6 +187,8 @@ March sourced genuinely anomalous deep-tropical warmth — yet Late Feb was also
 48-episode SST→heating relation is flat: warm origin is a **passenger**, not the driver.
 
 **Fig. 3 — ENSO pathway** (`enso_pathway_n48.png`, `.csv`; Niño 3.4 built from the same ERA5 SST).
+
+![ENSO pathway: Nino 3.4 vs source SST, heating, and ridge duration](../enso_pathway_n48.png)
 
 | quantity | value |
 |---|---|
