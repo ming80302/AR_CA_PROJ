@@ -150,6 +150,10 @@ calendar onset, each 2026 back-trajectory is split by its **own vertical motion*
 - **Two diabatic steps:** low-level tropical **moistening** during inflow (dq +1.2 g/kg, θ ~flat →
   θ_e +2.7) then an **ascent that itself gains θ_e** (+5.0 K — not a pure moist-adiabat, which would
   conserve θ_e). The inflow-vs-ascent boundary is threshold-sensitive; the two-step picture is not.
+  **Caveat on the +5.0 K:** because the integration is dry-kinematic, this gain is operationally
+  "the ascent path crosses from lower- to higher-θ_e air," and this diagnostic **cannot distinguish
+  an in-situ diabatic θ_e source from a trajectory cutting across a θ_e gradient** (mixing / path
+  error). The two-step picture is robust; the *diabatic* reading of the ascent gain is not.
 - **The discriminator vs Late Feb is the ascent, not residence:** Late Feb's ascent *loses* θ_e
   (−4.4 K) — a drying/mixing ascent — the opposite sign to March.
 - **Structural caveat (new):** these are back-trajectories seeded *at the ridge at day-5*, so they
