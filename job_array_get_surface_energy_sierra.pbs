@@ -1,0 +1,24 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### P3 item 11: extract Sierra-box SSRD-independent surface-energy fields
+### (TISR, SSRDC, STRD, STRDC, SSHF, SLHF, TCC), Jan-May, one year per array index.
+### 2026 already fetched on the login node; this array covers the 1990-2025 baseline.
+
+#PBS -N get_surface_energy_sierra
+#PBS -A P66770001
+#PBS -l select=1:ncpus=4:mem=32GB
+#PBS -l walltime=01:00:00
+#PBS -q casper
+#PBS -J 1990-2025
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/get_surface_energy_sierra_^array_index^.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+exe=/glade/u/home/mingge/ERA5/AR_CA_PROJ/scripts/get_surface_energy_sierra.py
+python $exe $PBS_ARRAY_INDEX
