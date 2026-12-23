@@ -7,7 +7,10 @@
 - `notebooks/CA_ridging_persistence_population_phase_decomposition.ipynb` (§5 validation, §6 phase table, §8–§9 caveats, §10 population kinematic split, §11 conclusion)
 
 **Every number below traces to a cell output or to the cached CSVs**
-`population_trajectory_summary_n48.csv` / `population_phase_decomposition_n48.csv`.
+`population_trajectory_summary_n48.csv` / `population_phase_decomposition_n48.csv`
+(and `kinematic_entry_n48_split.csv` / `kinematic_entry_2026_paths.csv`), all under
+`DATA_DIR = /glade/campaign/mmm/c3we/mingge/ERA5/CA_blocking/` (not in-repo; the in-repo
+derivative is `research_review/kinematic_entry_n48_episode_means.csv`).
 
 ---
 
@@ -58,9 +61,10 @@ heating was expected — is on average *slightly net-cooling* in θ and near-con
 what modest warming exists occurs *during* the active-residence window. (This refutes the
 *sampling-artifact* reading, but not the reviewer's *before-entry* reading, which is confirmed for
 March once a kinematic entry definition replaces the calendar onset — see the Net and §9; the two
-are reconciled there.) The back-trajectories
-integrate the full 10 days, so no pre-ridge heating is being clipped by the sampling; for the
-typical historical ridge the approach segment simply is not where the heating lives. (Caveat below:
+are reconciled there.) The back-trajectories do
+sample the pre-ridge inflow and ascent, so pre-ridge heating is not clipped out of the sampling (the
+domain truncation discussed below shortens the *deep upstream origin*, not this near-ridge segment);
+for the typical historical ridge the approach segment simply is not where the heating lives. (Caveat below:
 "active-residence" is a calendar label, so a parcel heating while still upstream-but-post-onset
 would be re-labeled into this bin rather than excluded — see point 4.)
 
@@ -83,17 +87,45 @@ kinematic integration. θ_e closes "what kind of heating," not "did the parcel a
 so it is **not independent corroboration** of the Δθ outlier — it rides the identical trajectories
 (consistent with the H2 report's Test 7 caveat).
 
-**4. The low-latitude-origin connection — the genuinely distinctive result.** Moist-entropy gain
-by itself is *not* unique to March: 9 of the 48 historical episodes have positive net dθ_e, and one
-(Feb 2015, +11.4 K) exceeds March's +7.8 K. What singles March out is the **combination** of that
-gain with a deep inflow. Feb 2015 gains moist entropy but from a **subtropical origin** (mean
-deepest latitude 23.2 °N); March gains it from a **deep-tropical origin** (11.0 °N, deeper than 47
-of 48 historical episodes, §7). Net along the inflow: March dθ_e = **+7.8 K**, Late Feb = **−5.1 K**
-(loss, matching the typical historical residence pattern), where θ alone separates them only by
-magnitude (+18.1 vs +1.3). So the rare feature is not θ_e gain per se but **θ_e gain fed by a deep
-low-latitude inflow** — exactly the "loss of water vapour balanced by gain of potential
-temperature" question the reviewer posed, recast as one conserved variable, and it is a cleaner
-discriminator than θ.
+**4. What singles March out — a θ_e-gaining ascent *from a deep, well-sampled origin*, as a
+conjunction.** Neither half alone is unique. *Moist-entropy gain* is not: 9 of 48 episodes have
+positive net dθ_e, and the sign of the *ascent* gain — March's distinctive feature (+5.0 K, 98th
+percentile) against a population that overwhelmingly loses θ_e on ascent (8/48 gain; mean −2.72 K) —
+is itself *exceeded* by one episode, **Feb 2015** (ascent +11.3 K, net +11.4 K), so the ascent sign
+alone does **not** single March out. *Deep origin* is not unique either: under an in-domain-only
+recomputation several episodes reach as deep as March (truncation caveat below). What is distinctive is
+the **pairing**, and it survives the truncation correction as a *pairwise* statement even though the
+population *ranking* does not:
+
+- The one episode that beats March on ascent θ_e, **Feb 2015**, does so from the **subtropics**: origin
+  23.2 °N all-seed / **16.9 °N** in-domain (poorly sampled — only 5/25 seeds complete — but clearly
+  subtropical), vs March's **10.3 °N** from 21/25 completing seeds.
+- Every episode that reaches March's depth in-domain (7 of 45, deeper than March's 10.3 °N) **loses**
+  θ_e on ascent — none gains (the four well-sampled ones: 2002-04-10 −4.9, 2004-03-14 −8.2,
+  2012-01-01 −2.2, 2019-01-23 −2.4 K). The nearest-depth *gainers* sit just *shallower* than March and
+  gain far less: 2011-01-13 (10.8 °N, +1.0 K) and 2018-01-28 (12.0 °N, +0.4 K) — a fifth or less of
+  March's +5.0 K.
+
+So among the 48, March is the only episode pairing a *strong* θ_e-gaining ascent with a *robustly
+deep* origin. This is exactly the reviewer's "loss of water vapour balanced by gain of potential
+temperature," recast as one conserved variable: March's ascent is *out of balance in the warming
+direction* (θ_e rises, so the θ gain exceeds what the lost vapour supplies) and does so while drawing
+from the deep tropics — opposite in sign to Late Feb's drying ascent (dθ_e −4.4 K). The population
+"deeper than 47/48 / essentially unique" ranking is **not** robust (demoted — see truncation caveat);
+the *conjunction*, stated pairwise against the strongest θ_e-gainer and the deepest in-domain episodes,
+is.
+
+**5. *Why* so many episodes are net-negative — the feeding pathway (the reviewer's actual question).**
+The population statistics give the physical reason directly: the mean ascending fraction of the
+sampled path is only **0.30**, and only **~34%** of parcels are WCB-like (`wcb_like`). The typical
+late-season CA ridge at 400 hPa is fed mostly (~70%) by quasi-horizontal / gently subsident
+upper-tropospheric air, **not** boundary-layer moist (warm-conveyor-belt) ascent. Adiabatic
+subsidence conserves θ, so the small net-negative dθ is residual radiative cooling aloft along that
+feed. That is *why* 21/48 are net-negative — the reviewer's expected pre-ridge latent heating
+requires a WCB feed that most of these ridges simply do not have. March 2026 is the minority case
+that *did* draw a moist-entropy-gaining ascent, which is precisely what its θ_e-gain sign registers.
+This converts the response from "we observe θ_e-losing ascents" to a mechanism, and it vindicates the
+reviewer's intuition rather than merely refuting the sampling-artifact reading.
 
 **Honest caveats, not papered over.**
 
@@ -108,13 +140,36 @@ discriminator than θ.
 - Simplified θ_e (`θ·exp(Lv·q/cp·T)`, no Bolton LCL terms — adequate for the conserved-vs-not
   question, not for absolute MSE budgets); 400 hPa only (500/600 hPa checked separately, null);
   kinematic RK4 with no sub-grid mixing.
+- **Domain/time truncation — material for the origin comparison.** Back-trajectories terminate on
+  leaving the integration domain, so only **28% of seeds complete the full 10 days** (median ~6.7
+  days; **63%, 759/1200, exit the western boundary at 140 °E**). The path-integral y-axis is therefore
+  a ~6.7-day-average, domain-truncated window, not a clean 10-day integral. More consequentially,
+  "origin latitude = deepest latitude reached" is operationally "deepest reached *before* exiting at
+  140 °E," and the shallow/subtropical episodes are precisely the ones that exit west early
+  (corr(min_lat, west-exit frac) = +0.57; corr with days-completed = −0.64). Recomputing origin on
+  **in-domain (≈10-day-completing) seeds only** flips the ranking — **7 of 45 episodes reach deeper than
+  March** (vs 1 of 48 on all-seed means; 4 of those 7 have ≥5 completing seeds, so not noise), and all 7
+  *lose* θ_e on ascent. So the deep-origin "essentially unique" *population
+  ranking* is **metric-dependent and not robust**; the discriminator we report is the *conjunction* of
+  a strong θ_e-gaining ascent with a deep origin (point 4), stated *pairwise* (March vs the strongest
+  θ_e-gainer and vs the deepest in-domain episodes) rather than as a 1-of-48 ranking. March's own
+  ~11 °N origin is itself solid (21/25 of its seeds complete).
+- **The path-error caveat applies symmetrically to θ, not only θ_e.** We call the net dθ "diabatic by
+  construction" — true for a *material* trajectory, but for a dry-kinematic one the sampled dθ =
+  material heating + cross-isentrope interpolation/path error, the same caveat we state for the
+  ascent-θ_e gain. The net-negative dθ is "diabatic *plus* path error," not purely diabatic.
+  (Empirically consistent: ascent-θ_e-gain episodes show *more* drying — dq_ascent −1.91 vs −1.71 —
+  yet gain θ_e, a cross-gradient/mixing signature.)
 
 **Net.** The reviewer's comment bundles three separable sub-claims, which land differently — stating
 them separately avoids an apparent contradiction between point 2 and the Update:
 
-1. *Missed pre-ridge heating is a sampling artifact* — **refuted.** The back-trajectories integrate
-   the full 10 days, so nothing is clipped; and under the calendar split the pre-onset approach is
-   net-cooling for the historical population, not warming.
+1. *Missed pre-ridge heating is a sampling artifact* — **refuted.** The back-trajectories do sample
+   the pre-ridge inflow and ascent — that segment is exactly where ~95% of the θ_e change sits (point 2)
+   — so the pre-ridge heating is captured, not clipped out. (Trajectories *do* terminate on leaving the
+   domain, median ~6.7 days — see the truncation caveat — but that truncates the *deep upstream origin*,
+   not the pre-ridge heating segment, which is sampled regardless.) Under the calendar split the
+   pre-onset approach is net-cooling for the historical population, not warming.
 2. *Diabatic input occurs before the parcel enters the ridge* — **confirmed, and now at population
    scale.** For March ~98% of its θ_e gain is before kinematic ridge-entry; and the full 48-episode
    kinematic split (Update 2) shows this is **structural for every episode** — the approach
@@ -131,13 +186,27 @@ them separately avoids an apparent contradiction between point 2 and the Update:
 
 The moist-entropy framing the reviewer recommended is what makes this legible — historical ridge
 residence *loses* moist entropy even while sensible temperature rises (mechanism unattributed), and
-**March 2026 is distinctive for *gaining* moist entropy along a deep-tropical inflow.** That headline
-discriminator rests on *net* (endpoint) θ_e gain + deep origin, which is **split-independent** and
-population-scale (9 of 48 gain θ_e, but March is the only one pairing that gain with a deep-tropical
-inflow). The population kinematic split (Update 2) sharpens it further: among the 48, the ascent itself
-*gains* θ_e in only **8**, and **only one** historical episode pairs an ascent-gain with a
-deep (<15 °N) origin — and that one marginally (+0.4 K vs March's +5.0 K). So March's
-moist-entropy-gaining *ascent from the deep tropics* is essentially unique in the 36-year record.
+**March 2026 is distinctive for a strong θ_e-*gaining* ascent drawn from a robustly deep origin.**
+Among the 48 historical episodes (1990–2022) the ascent gains θ_e in only **8**; of those the only one
+stronger than March (Feb 2015, +11.3 K) originates in the subtropics (16.9 °N in-domain, 5 seeds),
+while the only episodes as deep as March *lose* θ_e on ascent — so it is the **pairing** that is rare,
+not either leg. We deliberately *stop short* of the original population-ranking claim ("θ_e-gaining
+ascent **deeper than 47 of 48**"): that rested on a 10-day `min_lat` confounded by domain truncation
+(63% of seeds exit the 140 °E western boundary early), and an in-domain-only recomputation overturns
+the ranking (7 of 45 reach deeper than March, all losing θ_e on ascent). What is robust is the **pairwise** conjunction — March
+against the strongest θ_e-gainer and against the deepest in-domain episodes — anchored on March's own
+well-sampled ~11 °N origin (21/25 seeds complete). The headline is the conjunction, not either leg
+alone.
+
+**One part of the reviewer's picture remains untested — and is the natural next step.** The reviewer
+attributed the negative values to radiative cooling *after* parcels reach the ridge. Our diagnostic
+cannot speak to that: these are *backward* trajectories seeded at the ridge, so they end at arrival and
+the sampled net-negative dθ is entirely a *pre-arrival* (approach-phase) property — meaning the
+reviewer's in-ridge-cooling explanation does **not** account for *these* negatives, and the in-ridge
+phase itself is simply not in the sample. Closing that half needs **forward** trajectories seeded at
+ridge arrival and integrated through the residence window, which would directly test for (and quantify,
+in θ_e) in-ridge radiative cooling and complete the two-sided heating-before / cooling-after picture the
+reviewer sketched. We flag it as the next analysis rather than leave it implicit.
 
 ---
 
@@ -161,6 +230,11 @@ calendar onset, each 2026 back-trajectory is split by its **own vertical motion*
   error). The two-step picture is robust; the *diabatic* reading of the ascent gain is not.
 - **The discriminator vs Late Feb is the ascent, not residence:** Late Feb's ascent *loses* θ_e
   (−4.4 K) — a drying/mixing ascent — the opposite sign to March.
+- **Not a θ_e-formula artifact (new §9b).** Recomputing the ascent change with the full **Bolton
+  (1980) θ_e** (same T/q/p, different formula, no geopotential) reproduces both sign and near-magnitude
+  — March +3.3 K, Late Feb −5.2 K — so the ascent gain is a property of the air mass, not of the
+  simplified θ_e form. (§9b also carries a moist-static-energy version, same sign; it inherits the
+  dry-kinematic path-error caveat.)
 - **Structural caveat (new):** these are back-trajectories seeded *at the ridge at day-5*, so they
   end at arrival — the post-arrival "circulating within the ridge" phase (the radiative cooling the
   reviewer attributes the negative dθ to) is *forward* of the seed time and is essentially **not
@@ -192,19 +266,24 @@ episode reproduces §6 endpoints to **<10⁻³ K** across all 48.
   approach **loses** moist entropy (mean −2.68 K) and the ascent itself is a drying/mixing ascent that
   **loses** θ_e (ascent dθ_e > 0 in only **8/48**; mean −2.72 K) — the Late Feb pattern. March's ascent
   **gains** +5.0 K θ_e, the **98th percentile** of the 48.
-- **The discriminator is a θ_e-gaining ascent from a deep-tropical origin — essentially unique.** Deep
-  origin alone is not it (March's 11 °N is deeper than 47/48, yet Late Feb is deeper and barely warms);
-  θ_e-gain alone is not it (8/48, mostly subtropical origins). Only **one** historical episode
-  (2018-01-28) pairs an ascent-gain with a deep (<15 °N) origin, and marginally (+0.4 K vs March's
-  +5.0 K). Figure: `research_review/kinematic_entry_ascent_thetae_vs_origin_n48.png` — March sits alone
-  in the upper-left (deep origin + strong ascent θ_e gain); Late Feb is deeper still but its ascent
-  loses θ_e.
+- **The discriminator is the *conjunction* (strong θ_e-gaining ascent + deep origin); the population
+  *ranking* of origin is not robust.** The ascent-gain sign is population-scale (8/48 gain; March 98th
+  pct) but does **not** by itself single March out — Feb 2015's ascent gains more (+11.3 K). What
+  distinguishes March is pairing a *strong* ascent gain with a *deep* origin: Feb 2015 gains more but
+  from 16.9 °N (in-domain, 5 seeds) vs March's 10.3 °N (21 seeds), and every episode deeper than March
+  in-domain *loses* θ_e on ascent (the nearest gainers, 2011-01-13 +1.0 K and 2018-01-28 +0.4 K, sit
+  *shallower* than March and gain ≤⅕ as much). The all-seed `min_lat` "deeper than 47/48" is confounded
+  by truncation (in-domain recompute: 7 of 45 deeper than March, all losing θ_e on ascent), so we drop
+  the population-ranking form and report the conjunction as a pairwise
+  statement. Figure: `research_review/kinematic_entry_ascent_thetae_vs_origin_n48.png`
+  (the origin axis is subject to the truncation caveat above).
 
 This upgrades Update 1: the *location* of the diabatic input (before entry) is a general property of
-ridge-seeded back-trajectories, while what singles out March 2026 is the **sign and depth** — a
-moist-entropy-*gaining* ascent from the deep tropics, against a population whose ascents overwhelmingly
-*lose* moist entropy. (Same dry-kinematic path-error caveat as Update 1 applies to the ascent θ_e
-reading.)
+ridge-seeded back-trajectories, while what singles out March 2026 is the **conjunction** of a strong
+moist-entropy-*gaining* ascent with a robustly deep origin — neither leg alone is unique (Feb 2015
+gains more θ_e; several episodes reach as deep in-domain), but only March pairs them. (The *population
+ranking* of origin depth is **not** robust — see the truncation caveat; the same dry-kinematic
+path-error caveat as Update 1 applies to the ascent θ_e reading.)
 
 ---
 
@@ -217,13 +296,19 @@ reading.)
 | telescoping + 0.000000 cross-validation | phase-decomp §5 (cell 12) |
 | 9 of 48 positive net dθ_e; Feb 2015 = +11.41 K | `population_phase_decomposition_n48.csv`, level==400, per-case mean dθ_e |
 | March dθ_e +7.77, Late Feb −5.05; θ +18.1 / +1.3 | phase-decomp §6 (cell 14) |
-| Feb 2015 origin 23.2 °N; March 11.0 °N, deeper than 47/48 | ensemble §7 (cell 18) |
+| Feb 2015 origin 23.2 °N; March 11.0 °N, deeper than 47/48 *(all-seed 10-day min_lat — truncation-sensitive, see below)* | ensemble §7 (cell 18) |
 | March θ_e approach +7.60 / residence +0.17 (98% before entry); inflow +2.65, ascent +4.95, dq_inflow +1.2 | phase-decomp §9 (kinematic split; cache `kinematic_entry_2026_paths.csv`) |
 | Late Feb ascent θ_e −4.40 (loses); approach −5.12 | phase-decomp §9 |
+| Bolton-θ_e cross-check: ascent March +3.3 / Late Feb −5.2 (sign + near-magnitude match simplified θ_e) | phase-decomp §9b (from `kinematic_entry_2026_paths.csv`) |
 | w-threshold robustness (−0.03/−0.05/−0.10): approach ≈ net, residence ≈ 0 both cases | phase-decomp §9 (sensitivity cell) |
 | n=48: approach ~95% of net θ_e; residence ≈0 (43/48); approach mean −2.68 K | phase-decomp §10 (cache `kinematic_entry_n48_split.csv`) |
 | n=48: ascent gains θ_e in 8/48 (mean −2.72); March ascent +4.95 = 98th pct | phase-decomp §10 |
-| n=48: deeper than March 1/48; ascent-gain + deep(<15 °N) origin only 2018-01-28 (+0.4 K) | phase-decomp §10 (origin from `population_trajectory_summary_n48.csv`) |
+| n=48 (all-seed min_lat): deeper than March 1/48; ascent-gain + deep(<15 °N) origin only 2018-01-28 (+0.4 K) | phase-decomp §10 (origin from `population_trajectory_summary_n48.csv`) |
+| **Truncation:** 28% complete 10 d; median 6.7 d; 759/1200 exit 140 °E (`lon_low`); corr(min_lat, west-exit)=+0.57, corr(min_lat, days)=−0.64 | `population_trajectory_summary_n48.csv` `exit_reason`/`days_completed` |
+| **In-domain-only origin:** 7/45 episodes deeper than March (4 with ≥5 seeds), **all lose θ_e on ascent** | `population_trajectory_summary_n48.csv` regrouped on `days_completed>=9.9`; March 10.3 °N / 21 seeds under both this and `exit_reason=='completed_10days'` |
+| **Pairwise conjunction:** Feb 2015 ascent θ_e +11.3 K (strongest; beats March +4.95) but origin 16.9 °N in-domain / 5 seeds vs March 10.3 °N / 21 seeds; every episode deeper than March in-domain loses θ_e on ascent (nearest gainers 2011-01-13 +1.0 K at 10.8 °N, 2018-01-28 +0.4 K at 12.0 °N, both shallower than March) | `kinematic_entry_n48_split.csv` (ascent dθ_e) + `population_trajectory_summary_n48.csv` `days_completed>=9.9` `min_lat` |
+| feeding pathway: mean `frac_asc` 0.30; `wcb_like` 0.34 | `kinematic_entry_n48_split.csv` / summary CSV |
+| dq_ascent −1.91 (ascent-gain) vs −1.71 (rest) | `kinematic_entry_n48_split.csv` |
 | net θ_e(kinematic) reproduces §6 to <10⁻³ K over 48 | phase-decomp §10 (validation cell) |
 
 **Figure:**
