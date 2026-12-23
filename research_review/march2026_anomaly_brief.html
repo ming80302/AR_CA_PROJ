@@ -375,7 +375,7 @@
         <span class="vtag no">&times; background, not driver</span>
         <div>
           <div class="ct">Ocean / SST forcing</div>
-          <div class="cd">Tested six ways; none reaches driver strength (a weak subtropical hint vanishes on the
+          <div class="cd">Tested seven ways; none reaches driver strength (a weak subtropical hint vanishes on the
           deep-tropical test). <strong>Closing test (actual source-SST, not the latitude proxy):</strong> across 48 episodes, the
           detrended SST anomaly over the subtropical moisture-source region does <em>not</em> predict inflow heating for
           the <em>greatest-ascent</em> (WCB) parcels the reviewer specified (|&rho;|&nbsp;&lt;&nbsp;0.1 across fixed source
@@ -388,7 +388,7 @@
           question, where 66% of March&rsquo;s low-level legs sit &mdash; gives a <em>cleaner</em> null (greatest-ascent
           &rho;&nbsp;=&nbsp;+0.05&ndash;0.15, all n.s.; all-parcel &minus;0.06&ndash;+0.09), and the weak subtropical hint
           <em>vanishes</em> (&rho;&nbsp;=&nbsp;&minus;0.02). Concession: March&rsquo;s deep-tropical source <em>was</em>
-          anomalously warm (+0.66&ndash;0.83&nbsp;&deg;C, 98th&ndash;100th pct &mdash; plausibly ENSO), so the
+          anomalously warm (+0.66&ndash;0.83&nbsp;&deg;C, 98th&ndash;100th pct), so the
           &ldquo;&gt;26&nbsp;&deg;C&rdquo; intuition is right for March &mdash; but non-causal: the 48-episode relation is
           flat and <strong>Late&nbsp;Feb is also warm-sourced (81st&ndash;92nd pct) yet its ridge barely warms</strong>
           (its greatest-ascent parcels heat as hard as March&rsquo;s, wcb-median 19.4 vs 17.4&nbsp;K, but its all-parcel
@@ -398,8 +398,12 @@
           SST&nbsp;EOF predicts duration at population level but places March ~69th pct with Late&nbsp;Feb edging it
           (survives a precursor test, fails Bonferroni); the one March-vs-Late&nbsp;Feb SST discriminator (a subpolar cool
           patch) is <em>wrong-signed</em>; globally March sat in a near-ubiquitous warm-ocean backdrop (Copernicus/C3S).
-          <em>Untested:</em> interannual ENSO. <span class="nb">eulerian_source_sst &middot; sst_moisture_source&nbsp;&sect;6
-          &middot; sst_patterns &middot; sst_precursor &middot; npac_cool_patch</span></div>
+          <strong>ENSO (now tested):</strong> March 2026 was <em>ENSO-neutral</em> (Ni&ntilde;o&nbsp;3.4 +0.19&nbsp;&deg;C,
+          67th pct) &mdash; so the warm deep-tropical source is an off-equatorial anomaly, <em>not</em> El&nbsp;Ni&ntilde;o;
+          ENSO does not predict heating (&rho;&nbsp;&asymp;&nbsp;&minus;0.03) but modestly predicts ridge <em>duration</em>
+          (&rho;&nbsp;=&nbsp;+0.35), a teleconnection March defied by setting its record while neutral. No ocean avenue is
+          a heating driver. <span class="nb">eulerian_source_sst(_deeptropical) &middot; enso_pathway &middot;
+          sst_moisture_source&nbsp;&sect;6&ndash;9 &middot; sst_patterns &middot; sst_precursor &middot; npac_cool_patch</span></div>
         </div>
       </div>
 
