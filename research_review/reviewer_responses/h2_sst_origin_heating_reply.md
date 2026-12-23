@@ -69,41 +69,38 @@ quadrant-matched ascent warming is a **clean null** — `dtheta_warm` raw ρ = +
 partialled on `min_lat` ρ = −0.25 (p = 0.25); the two moisture outcomes likewise null
 (`dq_pre_total` −0.21/−0.07; `dq_total` −0.13/+0.14).
 
-**(b) Cross-episode, all 48 ridge episodes.** Our earlier version (§10) answered this with a `min_lat`
-(deepest-latitude) **proxy**, because the trajectory integrator never saved SST. The reviewer is right
-that a latitude proxy cannot see the interannual warm-water signal at fixed latitude, so we have now
-**closed that gap with actual ERA5 SST** (`scripts/eulerian_source_sst.py`, §7): for each episode, the
-detrended SST anomaly over the subtropical moisture-source region (three fixed source boxes plus an
-IVT-weighted footprint) vs 400-hPa inflow heating.
+**(b) Cross-episode, all 48 ridge episodes — now tested two ways with actual SST.** Our earlier
+version (§10) used a `min_lat` (deepest-latitude) **proxy**, because the integrator never saved SST;
+you are right that a latitude proxy cannot see the interannual warm-water signal. We have since run
+the test with actual ERA5 SST over fixed source footprints — first for the **subtropical staging
+region** (`eulerian_source_sst.py`, §7), and then, after fetching the ERA5 SST band south to −5 °N
+for all 36 years, for the **deep-tropical origin region (0–15 °N)** you actually asked about
+(`eulerian_source_sst_deeptropical.py`, §8).
 
-- **For the greatest-ascent (WCB-like) parcels you specified, source-region SST does not predict
-  heating:** **|ρ| < 0.1** across the three fixed subtropical boxes (all p > 0.6), and
-  **+0.15 to +0.19** detrended (+0.23 in the trend-in flavour) for the IVT-weighted footprint (not
-  significant). This reproduces, with real SST, the proxy null (§10: ρ = −0.18, p = 0.22) — using
-  actual SST does not rescue the hypothesis on the conditioned metric.
-- **Scope note — deep-tropical vs subtropical SST.** This cross-episode test necessarily samples
-  *subtropical-corridor* SST: the historical SST files floor at 15 °N and no pre-1990 deep-tropical
-  SST climatology exists. The greatest-ascent parcels' low-level moisture legs, by contrast, are
-  largely *deep-tropical* (66% of March's p > 700 hPa steps are south of 15 °N). So the deep-tropical
-  **origin** SST you asked about is the one tested *within-episode* in (a) above — where coverage is
-  extended to −5 °N (n = 23) and the result is still a clean null — while only the *cross-episode*
-  leg falls back to the subtropical proxy. Both return null/unremarkable, and the Late Feb
-  counterexample sources *deeper* (warmer by geography) yet has near-median subtropical SST with the
-  highest heating; we are not substituting a subtropical box for the deep-tropical question.
-- **One honest qualification in your favour.** An *all-parcel-mean* heating metric does show a weak
-  positive relationship — ρ = **+0.25 (p = 0.09)** detrended (primary box), reaching nominal
-  significance only in the trend-in (raw) flavour (**+0.29, p = 0.046**). It does **not** robustly
-  survive controls for ridge strength / duration / season (partial-r p = 0.05–0.18), it is one
-  nominally-significant cell among ~27 correlations, and it flips sign under the more physical
-  IVT-weighted footprint. So there is a *hint* — consistent with your thermodynamics, warmer source
-  water associated with somewhat more mean warming across the whole inflow — but it acts on the
-  breadth of warming across all parcels, not on the intensity of the strongest ascent, and it is too
-  weak and definition-sensitive to call a result.
-- **It does not explain March.** March 2026's source-region SST is **unremarkable (+0.23 °C, 79th
-  percentile)**, not an extreme. And the decisive counterexample survives with actual SST:
-  **Late Feb 2026 has near-median source SST (+0.04 °C, 60th percentile) yet the highest inflow
-  heating of the 2026 cases** — and separately sources *deeper* than March (min_lat ≈ 5.5–7.3 °N vs
-  11 °N) while barely heating. Warmer/deeper source water is neither necessary nor discriminating.
+- **Subtropical staging SST — null for the greatest-ascent parcels.** **|ρ| < 0.1** across three
+  fixed boxes (all p > 0.6); **+0.15 to +0.19** (IVT-weighted; +0.23 trend-in), none significant;
+  reproducing the proxy null (§10: ρ = −0.18) with real SST. An *all-parcel-mean* metric shows one
+  weak, non-robust positive cell (ρ = +0.25, p = 0.09; significant only trend-in; fails
+  ridge-strength/season controls; 1 of ~27 correlations; flips sign under the IVT footprint) — a hint
+  consistent with your thermodynamics, not a result.
+- **Deep-tropical origin SST (your exact question) — a cleaner null.** Over the 0–15 °N band where the
+  greatest-ascent parcels' low-level legs actually sit (66% of March's p > 700 hPa steps are south of
+  15 °N), SST does **not** predict heating on any metric: greatest-ascent ρ = +0.05 to +0.15 (all
+  p > 0.3), all-parcel ρ = −0.06 to +0.09 (all n.s.). Crucially, **the weak subtropical all-parcel
+  hint vanishes here** (ρ = −0.02) — it was a subtropical-corridor artefact, not a deep-tropical-origin
+  signal. (This supersedes the earlier within-March-only, n = 23 deep-tropical test; it is now a full
+  48-episode result.)
+- **Where you are right: March *did* source anomalously warm deep-tropical water.** Its 0–15 °N source
+  SST is **+0.66 to +0.83 °C — the 98th–100th percentile** of the 48 episodes (vs a merely 79th-pct
+  *subtropical* value), genuinely anomalous rather than "27 °C by geography," and plausibly ENSO-linked.
+  So your ">26 °C / warm origin" reading is literally correct *for March*. But it is **non-causal**:
+  across the 48 there is no SST→heating relationship, and **Late Feb 2026 is also warm-sourced
+  (81st–92nd pct) yet its ridge barely warms**.
+- **The Late Feb counterexample, by the right metric.** Late Feb's *greatest-ascent* parcels heat as
+  strongly as March's (wcb-median Δθ **19.4 vs 17.4 K**) despite warm-but-unexceptional source SST — a
+  clean counterexample on your conditioned metric — even though its *ridge* barely warms overall
+  (all-parcel mean Δθ **1.3 vs March's 18.1 K**) because far fewer of its parcels ascend (frac_WCB 0.36
+  vs 0.92). Either way, warm source water does not buy the warming.
 
 March's heating instead comes from **near-universal deep ascent** (frac_WCB ≈ 0.92, vs ≈ 0.36 for
 Late Feb), i.e. the fraction of the inflow that undergoes precipitating ascent — not a warm origin.
@@ -117,21 +114,27 @@ greatest-ascent seeds, only 0.50 exceed 26 °C). The block is descriptive: SST i
 parcel is deepest-tropical, where SST ≈ 27 °C by geography, so "> 26 °C" largely restates "these
 parcels go deep-tropical." **Across the population it does not generalise** — March's mean origin
 latitude (11.0 °N) is deeper than 47 of 48 historical episodes, so a > 26 °C origin is a property of
-this one warm case, not of the 48.
+this one warm case, not of the 48. And consistent with (b), March's deep-tropical source was not
+merely > 26 °C by geography but **anomalously warm for the season** (98th–100th percentile of the 48) —
+a genuine feature of this case, which (b) nonetheless shows did not drive the heating.
 
 ---
 
 ## Net
 
 The thermodynamics you invoke is confirmed (heating ∝ ascent/condensation), and we have now tested
-origin SST with **actual SST rather than a latitude proxy**, both within March-20 and across all 48
-episodes. On the greatest-ascent parcels you specified it is a null; the only positive signal is a
-weak, non-robust, trend-dependent hint in the *all-parcel-mean* heating that does not survive controls
-and does not distinguish March. March's own source SST is unremarkable, and the one 2026 case that
-sources warmer/deeper (Late Feb) produces none of the warming. We therefore read source-region SST as
-a **passenger / at most a minor modulator** of the March-2026 inflow heating, with the heating
-controlled by deep ascent. The one remaining untested avenue is the interannual ENSO pathway, which we
-flag as out of current scope.
+origin SST with **actual SST rather than a latitude proxy** — within March-20, and across all 48
+episodes for *both* the subtropical staging region and the **deep-tropical (0–15 °N) origin region you
+asked about**. On the greatest-ascent parcels you specified it is a null in every case; the only
+positive signal — a weak, non-robust all-parcel hint in the subtropical test — **vanishes** when the
+actual deep-tropical origin SST is used. We concede the premise where it holds: **March did source
+anomalously warm deep-tropical water (98th–100th pct)** — your ">26 °C" intuition is correct for this
+case. But it is **non-causal**: the 48-episode relationship is flat, and Late Feb 2026 is also
+warm-sourced yet its ridge barely warms. We therefore read origin SST as a **passenger** of the
+March-2026 inflow heating, with the heating controlled by the *fraction* of inflow that undergoes deep
+ascent (frac_WCB 0.92 vs 0.36). The one remaining avenue is the interannual ENSO pathway — to which
+March's anomalously warm deep-tropical source plausibly belongs — flagged as out of current scope.
 
-**Figure:** `research_review/eulerian_source_sst_n48.png` (left: greatest-ascent parcels, ρ = −0.02;
-right: all-parcel mean, ρ = +0.25, with March and Late Feb marked).
+**Figures:** `research_review/eulerian_source_sst_n48.png` (subtropical staging SST) and
+`research_review/eulerian_source_sst_deeptropical_n48.png` (deep-tropical origin SST — the reviewer's
+exact question; both panels flat, March at the warm extreme, Late Feb warm-sourced yet low-heating).
