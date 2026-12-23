@@ -77,10 +77,19 @@ detrended SST anomaly over the subtropical moisture-source region (three fixed s
 IVT-weighted footprint) vs 400-hPa inflow heating.
 
 - **For the greatest-ascent (WCB-like) parcels you specified, source-region SST does not predict
-  heating:** ρ = **−0.02 to +0.07** across the three fixed subtropical boxes (all p > 0.6), and
-  **+0.15 to +0.23** for the IVT-weighted footprint (not significant). This reproduces, with real SST,
-  the proxy null (§10: ρ = −0.18, p = 0.22) — using actual SST does not rescue the hypothesis on the
-  conditioned metric.
+  heating:** **|ρ| < 0.1** across the three fixed subtropical boxes (all p > 0.6), and
+  **+0.15 to +0.19** detrended (+0.23 in the trend-in flavour) for the IVT-weighted footprint (not
+  significant). This reproduces, with real SST, the proxy null (§10: ρ = −0.18, p = 0.22) — using
+  actual SST does not rescue the hypothesis on the conditioned metric.
+- **Scope note — deep-tropical vs subtropical SST.** This cross-episode test necessarily samples
+  *subtropical-corridor* SST: the historical SST files floor at 15 °N and no pre-1990 deep-tropical
+  SST climatology exists. The greatest-ascent parcels' low-level moisture legs, by contrast, are
+  largely *deep-tropical* (66% of March's p > 700 hPa steps are south of 15 °N). So the deep-tropical
+  **origin** SST you asked about is the one tested *within-episode* in (a) above — where coverage is
+  extended to −5 °N (n = 23) and the result is still a clean null — while only the *cross-episode*
+  leg falls back to the subtropical proxy. Both return null/unremarkable, and the Late Feb
+  counterexample sources *deeper* (warmer by geography) yet has near-median subtropical SST with the
+  highest heating; we are not substituting a subtropical box for the deep-tropical question.
 - **One honest qualification in your favour.** An *all-parcel-mean* heating metric does show a weak
   positive relationship — ρ = **+0.25 (p = 0.09)** detrended (primary box), reaching nominal
   significance only in the trend-in (raw) flavour (**+0.29, p = 0.046**). It does **not** robustly
