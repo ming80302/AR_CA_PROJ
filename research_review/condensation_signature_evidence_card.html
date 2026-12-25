@@ -334,6 +334,11 @@
           <td>75-seed AR dose-response: AR-coincidence vs warming, boundary-layer confound</td>
           <td><span class="res">400 hPa only</span></td>
         </tr>
+        <tr>
+          <td><span class="nb">origin_thetae_clean_test.py</span> <span style="color:var(--faint)">&rarr; <span class="nb">origin_thetae_clean_test_n48.csv</span></span></td>
+          <td>Absolute origin &theta;<sub>e</sub> (MSE) vs ridge warmth &theta;<sub>400</sub>: premise, ceiling-leak compensation, clean 2026 comparison</td>
+          <td><span class="res">premise &minus;0.45; leak &minus;0.70</span></td>
+        </tr>
       </tbody>
     </table>
     </div>
@@ -390,6 +395,14 @@
       <div class="cav">
         <div class="m">Which process</div>
         <div>Condensation is <em>consistent with</em> the warming and carries an independent signal <strong>only at 400&nbsp;hPa</strong>. But <strong>boundary-layer residence</strong> (low-level descent) predicts warming even more strongly (&rho;=0.78&ndash;0.81) and is collinear with AR exposure; controlling for it, AR&rsquo;s partial drops to 0.41 (n=38) / 0.14 (n=75). The specific diabatic process (condensation vs surface-flux boundary-layer warming vs a mix) is <strong>not pinned</strong>.</div>
+      </div>
+      <div class="cav">
+        <div class="m">SST is upstream of the gate</div>
+        <div>Origin SST is a <strong>passenger</strong>, not the driver: heating is rate-limited by the <em>ascent fraction</em> (a dynamical gate), not by the ocean&rsquo;s warmth. Leg by leg across 48 episodes (<span class="mono inl">sst_frac_wcb_mediation.py</span>): warmer <strong>subtropical</strong> staging SST does predict more ascent (central_deep&nbsp;&rarr;&nbsp;<span class="mono inl">frac_WCB</span> &rho;=+0.36, &rarr;+0.43 under controls), and ascent predicts all-parcel heating (&rho;=+0.84) &mdash; but the pathway <strong>does not operate in March</strong>: its anomalous warmth is <em>deep-tropical</em> (where SST&rarr;ascent is null, &rho;&asymp;&minus;0.14), and in the subtropical box that <em>does</em> gate ascent March is anomalously <strong>cold (12th pct)</strong> yet lifted 92&#37; of its inflow. Net of ascent, SST adds nothing (direct &rho;=&minus;0.11 n.s.; joint &beta;: frac_WCB +0.86 vs SST &minus;0.06). Heating closes on the water actually <strong>condensed</strong> (<em class="var">dq</em>&rarr;&Delta;&theta; &rho;&asymp;&minus;0.5), one step downstream of SST.</div>
+      </div>
+      <div class="cav">
+        <div class="m">Origin MSE: premise right, ceiling leaks</div>
+        <div>The better-posed <strong>origin moist-static-energy (&theta;<sub>e</sub>)</strong> variable &mdash; higher at low latitude, in the free troposphere too, not just at the surface &mdash; is also a <strong>passenger</strong>. The premise holds: &rho;(origin latitude, origin&nbsp;&theta;<sub>e</sub>) = <strong>&minus;0.45</strong>. But the ceiling <em>leaks</em>: moist-entropy loss en route compensates the origin spread (&rho;(origin&nbsp;&theta;<sub>e</sub>, &Delta;&theta;<sub>e</sub>) = <strong>&minus;0.70</strong>), collapsing a 24&nbsp;K origin&nbsp;&theta;<sub>e</sub> range into 12&nbsp;K at the ridge. Clean 2026: the <strong>warmer</strong> March ridge (&theta;<sub>400</sub>=327&nbsp;K) had the <strong>lower</strong> origin&nbsp;&theta;<sub>e</sub> (322 vs Late&nbsp;Feb&rsquo;s 331&nbsp;K), reaching it by <em>gaining</em> &theta;<sub>e</sub> on ascent (+7.5&nbsp;K) where Late&nbsp;Feb lost it (&minus;5.0&nbsp;K). Discriminator is the <em>realization</em> (ascent + the sign of &Delta;&theta;<sub>e</sub>), not the origin level. <span class="mono inl">origin_thetae_clean_test.py</span> (reconstruction validated against the 2026 path cache).</div>
       </div>
       <div class="cav">
         <div class="m">AR: onset-weighted, strength untested</div>

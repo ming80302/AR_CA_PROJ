@@ -14,6 +14,7 @@
 - `scripts/frac_asc_dynamical_composite.py` → `research_review/frac_asc_dynamical_composite.png` (high- vs low-frac_asc Z300/jet/PV composite); `scripts/frac_asc_composite_fieldsig.py` → `research_review/frac_asc_composite_fieldsig.csv` (1000-reshuffle field-significance)
 - `scripts/lagrangian_pv_forcing.py` → `research_review/lagrangian_pv_forcing_n48.{csv,png}` (upper-level PV′ sampled along each parcel's ascent)
 - `scripts/lagrangian_pv_forcing_upstream.py` → `research_review/lagrangian_pv_forcing_upstream_n48.{csv,png}` (PV′ sampled upstream/west of each parcel — forcing-side refinement, null)
+- `scripts/origin_thetae_clean_test.py` → `research_review/origin_thetae_clean_test_n48.{csv,png}` **(added 2026-12-24)** — absolute origin θ_e (moist static energy) vs absolute ridge warmth θ_400, the follow-up test for the "origin latitude / initial MSE" comment; reconstructs origin θ_e from the cached Δθ_e + arrival sampling, validated against the 2026 path cache (`kinematic_entry_2026_paths.csv`)
 
 **Every number below traces to a printed cell output or to the cached summaries**
 `population_trajectory_summary_n48.csv` / `eulerian_source_sst_n48.csv` /
@@ -276,6 +277,80 @@ a genuine feature of this case, which (b) nonetheless shows did not drive the he
 
 ---
 
+## Follow-up (2026-12-24): "origin *latitude* may matter via initial MSE, even without a boundary-layer origin"
+
+> I understand the issue with sea surface temperature. I do think the origin latitude may make a
+> difference just because the initial moist static energy is higher at lower latitudes on average,
+> even if the parcel does not originate in the boundary layer.
+
+This is a sharper and better-posed variable than SST, and we had **not** tested it. Two distinctions
+make it a genuinely separate question from everything above:
+
+1. **It is about moist static energy (MSE ≈ θ_e), not SST.** MSE declines poleward *in the free
+   troposphere*, not only at the surface — so a parcel entering at 11 °N / 700 hPa can carry more MSE
+   than one at 30 °N / 700 hPa with **no boundary-layer contact**. Our §1 finding that parcels
+   originate at a median 734 hPa (14/38 never touch the low levels) is exactly why SST is the wrong
+   proxy and MSE is the right one. You are correct on this.
+2. **It targets the *absolute* ridge warmth θ_400, not the diabatic increment Δθ.** Everything in
+   §1–§5 above tested Δθ (the heating increment) or Δq. Your argument is about the *level*:
+   θ_400 = θ_origin + Δθ, with a ceiling θ_400 ≲ θ_e,origin for ascent + rainout. Testing Δθ cannot
+   see this — a warmer origin even gives a *smaller* Δθ for the same θ_400. So the §1–§5 nulls do not
+   address it.
+
+We built the clean test (`origin_thetae_clean_test.py`, Fig. 9). We sample the absolute arrival state
+(T, q) at each 400-hPa seed from the same field files the trajectories were integrated from, then
+reconstruct, per parcel,
+
+&nbsp;&nbsp;&nbsp;&nbsp;θ_400 = θ(arrival) &nbsp;&nbsp;|&nbsp;&nbsp; θ_e,origin = θ_e(arrival) − Δθ_e &nbsp;&nbsp;|&nbsp;&nbsp; θ_origin = θ_400 − Δθ
+
+using the cached along-trajectory changes (Δθ, Δθ_e), with the notebook's own constants
+(κ = 0.2854, simplified θ_e). The reconstruction is **validated**: for the two 2026 cases it
+reproduces the independent trajectory-path cache (`kinematic_entry_2026_paths.csv`) to the decimal
+(origin θ_e: March 322.1 K, Late Feb 330.7 K). Four results, in order:
+
+**(a) Your premise is right (clean).** Deeper (lower-latitude) origin → higher absolute origin θ_e:
+**ρ(origin latitude, origin θ_e) = −0.45** (p = 0.001, n = 48; −0.35 on the greatest-ascent subset).
+Low-latitude inflow genuinely carries more moist static energy, free-tropospheric or not.
+
+**(b) But the direct origin-θ_e → θ_400 correlation is circular — we flag it, we do not use it.**
+It looks strong (ρ = +0.53 to +0.59) and even "survives" controls, but it is an artefact: origin θ_e
+is reconstructed as θ_e(arrival) − Δθ_e, and θ_e(arrival) ≈ θ_400 (water vapour is negligible at
+400 hPa). Since Δθ_e is nearly independent of θ_400 (ρ = +0.10, n.s.), correlating θ_400 against
+(θ_400 − Δθ_e) is positive **by construction**. A truly independent origin θ_e needs the pending
+re-integration that re-saves origin position — but, as (c)–(d) show, we do not need it to answer you.
+
+**(c) The real, non-circular finding: the ceiling *leaks*.**
+**ρ(origin θ_e, Δθ_e en route) = −0.70** (p < 0.001) — strong compensation: high-θ_e origins **lose**
+moist entropy on the way to the ridge, low-θ_e origins **gain** it. This collapses a 24 K spread in
+episode-mean origin θ_e into a 12 K spread in arrival θ_400. θ_e is strongly non-conserved (consistent
+with the active-residence moist-entropy loss reported elsewhere in H2), so **a warm origin does not
+deliver a proportionally warm ridge.** Correspondingly, none of the clean predictors sets θ_400 in a
+simple monotone way: Δθ (increment) +0.18 (n.s.), origin latitude −0.25 (p = 0.09), frac_asc −0.29
+(p = 0.04, weakly *negative*). Absolute ridge warmth is a tightly-constrained property of the ridge,
+not an inheritance from the origin air mass.
+
+**(d) The decider — the two 2026 cases, fully clean (origin θ_e read at the true trajectory origin):**
+
+| | origin θ_e | → ridge θ_400 | Δθ_e en route |
+|---|---|---|---|
+| **March 2026** | 322.1 K (*lower*) | **327.0 K (*warmer*)** | **+7.5 K (gains)** |
+| Late Feb 2026 | 330.7 K (*higher*) | 323.9 K (*cooler*) | −5.0 K (loses) |
+
+The **warmer** ridge (March) had the **lower** origin θ_e. March built the hottest ridge from a
+merely-median origin by *gaining* moist entropy on ascent; Late Feb started hotter and lost it. So the
+discriminator is the **sign of the θ_e change on ascent**, not the origin level — the same
+ascent/diabatic signature the rest of H2 identifies, now shown with *absolute* θ_e.
+
+**Net of the follow-up.** Your premise is correct and better-posed than SST — low-latitude inflow does
+carry higher MSE, aloft as well as at the surface. But the ceiling it sets is **loose**: moist-entropy
+loss en route compensates the origin spread (ρ = −0.70), so origin θ_e does not set ridge warmth, and
+the exceptional case (March) reached its warmth from an unexceptional origin by ascent. We therefore
+read origin θ_e, like origin SST, as a **passenger** — with the honest refinement that the *premise*
+(low-latitude → higher initial MSE) is real, whereas it is the *realization* (ascent + the sign of the
+moist-entropy change on it), not the origin level, that distinguishes the warm ridges.
+
+---
+
 ## Net
 
 The thermodynamics you invoke is confirmed — but the physical control sits one step past the ocean.
@@ -318,6 +393,16 @@ apparent ocean↔circulation link (subtropical SST ↔ ascent fraction) proves t
 it holds for the heating-defined fraction (+0.36) but vanishes for a kinematic ascent fraction (+0.006,
 n.s.) — so SST does not even force the ascent, and no ocean avenue makes origin SST the driver of
 March's heating.
+
+The same verdict extends to the better-posed **origin-MSE (θ_e)** variable raised in the 2026-12-24
+follow-up (see the dedicated section above, Fig. 9): the *premise* is correct — low-latitude inflow
+carries higher moist static energy, aloft as well as at the surface (origin-latitude ↔ origin θ_e
+ρ = −0.45) — but the ceiling it sets is **loose**. Moist-entropy loss en route compensates the origin
+spread (origin θ_e ↔ Δθ_e ρ = −0.70), collapsing a 24 K origin-θ_e range into a 12 K ridge-θ_400 range,
+and the clean 2026 comparison is decisive: the **warmer** March ridge (θ_400 = 327 K) had the **lower**
+origin θ_e (322 vs Late Feb's 331 K), reaching its warmth by *gaining* θ_e on ascent (+7.5 K) where
+Late Feb lost it (−5.0 K). So origin θ_e, like origin SST, is a **passenger**; the discriminator is the
+realization — ascent and the sign of the moist-entropy change on it — not the origin level.
 
 *Statistical caveat (applies to every 48-episode p-value above).* The 48 episodes fall in only **29
 distinct winters** (1990/2012/2022 contribute 3 each; 13 years contribute 2), so they are **not
@@ -531,3 +616,26 @@ at-parcel = **−0.009** (p = 0.95), w15 → heating | at-parcel = **+0.006** (p
 forcing is **not recoverable as a parcel-local Lagrangian quantity** — it is a large-scale, displaced
 feature that only the **Eulerian composite (Fig. 7) cleanly isolates**. An honest null for the
 Lagrangian forcing metric.
+
+**Fig. 9 — Origin moist static energy (θ_e) vs ridge warmth: the premise holds but the ceiling leaks**
+(`origin_thetae_clean_test_n48.png`, `.csv`; n = 48 + the 2 2026 cases). The 2026-12-24 follow-up test.
+Left (A): origin latitude vs absolute origin θ_e — the reviewer's premise (low latitude → higher MSE,
+aloft included), ρ = −0.45. Right (B): origin θ_e vs the moist-entropy change Δθ_e en route — the
+compensation (ρ = −0.70) that makes the ceiling leak; March (star) gains θ_e from a median origin,
+Late Feb (diamond) loses it from the highest origin.
+
+![Origin theta_e premise and ceiling-leak](../origin_thetae_clean_test_n48.png)
+
+| test (n = 48 historical; Spearman ρ) | ρ | p | reading |
+|---|---|---|---|
+| origin latitude → origin θ_e | **−0.45** | 0.001 | premise HOLDS (low-lat → high MSE, aloft) |
+| origin θ_e → θ_400 (direct) | +0.59 | <0.001 | **circular** (origin θ_e ≈ θ_400 − Δθ_e); not evidence |
+| origin θ_e → Δθ_e en route | **−0.70** | <0.001 | ceiling LEAKS (strong compensation) |
+| Δθ (increment) → θ_400 | +0.18 | 0.23 | increment does not set ridge warmth |
+| frac_asc → θ_400 | −0.29 | 0.04 | weak, *negative* |
+| origin latitude → θ_400 | −0.25 | 0.09 | weak |
+
+2026 clean (path-cache, non-circular): March origin θ_e **322.1 K** → ridge θ_400 **327.0 K** (Δθ_e
+**+7.5 K**); Late Feb origin θ_e **330.7 K** → ridge θ_400 **323.9 K** (Δθ_e **−5.0 K**). The warmer
+ridge had the lower origin θ_e. Reconstruction validated: it reproduces these path-cache origin θ_e
+values to the decimal.
