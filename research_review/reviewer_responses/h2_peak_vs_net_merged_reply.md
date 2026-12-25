@@ -13,9 +13,10 @@ and that is exactly why the peak metric cannot do the work you hoped.**
 
 **1. Every ridge heats somewhere (premise confirmed).** 47 of 48 episodes show a positive
 peak-24h θ_e pulse (median 90 % of seeds positive). The net-negative values that prompted
-the comment are real — 46 of 48 episodes are net-negative — because the typical late-season
-CA ridge at 400 hPa is fed mostly by quasi-horizontal / subsiding upper-tropospheric air
-(mean ascending fraction 0.30), not warm-conveyor-belt ascent.
+the comment are real — 46 of 48 episodes are net-negative — because the typical persistent
+CA ridge (≥5-day, ≥1σ Z500 anomaly; 1990–2025 catalog, starts spanning Jan–Apr) at 400 hPa
+is fed mostly by quasi-horizontal / subsiding upper-tropospheric air (mean ascending
+fraction 0.30; only ~34 % of parcels warm-conveyor-belt-like), not boundary-layer moist ascent.
 
 **2. Because heating is universal, net→peak inflates *every* episode and March's rank
 *falls*:**
