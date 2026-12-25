@@ -167,6 +167,10 @@ ep = pp.groupby('case').apply(agg, include_groups=False).reset_index()
 # controls: frac_asc from the episode-means file
 km = pd.read_csv(RR / 'kinematic_entry_n48_episode_means.csv', dtype={'case': str})
 ep = ep.merge(km[['case', 'frac_asc']], on='case', how='left')
+# INDEPENDENT (Eulerian) ridge metrics -- peak_sanom / duration from the event catalog, computed
+# from gridded Z/T fields, sharing NO term with the parcel arrival state -> a non-circular target.
+_rid = pd.read_csv(RR / 'eulerian_source_sst_deeptropical_n48.csv', dtype={'case': str})
+ep = ep.merge(_rid[['case', 'peak_sanom', 'duration_days']], on='case', how='left')
 ep['month'] = ep.case.apply(lambda c: np.nan if c in CASE_2026 else int(c[4:6]))
 ep.to_csv(RR / 'origin_thetae_clean_test_n48.csv', index=False)
 
@@ -232,6 +236,19 @@ line(f'  Spread collapses: origin theta_e {hist.theta_e_origin_all.min():.0f}-{h
      f'arrival theta_400 {hist.theta_400_all.min():.0f}-{hist.theta_400_all.max():.0f}K '
      f'({hist.theta_400_all.max()-hist.theta_400_all.min():.0f}K range).')
 line('  So a high-theta_e origin does NOT deliver a proportionally warmer ridge.')
+
+line('\n(2b) THE CLEAN NON-CIRCULAR TEST -- origin theta_e vs an INDEPENDENT ridge metric.')
+line('   (peak_sanom = Eulerian ridge anomaly from the event catalog; shares no term with origin theta_e,')
+line('    so this is the test the arrival-anchored theta_400 version could not do cleanly.)')
+for tag, col in [('all-parcel', 'theta_e_origin_all'), ('greatest-ascent', 'theta_e_origin_wcb')]:
+    r, p, n = sr(col, 'peak_sanom')
+    rp, pp_, _ = partial_spear(hist, col, 'peak_sanom', 'frac_asc')
+    line(f'  origin theta_e [{tag:14s}] -> peak_sanom : rho = {r:+.2f} (p={p:.3f}, n={n})'
+         f'  | frac_asc -> {rp:+.2f} (p={pp_:.3f})')
+r, p, n = sr('min_lat', 'peak_sanom'); line(f'  origin latitude          -> peak_sanom : rho = {r:+.2f} (p={p:.3f}, n={n})')
+r, p, n = sr('theta_e_origin_all', 'duration_days'); line(f'  origin theta_e (all)     -> duration    : rho = {r:+.2f} (p={p:.3f}, n={n})')
+line('  VERDICT: NULL. Origin theta_e does not predict the ridge\'s independent strength/warmth ->')
+line('           the reviewer\'s consequence fails even with no circularity and no re-integration.')
 
 line('\n(3) CLEAN predictors of ABSOLUTE ridge warmth theta_400 (none is the origin ceiling):')
 for name, x, tgt in [('dtheta   (diabatic increment)', 'dtheta_all', 'theta_400_all'),

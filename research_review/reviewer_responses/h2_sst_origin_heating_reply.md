@@ -341,6 +341,19 @@ merely-median origin by *gaining* moist entropy on ascent; Late Feb started hott
 discriminator is the **sign of the θ_e change on ascent**, not the origin level — the same
 ascent/diabatic signature the rest of H2 identifies, now shown with *absolute* θ_e.
 
+**(e) The fully clean, non-circular cross-episode test — origin θ_e vs an *independent* ridge
+metric.** To sidestep the (b) circularity entirely we regressed origin θ_e against the catalog's
+**Eulerian `peak_sanom`** (the ridge's standardized Z/T anomaly, computed from gridded fields and
+sharing no term with the parcel arrival state). It is a **clean null**: origin θ_e → peak_sanom
+**ρ = +0.14** (all-parcel) / **+0.11** (greatest-ascent), both p > 0.35, and still null controlling
+frac_asc (+0.14 to +0.20); origin latitude → peak_sanom **ρ = +0.06** (p = 0.70); origin θ_e →
+event duration **ρ = −0.16** (n.s.). So how strong/warm the ridge became is **unrelated to the inflow's
+origin θ_e** — and, consistent with (d), March (the record ridge) sat at a **below-median** origin θ_e
+(35th pct) while Late Feb (weak ridge) sat at the **96th**. This is the test the arrival-anchored θ_400
+version could not do cleanly, and it needs **no re-integration**: a fresh integration reproduces the same
+origin θ_e (validated to the decimal) and cannot break the θ_400 ≈ origin θ_e + Δθ_e *budget identity* —
+the fix is an independent target, not a cleaner origin.
+
 **Net of the follow-up.** Your premise is correct and better-posed than SST — low-latitude inflow does
 carry higher MSE, aloft as well as at the surface. But the ceiling it sets is **loose**: moist-entropy
 loss en route compensates the origin spread (ρ = −0.70), so origin θ_e does not set ridge warmth, and
@@ -401,8 +414,10 @@ carries higher moist static energy, aloft as well as at the surface (origin-lati
 spread (origin θ_e ↔ Δθ_e ρ = −0.70), collapsing a 24 K origin-θ_e range into a 12 K ridge-θ_400 range,
 and the clean 2026 comparison is decisive: the **warmer** March ridge (θ_400 = 327 K) had the **lower**
 origin θ_e (322 vs Late Feb's 331 K), reaching its warmth by *gaining* θ_e on ascent (+7.5 K) where
-Late Feb lost it (−5.0 K). So origin θ_e, like origin SST, is a **passenger**; the discriminator is the
-realization — ascent and the sign of the moist-entropy change on it — not the origin level.
+Late Feb lost it (−5.0 K). The fully clean, non-circular cross-episode test confirms it: origin θ_e
+does **not** predict the ridge's independent Eulerian strength (`peak_sanom` ρ = +0.14, n.s.). So origin
+θ_e, like origin SST, is a **passenger**; the discriminator is the realization — ascent and the sign of
+the moist-entropy change on it — not the origin level.
 
 *Statistical caveat (applies to every 48-episode p-value above).* The 48 episodes fall in only **29
 distinct winters** (1990/2012/2022 contribute 3 each; 13 years contribute 2), so they are **not
@@ -631,6 +646,7 @@ Late Feb (diamond) loses it from the highest origin.
 | origin latitude → origin θ_e | **−0.45** | 0.001 | premise HOLDS (low-lat → high MSE, aloft) |
 | origin θ_e → θ_400 (direct) | +0.59 | <0.001 | **circular** (origin θ_e ≈ θ_400 − Δθ_e); not evidence |
 | origin θ_e → Δθ_e en route | **−0.70** | <0.001 | ceiling LEAKS (strong compensation) |
+| origin θ_e → peak_sanom (independent ridge metric) | **+0.14** | 0.36 | **clean null** — non-circular; reviewer's consequence fails |
 | Δθ (increment) → θ_400 | +0.18 | 0.23 | increment does not set ridge warmth |
 | frac_asc → θ_400 | −0.29 | 0.04 | weak, *negative* |
 | origin latitude → θ_400 | −0.25 | 0.09 | weak |
