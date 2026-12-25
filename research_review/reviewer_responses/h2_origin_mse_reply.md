@@ -33,6 +33,10 @@ premise holds there:
   **−0.70**: high-θₑ origins *lose* moist entropy en route (radiative cooling, mixing, rainout);
   low-θₑ origins gain it. A **24 K** origin spread collapses to a **12 K** ridge spread. **(Fig 1b.)**
 
+![Fig 1 — n=48 population. (a) Premise holds: lower origin latitude carries higher origin θₑ (ρ=−0.45). (b) Ceiling leaks: high-θₑ origins lose moist entropy en route (ρ=−0.70); March gains, Late Feb loses.](../origin_thetae_clean_test_n48.png)
+
+***Fig 1.*** *n=48 population. (a) Premise holds — lower origin latitude carries higher origin θₑ (ρ=−0.45). (b) Ceiling leaks — origin θₑ is strongly compensated en route (ρ=−0.70); March gains moist entropy, Late Feb loses it.*
+
 ## 3. The decider — now in *literal* MSE, not a proxy
 
 March 2026 (record ridge) vs the Late Feb 2026 non-event, per back-trajectory, with gz from exact
@@ -45,6 +49,10 @@ arrival). **(Fig 2.)**
 | **Late Feb** (free-trop, drier) | **257.2** | 250.6 | −4.8 (loses) | 1.2 (0.5 %) |
 
 kJ/kg; medians over 25 seeds each; Mann–Whitney p ≤ 0.004 for all three contrasts.
+
+![Fig 2 — 2026 literal-MSE decider. (a) The higher-MSE origin (Late Feb) builds the cooler ridge. (b) MSE is not conserved: March gains, Late Feb (free-trop, high-MSE) loses.](../mse_origin_2026_decider.png)
+
+***Fig 2.*** *2026 literal-MSE decider (per seed; stars = medians). (a) The reviewer's chain breaks — the higher-MSE origin (Late Feb) builds the cooler ridge. (b) The ceiling leaks — MSE is not conserved: March gains energy en route, the free-tropospheric high-MSE Late Feb origin loses it.*
 
 - The **higher-MSE origin (Late Feb) built the cooler ridge.** The gz term *widens* Late Feb's
   origin-MSE lead — it starts near ridge level (443 hPa), warm and high — yet that dry static
