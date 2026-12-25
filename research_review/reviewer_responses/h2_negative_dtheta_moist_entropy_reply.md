@@ -318,3 +318,67 @@ path-error caveat as Update 1 applies to the ascent θ_e reading.)
 **Figure:**
 
 ![Ascent moist-entropy change vs. origin latitude, 48 historical episodes + 2026](../kinematic_entry_ascent_thetae_vs_origin_n48.png)
+
+---
+
+## Update 3 (2026-12-24): the reviewer's "report the *peak* heating, not the *net*" — tested, and it does **not** strengthen March
+
+The reviewer's sharpest alternative was that a *net* path-integrated θ_e is the wrong statistic: any
+cooling leg drags it negative, so the physically meaningful quantity is the **maximum diabatic heating
+over any 24-h window** along the path, and *every* ridge-ending trajectory should show one somewhere en
+route. We implemented this literally (`scripts/peak_24h_thetae_n48.py`), on the **same** Section-10
+integrator and the same 48 historical episodes + the 2026 pair (400 hPa, 25 seeds; θ_e **primary** —
+θ rises in any latent-heating ascent, so peak-dθ is near-trivial — and a dry-kinematic **noise-floor
+null**, the max 24-h θ_e jump over windows lying entirely in *non-ascending* steps). Net θ_e per
+episode reproduces `kinematic_entry_n48_split.csv` to <10⁻³ K (validation gate passed).
+
+**The premise holds — and that is exactly why it does not discriminate.** 47 of 48 episodes have a
+positive seed-median peak-24h θ_e pulse (median 90 % of seeds positive); the reviewer is right that
+*every* ridge experiences a heating pulse somewhere. But the population net θ_e is negative for all but
+2/48 (median −3.8 K), so swapping net→peak **inflates every episode**, not just March — and March's
+rank *falls*:
+
+| statistic | March | rank / 49 | strongest historical |
+|---|---|---|---|
+| **net θ_e** (whole path) | **+7.28 K** | **1** | 2015-02-11 +5.23 |
+| peak-24h θ_e (full path, reviewer-literal) | +7.34 K | **2** | 2015-02-11 **+9.73** |
+| peak-24h θ_e (length-matched, final 5 d / equal #windows) | +5.26 K | **7** | 1990-03-19 +15.0 |
+
+**Why the peak metric demotes March, and why that vindicates reporting the net.** The length-matched
+leaders are noise, not physics: 1990-03-19 (+15.0 K) and 2003-01-02 (+12.1 K) each retain only **n=3**
+seeds and both have **net-negative** θ_e (−2.6, −1.6 K) — a single large isolated window buried inside a
+net-cooling path, which is precisely the artifact the net statistic was guarding against. So the
+reviewer's concern cuts both ways: net under-counts a heating pulse followed by cooling, but peak
+*over*-counts a cooling path with one noisy spike. March is the one episode that is rank-1 on **net**
+*because* its warming is coherent — a run of same-signed windows, not one spike.
+
+**The one robust competitor is the already-known runner-up.** 2015-02-11 is rank-1 on the full-path
+peak (+9.73 K), rank-3 length-matched (+10.0 K, n=15 retained — not a 3-seed fluke), **and** the #2 net
+episode (+5.23 K). It is the same 2015-02-11 flagged by the outlier-permutation and ridge-thermal
+checks, and the same "Feb 2015" whose *ascent* gains more θ_e than March from a shallower origin in
+Update 2. The peak metric re-identifies it independently — consistent, not a new finding.
+
+**Noise-floor caution.** March's per-seed peak clears the dry-kinematic null in only **68 %** of seeds
+(Late Feb 84 %, 2015-02-11 64 %), so on dry-kinematic paths a non-trivial share of even March's peak
+windows are not distinguishable from cross-gradient interpolation error — the same single-point-of-
+failure caveat (no independent/isentropic trajectory cross-check) carries through unchanged.
+
+**Net.** Re-specifying the diagnostic from net to peak diabatic heating confirms the reviewer's premise
+(all ridges heat somewhere) but **relocates** March's distinctiveness rather than amplifying it: March
+is rank-1 on the **coherent net** θ_e gain, not on any single peak pulse (rank 2 full / 7 length-
+matched). This reinforces the outlier-permutation conclusion — March's exceptionalism lives in
+**collectively-timed, coherent** warming, not in peak magnitude — instead of overturning it.
+
+Outputs: `research_review/peak24h_thetae_n48_{perseed,episode}.csv`. Script: `scripts/peak_24h_thetae_n48.py`.
+
+### Provenance of each number (Update 3)
+
+| Claim | Source |
+|---|---|
+| 47/48 episodes seed-median peak θ_e > 0; median frac-of-seeds-positive = 0.90 | `peak24h_thetae_n48_episode.csv` `peak_the_full_med`, `frac_seed_pos_peak` |
+| population net θ_e median −3.8 K; only 2/48 net-positive | `peak24h_thetae_n48_episode.csv` `net_the_med` |
+| March net θ_e +7.28 rank 1/49; full peak +7.34 rank 2/49; length-matched +5.26 rank 7/49 | `peak24h_thetae_n48_episode.csv` ranks over 48 hist + march_day5 |
+| LM leaders 1990-03-19 +15.0 (n=3, net −2.6), 2003-01-02 +12.1 (n=3, net −1.6) | `peak24h_thetae_n48_episode.csv` `peak_the_lm_med`, `n_retained_lm`, `net_the_med` |
+| 2015-02-11: full peak +9.73 (rank 1), LM +10.0 (rank 3, n=15), net +5.23 (rank 2) | `peak24h_thetae_n48_episode.csv` |
+| clears-null fraction: March 0.68, Late Feb 0.84, 2015-02-11 0.64 | `peak24h_thetae_n48_episode.csv` `frac_seed_peak_gt_null` |
+| net θ_e reproduces `kinematic_entry_n48_split.csv` to <10⁻³ K | `peak_24h_thetae_n48.py` validation gate (stdout) |
