@@ -1,0 +1,31 @@
+#!/bin/bash -l
+### Ming Ge / Claude, Dec 2026
+### FORWARD in-ridge residence fields for the 48 historical ridging episodes
+### (east-extended domain, forward window from day5). One array index per episode.
+### Same 200GB/8cpu provisioning as job_array_get_analog_trajectory_fields.pbs --
+### worker RSS during the pre-subset global-grid read is ~17-20GB/worker regardless
+### of window length; the east-extended domain (lon 180-300 vs 140-250) is wider but
+### still a regional subset, so per-worker memory is comparable. Keep the proven
+### provisioning rather than risk a silent OOM.
+###
+### NOT YET SUBMITTED -- needs approval. The 2026 pair is already done from the
+### existing wide 2026 file (scripts/forward_inridge_residence_2026.py).
+
+#PBS -N get_forward_residence_fields
+#PBS -A P66770001
+#PBS -l select=1:ncpus=8:mem=200GB
+#PBS -l walltime=02:00:00
+#PBS -q casper
+#PBS -J 1-48
+#PBS -j oe
+#PBS -o /glade/derecho/scratch/mingge/logs/get_forward_residence_fields_^array_index^.log
+
+export TMPDIR=/glade/derecho/scratch/$USER/temp
+mkdir -p $TMPDIR
+mkdir -p /glade/derecho/scratch/mingge/logs
+
+source /glade/u/home/mingge/miniforge3/etc/profile.d/conda.sh
+conda activate /glade/work/mingge/conda-envs/claude_test
+
+exe=/glade/u/home/mingge/ERA5/AR_CA_PROJ/scripts/get_forward_residence_fields.py
+python $exe $PBS_ARRAY_INDEX

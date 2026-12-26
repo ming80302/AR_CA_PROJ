@@ -183,10 +183,13 @@ them separately avoids an apparent contradiction between point 2 and the Update:
    can be post-onset). What the population split adds is that *where* the input sits is general, but its
    **sign** is not: the typical episode *loses* θ_e before entry (mean approach −2.68 K), whereas March
    *gains* it.
-3. *Radiative cooling occurs after parcels reach the ridge* — **untested.** These ridge-seeded
-   back-trajectories end at arrival, so the post-arrival in-ridge phase is forward of the seed time and
-   is not sampled; the sampled net-negative dθ is therefore a *pre-arrival* property, and the in-ridge
-   cooling clause can neither be confirmed nor refuted here (needs forward integration past day-5).
+3. *Radiative cooling occurs after parcels reach the ridge* — **now tested, and CONFIRMED (Update 4).**
+   The original back-trajectories end at arrival, so this clause was unsampled here. **Update 4** closes
+   it with *forward* trajectories seeded at ridge arrival: in-ridge residence loses θ_e in **48/48**
+   historical episodes (median −1.35 K day⁻¹) and in March 2026 (−2.13 K day⁻¹) — the reviewer's
+   radiative/subsident cooling-after-arrival is real and **universal**. It does not, however, become a
+   *discriminator* (every ridge cools in residence; 0/48 gain), so it complements rather than displaces
+   the ascent-leg result.
 
 The moist-entropy framing the reviewer recommended is what makes this legible — historical ridge
 residence *loses* moist entropy even while sensible temperature rises (mechanism unattributed), and
@@ -202,15 +205,15 @@ against the strongest θ_e-gainer and against the deepest in-domain episodes —
 well-sampled ~11 °N origin (21/25 seeds complete). The headline is the conjunction, not either leg
 alone.
 
-**One part of the reviewer's picture remains untested — and is the natural next step.** The reviewer
-attributed the negative values to radiative cooling *after* parcels reach the ridge. Our diagnostic
-cannot speak to that: these are *backward* trajectories seeded at the ridge, so they end at arrival and
-the sampled net-negative dθ is entirely a *pre-arrival* (approach-phase) property — meaning the
-reviewer's in-ridge-cooling explanation does **not** account for *these* negatives, and the in-ridge
-phase itself is simply not in the sample. Closing that half needs **forward** trajectories seeded at
-ridge arrival and integrated through the residence window, which would directly test for (and quantify,
-in θ_e) in-ridge radiative cooling and complete the two-sided heating-before / cooling-after picture the
-reviewer sketched. We flag it as the next analysis rather than leave it implicit.
+**The reviewer's two-sided picture is now complete (Update 4).** The reviewer attributed the negative
+values to radiative cooling *after* parcels reach the ridge. The *backward* diagnostic could not speak
+to that — seeded at the ridge, it ends at arrival, so its net-negative dθ is entirely a *pre-arrival*
+(approach-phase) property, and the in-ridge phase was simply not in the sample. We closed that half with
+**forward** trajectories seeded at ridge arrival and integrated through the residence window (Update 4):
+in-ridge residence does cool in θ_e, universally (48/48 historical, median −1.35 K day⁻¹; March −2.13),
+confirming the reviewer's attribution for the *post-arrival* phase. The complete two-sided picture is
+therefore: diabatic input (sign-variable, March-distinctive) *before* entry → radiative/subsident
+cooling (ubiquitous, non-discriminating) *after* arrival.
 
 ---
 
@@ -382,3 +385,67 @@ Outputs: `research_review/peak24h_thetae_n48_{perseed,episode}.csv`. Script: `sc
 | 2015-02-11: full peak +9.73 (rank 1), LM +10.0 (rank 3, n=15), net +5.23 (rank 2) | `peak24h_thetae_n48_episode.csv` |
 | clears-null fraction: March 0.68, Late Feb 0.84, 2015-02-11 0.64 | `peak24h_thetae_n48_episode.csv` `frac_seed_peak_gt_null` |
 | net θ_e reproduces `kinematic_entry_n48_split.csv` to <10⁻³ K | `peak_24h_thetae_n48.py` validation gate (stdout) |
+
+---
+
+## Update 4 (2026-12-25): the in-ridge cooling clause, closed with forward trajectories
+
+This closes clause 3 above — the one part of the reviewer's picture the backward diagnostic structurally
+could not reach. We seeded the **same** day-5 400-hPa CA ridge-box parcels (the ridge-*arrival* air) and
+integrated them **forward** through the residence window, carrying θ, θ_e and literal MSE (= cₚT + gz +
+L_vq, gz from cumulative hydrostatic integration along each path). The forward integrator is the §10
+backward integrator with the time step sign flipped; the leg split is the same `w_mid < −0.05 Pa s⁻¹`
+ascent convention.
+
+**The 2026 pair** (from the existing wide 2026 field file, no new fetch): March's in-ridge residence
+loses θ_e at **−2.1 K day⁻¹** (all 25 seeds cooling; 80 % of the time non-ascending; parcels descend
+400 → ~770 hPa, so this is subsidence **plus** radiative, not pure radiation), and MSE at −1.7 kJ kg⁻¹
+day⁻¹. This is exactly the sign the reviewer predicted for the post-arrival phase. Over the 16 % of seeds
+that survive the full 10 days, θ_e falls ~16 K and MSE ~13 kJ kg⁻¹ monotonically.
+
+![Fig 4a — Forward in-ridge residence, 2026 pair. θ_e (left) and MSE (middle) decline monotonically after ridge arrival; the per-leg tendency (right) shows residence legs cool (the reviewer's radiative/subsident clause), with little ascent after arrival.](../forward_inridge_residence_2026.png)
+
+**The 48-episode population** (new forward-field fetch, east-extended to 300 °E to follow residence past
+the 110 °W edge; PBS array, 48/48 succeeded):
+
+- **The clause is CONFIRMED and UNIVERSAL: 48/48 episodes lose θ_e in residence** (median −1.35 K day⁻¹,
+  range −0.58 to −2.22; **0/48** gain). In-ridge residence cooling is a *generic* ridge property.
+- **March 2026 (−2.13 K day⁻¹) sits at the 94th percentile** — upper tail but **not unique**; three
+  episodes cool more (2019-01-23 −2.22, 2011-01-13 −2.17, 2021-01-13 −2.15). So the reviewer's mechanism
+  is real for March and *stronger than typical*, but it is not what singles March out.
+- **Residence is not the discriminator; the ascent is.** Residence cools for every episode (0/48 gain),
+  whereas the (post-arrival) ascent leg splits 16/48 gaining — consistent with the central result that
+  March's distinctiveness lives in the **ascent** θ_e gain, not in residence. (This forward post-arrival
+  ascent is a different quantity from the backward *pre-arrival* ascent that is March's actual
+  discriminator; we do not conflate them — the point is only that residence is uniformly cooling.)
+
+![Fig 4b — Historical population (n=48). Left: residence θ_e tendency is negative for all 48 episodes (median −1.35 K day⁻¹); March (red, −2.13) sits in the cooling tail but is not unique. Right: residence always cools (y<0, 48/48); the episode-separating variability is in the ascent leg (x).](../forward_inridge_residence_n48.png)
+
+**Honest limitation — residence *time* is not yet comparable across the two runs.** The 48-episode fetch
+extends east to 300 °E (historical residence median 4.4 d in-domain), but the 2026 pair ran on the
+pre-existing wide file capped at 250 °E (= 110 °W), where 84–100 % of parcels exit the east edge — March
+after ~3.5 d, Late Feb after only ~7 h. That March-blocks / Late-Feb-transient contrast is real *within*
+the 2026 run and consistent with their 19-d vs 5-d durations, but its percentile against the population
+is **not established** because of the domain mismatch; settling it needs a 2026 refetch to 300 °E.
+
+**Net:** the heating-before / cooling-after picture the reviewer sketched is now two-sided and complete.
+The cooling-after half is confirmed (universal, 48/48) — which *answers* the reviewer while *reinforcing*
+that the discriminating physics is the pre-arrival ascent, not the residence.
+
+Scripts: `scripts/forward_inridge_residence_2026.py` (`--historical` for the population),
+`scripts/get_forward_residence_fields.py` + `job_array_get_forward_residence_fields.pbs` (forward fields).
+Outputs: `research_review/forward_inridge_residence_2026_{perseed,summary}.csv` + `.png`;
+`research_review/forward_inridge_residence_n48_{perseed,summary}.csv` + `forward_inridge_residence_n48.png`.
+
+### Provenance of each number (Update 4)
+
+| Claim | Source |
+|---|---|
+| March residence dθ_e −2.1 K day⁻¹, dMSE −1.7 kJ kg⁻¹ day⁻¹, 25/25 seeds cooling, frac_resid 0.80 | `forward_inridge_residence_2026_summary.csv` `march_day5` |
+| March seeds descend 400→~770 hPa; 84 % exit 250 °E east edge after median 3.5 d; 16 % survive 10 d | `forward_inridge_residence_2026_perseed.csv` `p_end`, `lon_end`, `exit_day` |
+| Late Feb exits in ~7 h (median 0.31 d), 100 % east edge | `forward_inridge_residence_2026_perseed.csv` `latefeb_day5` |
+| 48/48 episodes residence dθ_e < 0; median −1.35 K day⁻¹; range −0.58 to −2.22 | `forward_inridge_residence_n48_summary.csv` `dthe_resid_perday_med` |
+| March −2.13 K day⁻¹ = 94th pct; 3 cool more (2019-01-23, 2011-01-13, 2021-01-13) | n48 vs 2026 summaries |
+| residence leg 0/48 gain; (post-arrival) ascent leg 16/48 gain | `forward_inridge_residence_n48_summary.csv` `dthe_resid_perday_med`, `dthe_asc_perday_med` |
+| historical residence time median 4.4 d (lon ≤ 300°E) vs 2026 lon ≤ 250°E (not comparable) | `forward_inridge_residence_n48_summary.csv` `median_days_valid` + domain note |
+| 48/48 forward-field fetch succeeded | PBS array `7305500[]` outputs `forward_residence_fields_*.nc` |
