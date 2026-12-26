@@ -320,7 +320,7 @@ path-error caveat as Update 1 applies to the ascent θ_e reading.)
 
 **Figure:**
 
-![Ascent moist-entropy change vs. origin latitude, 48 historical episodes + 2026](../kinematic_entry_ascent_thetae_vs_origin_n48.png)
+![Ascent moist-entropy change vs. origin latitude, 48 historical episodes + 2026. Only 8/48 ascents gain θ_e (above the zero line); March 2026 (red star, +5.0 K) pairs a strong gain with a deep ~11°N origin, essentially alone in the upper-left. The one episode that out-gains it, 2015-02-11 (labelled, +11.3 K), does so from the subtropics (~23°N); Late Feb 2026 (blue diamond) reaches even deeper (~7°N) yet loses θ_e (−4.4 K).](../kinematic_entry_ascent_thetae_vs_origin_n48.png)
 
 ---
 
